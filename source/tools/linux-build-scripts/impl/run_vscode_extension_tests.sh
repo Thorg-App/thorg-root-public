@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+
+# Runs VSCode Extension tests for Linux pre-release validation.
+#
+# Executes clean build with all tests (unit, integration, load) for the VSCode Extension.
+#
+# This script provides orchestration (step numbering, timing) while the
+# component script (clean_build_test_for_linux_release.sh) does the actual work.
+
+set -euo pipefail
+
+# Get script directory and load shared utilities
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/_shared_utilities.sh"
+
+# Get THORG_ROOT (expect it to be set by caller, or derive from script path)
+if [[ -z "${THORG_ROOT:-}" ]]; then
+    THORG_ROOT="$(get_thorg_root_from_script_path "${BASH_SOURCE[0]}")"
+    export THORG_ROOT
+fi
+
+write_section_header "STEP 2: VSCode Extension"
+echo "Running: clean build with all tests (unit, integ, load)"
+
+VSCODE_DIR="${THORG_ROOT}/source/app/thorg-vscode"
+VSCODE_SCRIPT="${VSCODE_DIR}/clean_build_test_for_linux_release.sh"
+
+invoke_build_step "VSCode Extension" "${VSCODE_SCRIPT}" "${VSCODE_DIR}"
+
+if [[ "${BUILD_STEP_RESULT}" != "PASSED" ]]; then
+    echo ""
+    write_banner "VSCODE EXTENSION FAILED" "red"
+    echo "Please fix the VSCode Extension failures before continuing."
+    exit 1
+fi
+
+duration_formatted="$(format_duration_seconds_to_hhmmss "${BUILD_STEP_DURATION_SECONDS}")"
+echo -e "\033[32mVSCode Extension tests completed successfully.\033[0m"
+echo "Duration: ${duration_formatted}"
+exit 0

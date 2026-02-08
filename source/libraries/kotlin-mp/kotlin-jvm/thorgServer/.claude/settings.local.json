@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//usr/local/workplace/thorg-root/source/libraries/kotlin-mp/**)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

@@ -1,0 +1,7 @@
+non-conflict-start
+<<<<<<< HEAD
+our-value
+=======
+their-value
+>>>>>>> 37ecfc7e562b3229f2219155bfae6a926834ed8d
+non-conflict-end

@@ -1,0 +1,52 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "rootDir": "src",
+    "outDir": "./dist",
+    "baseUrl": ".",
+    "paths": {
+      "@thorg/kotlin-core-nodejs": ["kotlin-libs/thorgCoreNodeJS/kotlin/ThorgKotlinMP-thorgCoreNodeJS"]
+    }
+  },
+  "include": ["src/**/*"],
+  "exclude": [
+    "node_modules",
+    "dist",
+    // Exclude library source directories to prevent webpack from processing them directly.
+    // These libraries are compiled separately and consumed via their dist/ outputs through
+    // TypeScript project references and webpack aliases. - #cc
+    "libs/core-shared/asgard-core-shared-ts",
+    "libs/core-shared/thorg-core-data-only-ts",
+    "thorg-core-ts",
+    "libs/core-shared/thorg-core-shared-ts",
+    "thorg-presentation",
+    "thorg-vscode-shared-ts",
+    "thorg-test-tools-ts",
+    "webview/**/*", // Exclude webview directory to avoid JSX/DOM errors
+    "src/StructuredTestReporter.test.ts" // Vitest-only test, not compiled with main project
+  ],
+  "references": [
+    {
+      "path": "./libs/core-shared/asgard-core-shared-ts"
+    },
+    {
+      "path": "./libs/core-shared/thorg-core-data-only-ts"
+    },
+    {
+      "path": "./thorg-core-ts"
+    },
+    {
+      "path": "./libs/core-shared/thorg-core-shared-ts"
+    },
+    {
+      "path": "./thorg-presentation"
+    },
+    {
+      "path": "./thorg-vscode-shared-ts"
+    },
+    {
+      "path": "./thorg-test-tools-ts"
+    }
+  ]
+}

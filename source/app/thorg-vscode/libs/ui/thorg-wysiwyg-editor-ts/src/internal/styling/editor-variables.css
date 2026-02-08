@@ -1,0 +1,198 @@
+/**
+ * Thorg Editor CSS Variables -- Fallback Defaults
+ *
+ * These values serve as fallback defaults that prevent a flash of unstyled content
+ * (FOUC) on initial render before the centralized `useApplyThemeVariables` hook fires.
+ * At runtime, `useApplyThemeVariables` overrides ALL of these variables on `:root`
+ * with the active theme's values (e.g. `PreSetThemes.Craft`).
+ *
+ * Components consume these variables via CSS modules. The values below are
+ * Nord-derived to match Milkdown's default theme.
+ */
+
+:root {
+  /* ==========================================================================
+   * Base Colors
+   * ========================================================================== */
+  --thorg-editor-text-color: #d8dee9;
+  --thorg-editor-text-secondary: #8fbcbb;
+  --thorg-editor-text-muted: #9aa5b4;
+  --thorg-editor-background: #2e3440;
+  --thorg-editor-surface-dark: #3b4252;
+
+  /* ==========================================================================
+   * Heading Colors
+   * ========================================================================== */
+  --thorg-editor-heading-bright: #eceff4;
+  --thorg-editor-heading-secondary: #e5e9f0;
+
+  /* ==========================================================================
+   * Link Colors
+   * Used for wiki-links in resolved state
+   * ========================================================================== */
+  --thorg-editor-link-color: #88c0d0;
+  --thorg-editor-link-hover-color: #8fbcbb;
+
+  /* ==========================================================================
+   * State Colors
+   * Used for loading, error, and broken states
+   * ========================================================================== */
+  --thorg-editor-loading-color: #4c566a;
+  --thorg-editor-error-color: #bf616a;
+  --thorg-editor-error-background: rgba(191, 97, 106, 0.1);
+
+  /* ==========================================================================
+   * Transclusion Colors
+   * Used for embedded note blocks
+   * ========================================================================== */
+  --thorg-editor-transclusion-border: #4c566a;
+  --thorg-editor-transclusion-background: rgba(46, 52, 64, 0.5);
+  --thorg-editor-transclusion-header-background: #3b4252;
+
+  /* ==========================================================================
+   * Transclusion Accent Tiers (nesting depth)
+   * ========================================================================== */
+  --thorg-editor-transclusion-accent:           #5eb3d1;   /* Level 1: cyan */
+  --thorg-editor-transclusion-accent-secondary: #9b7ed9;   /* Level 2: purple */
+  --thorg-editor-transclusion-accent-tertiary:  #e0976b;   /* Level 3+: orange */
+
+  /* Transclusion Card Background (opaque base for color-mix) */
+  --thorg-editor-transclusion-card-bg: #2a2f3a;
+
+  /* ==========================================================================
+   * Typography
+   * ========================================================================== */
+  --thorg-editor-font-family: inherit;
+  --thorg-editor-font-size-small: 0.85em;
+
+  /* ==========================================================================
+   * Spacing
+   * ========================================================================== */
+  --thorg-editor-spacing-xs: 4px;
+  --thorg-editor-spacing-sm: 8px;
+  --thorg-editor-spacing-md: 12px;
+
+  /* ==========================================================================
+   * Content Padding
+   * Padding for the editor content area (inside the .ProseMirror container)
+   * ========================================================================== */
+  --thorg-editor-content-padding: 1rem;
+
+  /* ==========================================================================
+   * Borders
+   * ========================================================================== */
+  --thorg-editor-border-radius: 3px;
+  --thorg-editor-border-width: 1px;
+
+  /* ==========================================================================
+   * Transitions
+   * ========================================================================== */
+  --thorg-editor-transition-duration: 150ms;
+
+  /* ==========================================================================
+   * Table Controls
+   * Used for add row/column hover controls
+   * ========================================================================== */
+  --thorg-table-control-color: #88c0d0;
+  --thorg-table-control-hover-color: #8fbcbb;
+  --thorg-table-control-size: 20px;
+  --thorg-table-control-btn-size: 24px;
+  --thorg-table-control-border-radius: 6px;
+
+  /* ==========================================================================
+   * Table Layout
+   * Spacing for tables within the editor
+   * ========================================================================== */
+  /* Matches ThorgMarkdownEditorConstants.Visual.Table.MarginRightSide */
+  --thorg-table-margin-right: 20px;
+
+  /* ==========================================================================
+   * Table Content Styling
+   * Visual styling for table cells, headers, and interaction states
+   * Based on UX-approved design with Bear app refinements
+   * ========================================================================== */
+  /* Table border radius - creates clear visual boundaries */
+  --thorg-table-border-radius: 8px;
+
+  /* Outer border - thicker for clear table boundary definition */
+  --thorg-table-outer-border-width: 2px;
+  --thorg-table-outer-border-color: #404040;
+
+  /* Per-side header border (replaces --thorg-table-border-color) */
+  --thorg-table-header-border-bottom-width: 1px;
+  --thorg-table-header-border-bottom-color: #3a3a3a;
+  --thorg-table-header-border-right-width: 1px;
+  --thorg-table-header-border-right-color: #3a3a3a;
+
+  /* Per-side cell border (replaces --thorg-table-cell-border-color) */
+  --thorg-table-cell-border-bottom-width: 1px;
+  --thorg-table-cell-border-bottom-color: #2d2d2d;
+  --thorg-table-cell-border-right-width: 1px;
+  --thorg-table-cell-border-right-color: #2d2d2d;
+
+  /* Header styling - distinct background for visual hierarchy */
+  --thorg-table-header-bg: #2a2a2a;
+  --thorg-table-header-color: #ccc;
+  --thorg-table-header-weight: 600;
+
+  /* Cell styling */
+  --thorg-table-cell-color: #888;
+  --thorg-table-cell-padding-vertical: 0.875rem;
+  --thorg-table-cell-padding-horizontal: 1.25rem;
+
+  /* Row hover effect */
+  --thorg-table-row-hover-bg: #252525;
+
+  /* Table font */
+  --thorg-table-font-size: 0.95rem;
+
+  /* ==========================================================================
+   * Transclusion Container (new per-side variables)
+   * ========================================================================== */
+  --thorg-transclusion-border-top-width: 0;
+  --thorg-transclusion-border-top-color: transparent;
+  --thorg-transclusion-border-right-width: 0;
+  --thorg-transclusion-border-right-color: transparent;
+  --thorg-transclusion-border-bottom-width: 0;
+  --thorg-transclusion-border-bottom-color: transparent;
+  --thorg-transclusion-border-left-width: 1px;
+  --thorg-transclusion-border-left-color: #4c566a;
+  --thorg-transclusion-border-radius: 8px;
+  --thorg-transclusion-box-shadow: 0 0 0 1px color-mix(in srgb, #5eb3d1 15%, transparent), 0 4px 16px -4px rgba(0, 0, 0, 0.4);
+  --thorg-transclusion-background: color-mix(in srgb, #2a2f3a 40%, transparent);
+  --thorg-transclusion-padding: 12px 14px;
+
+  /* ==========================================================================
+   * Transclusion Header Decoration
+   * ========================================================================== */
+  --thorg-transclusion-header-line-display: flex;
+
+  /* ==========================================================================
+   * Transclusion Source Pill
+   * ========================================================================== */
+  --thorg-transclusion-pill-font-family: monospace;
+  --thorg-transclusion-pill-font-size: 0.65rem;
+  --thorg-transclusion-pill-font-variant: normal;
+  --thorg-transclusion-pill-letter-spacing: 0;
+  --thorg-transclusion-pill-color: #8fbcbb;
+  --thorg-transclusion-pill-hover-color: #88c0d0;
+  --thorg-transclusion-pill-background: #2e3440;
+  --thorg-transclusion-pill-border: 1px solid color-mix(in srgb, #5eb3d1 40%, transparent);
+  --thorg-transclusion-pill-border-radius: 3px;
+  --thorg-transclusion-pill-padding: 2px 8px;
+  --thorg-transclusion-pill-prefix: none;
+  --thorg-transclusion-pill-prefix-color: #9aa5b4;
+
+  /* ==========================================================================
+   * Transclusion Terminal Marks
+   * ========================================================================== */
+  --thorg-transclusion-terminal-display: none;
+  --thorg-transclusion-terminal-size: 7px;
+  --thorg-transclusion-terminal-background: #2e3440;
+  --thorg-transclusion-terminal-border-width: 1px;
+
+  /* ==========================================================================
+   * Blockquote
+   * ========================================================================== */
+  --thorg-editor-blockquote-border-width: 3px;
+}

@@ -1,0 +1,79 @@
+---
+description: Rules for placing and organizing Cursor rule files in the repository.
+globs: *.mdc
+---
+
+# Cursor Rule File Guidelines
+
+## Metadata
+
+- **Priority:** High
+- **Description:** Standards for placing Cursor rule files in the correct directory.
+- **Applicable Files:** Files matching the glob pattern `*.mdc`
+
+### Filters
+
+1. **File Extension Filter**
+    - **Type:** file_extension
+    - **Pattern:** *.mdc$
+    - **Description:** Matches files with the `.mdc` extension.
+
+2. **Event Filter**
+    - **Type:** event
+    - **Pattern:** file_create|file_edit
+    - **Description:** Triggers when a file is created or edited.
+
+### Actions
+
+#### 1. Reject Action
+
+- **Type:** reject
+- **Conditions:**
+    - **Pattern:**
+      ```
+      ^(?!\.\/\.cursor\/rules\/.*\.mdc$)
+      ```
+    - **Message:**
+      > Cursor rule files (.mdc) must be placed in the `.cursor/rules` directory.
+
+---
+
+#### 2. Suggestion Actions
+
+##### A. Where to Place
+
+- **Trigger:** `on_rule_creation_or_edit`
+- **What:** `where_to_place`
+- **Direction:**  Always place rule files in PROJECT_ROOT/.cursor/rules/:
+  ```
+   .cursor/rules/
+     ├── your-rule-name.mdc
+     ├── another-rule.mdc
+     └── ...
+  ```
+
+---
+
+##### B. How to Name file
+- **Trigger:** on_rule_creation_or_edit
+- **What:** how_to_name
+- **Direction:**
+  1. Follow the naming convention:
+     - Use snake-case for filenames.
+     - Always use the .mdc extension.
+     - Make names descriptive of the rule's purpose.
+  2. When a rule targets a specific file type (e.g., file_type=[.kt]):
+     - Append [kt] as a suffix in the rule name (e.g., my-rule.kt.mdc).
+     - Include a glob pattern in the rule file front-matter for that file type:
+     ```
+         ---
+         globs: *.kt
+         ---
+     ```
+
+---
+
+##### Format to Use for The Content of Rule
+Refer to ${THORG_CURSOR_RULES:?}/cursor_rule.content.mdc
+
+

@@ -1,0 +1,1 @@
+This contains documents that were split off and referenced from kotlin-mp/CLAUDE.md to keep it lighter.

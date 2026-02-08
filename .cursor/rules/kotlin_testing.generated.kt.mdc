@@ -1,0 +1,221 @@
+---
+description: Common Rules for robust Kotlin test development in Thorg.
+globs: "*Test.kt"
+---
+### Testing
+
+
+## Kotlin Testing Guidelines
+
+![[t.doc.internal.tools.cursor.rules.kotlin.testing.general]]
+
+![[t.doc.internal.tools.cursor.rules.kotlin.testing.integration-tests]]
+
+---
+
+### General Testing Guidelines
+
+#### Use Kotest's DescribeSpec Syntax
+
+- **All tests must use the Kotest `DescribeSpec` DSL.**
+- Structure tests with a **GIVEN/WHEN/THEN** flow:
+    - **GIVEN:** Establish the context and preconditions.
+    - **WHEN:** Execute the action under test.
+    - **THEN:** Assert the expected outcome.
+
+#### Typical Base Spec: AsgardDescribeSpec
+
+- **Typically** **Extend from `AsgardDescribeSpec` for your test classes.**
+    - This provides enhanced logging, out-line verification, and additional extensions (e.g., retry mechanisms).
+- **Example:**
+  ```kotlin
+  class MyUnitTest : AsgardDescribeSpec({
+      describe("GIVEN a specific context") {
+          // common setup logic here
+
+          it("WHEN an action is performed THEN it should produce expected results") {
+              // test assertions
+          }
+      }
+  })
+  ```
+
+##### Use OutFactory from AsgardDescribeSpec
+
+```
+abstract class AsgardDescribeSpec(
+  body: AsgardDescribeSpec.() -> Unit = {},
+  private val config: AsgardDescribeSpecConfig = AsgardDescribeSpecConfig(),
+) : DescribeSpec() {
+  val outFactory = testOutManager.outFactory
+  // ....
+}
+```
+
+#### DRY and Readable Tests
+
+- **Group common setup logic in higher-level `describe` blocks** to avoid duplication.
+- **Name test blocks clearly** to reflect their purpose.
+- Use helper methods for repeated patterns (e.g., logging checks or fixture setups).
+
+#### Logging and Debugging
+
+- Use the provided `outFactory` from `AsgardDescribeSpec` for structured logging.
+- Let the spec dump out-lines to a temporary file on test failure to ease debugging.
+
+![[t.doc.internal.tools.cursor.rules.kotlin.testing.general.express-expectations-through-code-not-comments]]
+
+---
+
+
+---
+
+### Express Expectations through Code Not Comments
+
+
+#### Favor Focused Tests with Descriptive Names; Use `withClue` for Granular Assertions
+
+##### Rule: Prioritize focused test cases with descriptive names over broad tests relying heavily on `withClue`. Use `withClue` when a single, focused test case still benefits from clarifying multiple distinct assertions within it.
+
+Strive to create test cases (e.g., `it` blocks) that verify a single, specific aspect of behavior. The description of the test case itself should clearly state the expected outcome. If a single, well-focused test case *still* involves multiple distinct checks that benefit from individual clarification, then `withClue` is appropriate for those internal assertions. Avoid using comments to describe assertions.
+
+**Example Transformation Scenarios**
+
+Let's consider a scenario where we are testing an `OrderProcessor`.
+
+**Scenario 1: Migrating from Comments to Focused Tests (Preferred)**
+
+*Instead of (comments):*
+```kotlin
+// In a test for OrderProcessor.processOrder(order)
+
+// GIVEN a valid order and sufficient stock
+val order = Order(id = "123", items = listOf(Item("A", 2)))
+stockSystem.setStock("A", 10)
+
+orderProcessor.processOrder(order)
+
+// THEN the order status is updated to PROCESSED
+orderRepository.findById("123")!!.status shouldBe OrderStatus.PROCESSED
+// AND the stock for item A is reduced by 2
+stockSystem.getStock("A") shouldBe 8
+// AND an order confirmation event is published
+eventSystem.findEvents(type = "OrderConfirmation", orderId = "123").size shouldBe 1
+```
+
+*Instead of (over-reliance on `withClue` in a broad test):*
+```kotlin
+it("processes a valid order correctly when stock is sufficient") {
+    // GIVEN a valid order and sufficient stock
+    val order = Order(id = "123", items = listOf(Item("A", 2)))
+    stockSystem.setStock("A", 10)
+
+    orderProcessor.processOrder(order)
+
+    withClue("THEN the order status is updated to PROCESSED") {
+        orderRepository.findById("123")!!.status shouldBe OrderStatus.PROCESSED
+    }
+    withClue("AND the stock for item A is reduced by 2") {
+        stockSystem.getStock("A") shouldBe 8
+    }
+    withClue("AND an order confirmation event is published") {
+        eventSystem.findEvents(type = "OrderConfirmation", orderId = "123").size shouldBe 1
+    }
+}
+```
+
+*Use (Focused Tests with Descriptive Names - Preferred Approach):*
+```kotlin
+// Using a testing framework like Kotest or Spek
+describe("OrderProcessor.processOrder") {
+    // GIVEN a valid order and sufficient stock
+    val order = Order(id = "123", items = listOf(Item("A", 2)))
+    beforeEach { // or setup specific to this context
+        stockSystem.setStock("A", 10)
+        orderRepository.clear() // ensure clean state
+        eventSystem.clear()
+        orderProcessor.processOrder(order) // ACT
+    }
+
+    it("THEN updates the order status to PROCESSED") {
+        orderRepository.findById("123")!!.status shouldBe OrderStatus.PROCESSED
+    }
+
+    it("AND reduces the stock for ordered items") {
+        stockSystem.getStock("A") shouldBe 8
+    }
+
+    it("AND publishes an order confirmation event") {
+        eventSystem.findEvents(type = "OrderConfirmation", orderId = "123").size shouldBe 1
+    }
+}
+```
+
+**Rationale:**
+
+1.  **Clarity and Readability:** Test names in the `describe`/`it` structure clearly outline the "Given-When-Then" or the specific behavior being verified. This makes the test suite easier to understand at a glance.
+2.  **Focused Failures:** When a focused test fails, the test name immediately tells you which specific expectation was not met. This significantly speeds up debugging.
+3.  **Reduced Cognitive Load:** Smaller, focused tests are easier to reason about than large tests with many assertions, even if those assertions use `withClue`.
+4.  **`withClue` for Granularity:** `withClue` remains valuable for adding specific context to multiple, closely related assertions *within* an already well-defined and focused test case. It helps pinpoint which part of a complex object's state or a multi-faceted outcome is incorrect.
+5.  **Self-Documenting Code:** Both descriptive test names and `withClue` contribute to self-documenting tests, reducing the need for external comments to explain assertions.
+
+**When to Choose:**
+
+*   **Default to focused tests:** If you have multiple distinct outcomes or checks for a single action, try to break them into separate `it` blocks under a common `describe` (ok to nest `describe` in `describe`).
+*   **Use `withClue` when:**
+    *   Breaking down further into more `it` blocks would feel artificial or overly verbose for very tightly coupled checks.
+    *   You are asserting multiple conditions that *together* define a single, coherent state.
+
+
+
+---
+
+### Integration Testing Guidelines
+
+#### Use ThorgKernelDescribeSpec for Integration Tests
+
+- **For Integration tests that require interaction with `ThorgKernel`, extend from `ThorgKernelDescribeSpec`.**
+    - This spec handles kernel initialization and proper resource cleanup automatically.
+- Example Usage:
+  ```kotlin
+  class MyIntegrationTest : ThorgKernelDescribeSpec({
+      describe("..."){
+          // test logic here
+      }
+  })
+  ```
+- ThorgKernelDescribeSpec has `kernel` property to access the kernel instance.
+  ```kotlin
+  abstract class ThorgKernelDescribeSpec(
+    body: ThorgKernelDescribeSpec.() -> Unit = {},
+    private val config: ThorgKernelDescribeSpecConfig = ThorgKernelDescribeSpecConfig(),
+  ) : AsgardDescribeSpec(
+      config = config.asgardDescribeSpecConfig,
+    ) {
+    /** Public accessor to the kernel once it's created. */
+    val kernel: ThorgKernelForTests get() = kernelImpl
+  ```
+- Note **ThorgKernelDescribeSpec** is a child of **AsgardDescribeSpec**.
+
+#### Enable Integration Tests Conditionally
+
+- For integration tests always include the configuration to check if integration tests are enabled:
+  ```kotlin
+  import com.asgard.core.testTools.isIntegTestEnabled
+  
+  describe("LocalRepoJVMTest tests").config(enabledIf = { isIntegTestEnabled() }) {
+      // test logic here
+  }
+  ```
+- This is critical, as seen in  to prevent integration tests from running unintentionally.
+- When `.config(enabledIf = { })` is used THEN use `@OptIn(ExperimentalKotest::class)` on the class. 
+
+#### Maintain BDD and DRY Principles
+
+- Structure your integration tests using the same **GIVEN/WHEN/THEN** approach.
+- Group common integration setups in high-level `describe` blocks to keep tests concise and maintainable.
+
+
+
+---
+

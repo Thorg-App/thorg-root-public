@@ -1,0 +1,9 @@
+.container {
+  composes: flexFill from "../../../styling/flexUtils.module.css";
+  display: flex;
+  align-items: center;
+}
+
+.separator {
+  /* Structural styles (if any needed) would remain here */
+}

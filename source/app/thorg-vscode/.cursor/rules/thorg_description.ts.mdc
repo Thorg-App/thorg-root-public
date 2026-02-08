@@ -1,0 +1,29 @@
+---
+description: Description of Thorg VSC related project.
+globs: *.ts
+---
+
+## General thorg description:
+Refer to `${THORG_CURSOR_RULES:?}/thorg_description.mdc`
+
+## VSC Plugin description
+Visual studio code plugin layout and architecture for Typescript code.
+
+## Architecture
+We should always aim to push the logic away from the VIEW and platform-specific APIs.
+
+The view in this context is our VS Code plugin (`thorg-vscode/src`). The platform-specific APIs are those provided by `vscode`.
+
+The preferred direction for logic is:
+1.  **Kotlin (thorg-server):** Aim to push as much core logic as possible into `kotlin` behind the `thorg-server`. This keeps the core functionality platform-agnostic.
+   2. Within thorg-server aim to push code down to core library `thorg-core` underneath `thorg-server`. 
+2.  **Typescript Core (`thorg-core-ts`):** When Typescript logic is necessary (e.g., cannot be easily implemented or accessed via Kotlin server), place it in the `thorg-core-ts` library ([thorg-core-ts](thorg://notes/d9etxd0vu3b751semvn8spw)).
+    * **Constraint:** This library contains logic free from VIEW APIs (VSCode, React).
+    * **Linting:** The linter enforces **NO** imports from `vscode` or `react`.
+3.  **Typescript Presentation (`thorg-presentation`):** Code that is view-specific (like React components) but *agnostic* to the VSCode API surface goes here ([thorg-presentation](thorg://notes/gcedt30foyug3okyaww9hrh)).
+    * **Constraint:** This library houses view components (e.g., React) but cannot directly interact with VSCode APIs.
+    * **Linting:** The linter enforces **NO** imports from `vscode`.
+4.  **VSCode Plugin Layer (`thorg-vscode/src`):** Finally, only code that *absolutely requires* VSCode APIs should reside in the main plugin source directory `thorg-vscode/src` ([note](thorg://notes/9qcsxmfrt5s0jhg6rtk68ts)).
+    * **Constraint:** This is the **only** layer allowed to import and use `vscode` APIs. It acts as the bridge between the VSCode environment and the lower, more abstract layers.
+
+This layering enforces separation of concerns and maximizes the amount of code that is independent of the specific VSCode environment.

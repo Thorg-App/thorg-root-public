@@ -1,0 +1,72 @@
+---
+spec: "com.thorg.core.visitHistory.unit.visitSequenceBuffer.VisitSequenceBuffer_ConditionallyEnqueue_Test"
+status: PASSED
+total: 34
+passed: 34
+failed: 0
+skipped: 0
+---
+
+- VisitSequenceBuffer.conditionallyEnqueue
+  - Auto-unfocus injection on note switch
+    - GIVEN buffer with FOCUS on note-1 WHEN enqueueing FOCUS on note-2
+      - [PASS] THEN events should be in correct order: FOCUS(note-1), UNFOCUS(note-1), FOCUS(note-2)
+      - [PASS] THEN should auto-inject UNFOCUS for note-1
+      - [PASS] THEN should return true (success)
+    - GIVEN buffer with FOCUS on note-1 WHEN enqueueing another FOCUS on same note
+      - [PASS] THEN both events should be FOCUS for same note
+      - [PASS] THEN should NOT inject auto-unfocus (same note)
+      - [PASS] THEN should return true (success)
+    - GIVEN multiple sequential note switches
+      - [PASS] THEN events should be properly interleaved
+      - [PASS] THEN should auto-inject UNFOCUS for each switch
+  - Complex scenarios
+    - GIVEN buffer with multiple closed windows and open focus
+      - WHEN enqueueing UNFOCUS for note-3
+        - [PASS] THEN buffer should contain 6 events
+        - [PASS] THEN should return true (success)
+    - GIVEN empty buffer WHEN enqueueing sequence with note switches
+      - [PASS] THEN should correctly track all windows
+  - Edge cases
+    - GIVEN buffer WHEN attempting to enqueue UNFOCUS after closed window
+      - WHEN enqueueing another UNFOCUS for same note
+        - [PASS] THEN buffer should still contain only the first pair
+        - [PASS] THEN should return false (no open focus for this note)
+    - GIVEN buffer with FOCUS WHEN enqueueing UNFOCUS then another UNFOCUS
+      - [PASS] THEN second UNFOCUS should be rejected
+  - Enqueue after closed windows
+    - GIVEN buffer with closed FOCUS+UNFOCUS pair
+      - WHEN enqueueing new FOCUS
+        - [PASS] THEN buffer should contain all three events
+        - [PASS] THEN should return true (success)
+  - GIVEN buffer with FOCUS event
+    - WHEN enqueueing UNFOCUS for different note
+      - [PASS] THEN buffer should still contain only the original FOCUS
+      - [PASS] THEN should return false (dropped - no matching focus for note-2)
+    - WHEN enqueueing UNFOCUS for same note
+      - [PASS] THEN buffer should contain both events
+      - [PASS] THEN last event should be UNFOCUS
+      - [PASS] THEN should return true (success)
+  - GIVEN empty buffer
+    - WHEN enqueueing FOCUS event
+      - [PASS] THEN buffer should contain the event
+      - [PASS] THEN last timestamp should be updated
+      - [PASS] THEN should return true (success)
+    - WHEN enqueueing UNFOCUS event (no matching focus)
+      - [PASS] THEN buffer should remain empty
+      - [PASS] THEN last timestamp should remain 0
+      - [PASS] THEN should return false (dropped)
+  - Out-of-order event rejection
+    - (1) GIVEN buffer with event at timestamp 1000
+      - WHEN enqueueing event with newer timestamp
+        - [PASS] THEN buffer should contain both events
+        - [PASS] THEN should return true (success)
+    - GIVEN buffer with event at timestamp 1000
+      - WHEN enqueueing event with equal timestamp
+        - [PASS] THEN buffer should contain both events
+        - [PASS] THEN should return true (equal timestamps allowed for FOCUS+UNFOCUS)
+    - GIVEN buffer with event at timestamp 2000
+      - WHEN attempting to enqueue event with older timestamp (1000)
+        - [PASS] THEN buffer should only contain original event
+        - [PASS] THEN last timestamp should remain 2000
+        - [PASS] THEN should return false (rejected)

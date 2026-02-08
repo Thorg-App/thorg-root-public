@@ -1,0 +1,71 @@
+---
+spec: "com.thorg.core.visitHistory.unit.visitSequenceBuffer.VisitSequenceBuffer_BufferUtilities_Test"
+status: PASSED
+total: 25
+passed: 25
+failed: 0
+skipped: 0
+---
+
+- VisitSequenceBuffer.filter
+  - GIVEN buffer with mixed events
+    - WHEN filtering for FOCUS events
+      - [PASS] THEN buffer should remain unchanged
+      - [PASS] THEN should return only FOCUS events
+    - WHEN filtering for specific note
+      - [PASS] THEN should return only events for that note
+  - GIVEN empty buffer
+    - WHEN filtering with any predicate
+      - [PASS] THEN should return empty list
+- VisitSequenceBuffer.getSnapshotBufferToTests
+  - GIVEN buffer with events
+    - WHEN getting snapshot
+      - [PASS] THEN should return copy of buffer contents
+      - [PASS] THEN snapshot should be independent (modifying it does not affect buffer)
+  - GIVEN empty buffer
+    - WHEN getting snapshot
+      - [PASS] THEN should return empty list
+- VisitSequenceBuffer.isEmpty / isNotEmpty
+  - GIVEN a newly created buffer
+    - [PASS] THEN isEmpty should return true
+    - [PASS] THEN isNotEmpty should return false
+  - GIVEN buffer with one event
+    - [PASS] THEN isEmpty should return false
+    - [PASS] THEN isNotEmpty should return true
+- VisitSequenceBuffer.last
+  - GIVEN buffer with multiple events
+    - [PASS] THEN last should return the most recent event
+  - GIVEN buffer with single event
+    - [PASS] THEN last should return that event
+- VisitSequenceBuffer.remove
+  - GIVEN buffer with multiple events
+    - WHEN removing middle event
+      - [PASS] THEN buffer should not contain removed event
+      - [PASS] THEN buffer should still contain other events
+      - [PASS] THEN size should decrease by 1
+- VisitSequenceBuffer.removeAll
+  - GIVEN buffer with events for multiple notes
+    - WHEN removing all events for note-1
+      - [PASS] THEN only note-2 events should remain
+  - GIVEN buffer with mixed FOCUS and UNFOCUS events
+    - WHEN removing all UNFOCUS events
+      - [PASS] THEN only FOCUS events should remain
+- VisitSequenceBuffer.size
+  - GIVEN buffer with events
+    - WHEN adding more events
+      - [PASS] THEN size should be 3
+    - WHEN adding one event
+      - [PASS] THEN size should be 1
+  - GIVEN empty buffer
+    - [PASS] THEN size should be 0
+- VisitSequenceBuffer.unfocusEvents
+  - GIVEN buffer with FOCUS events for different notes
+    - WHEN calling unfocusEvents
+      - [PASS] THEN should return the auto-injected UNFOCUS from note switch
+  - GIVEN buffer with mixed FOCUS and UNFOCUS events
+    - WHEN calling unfocusEvents
+      - [PASS] THEN should return events in order
+      - [PASS] THEN should return only UNFOCUS events
+  - GIVEN buffer with only FOCUS events (same note)
+    - WHEN calling unfocusEvents
+      - [PASS] THEN should return empty list

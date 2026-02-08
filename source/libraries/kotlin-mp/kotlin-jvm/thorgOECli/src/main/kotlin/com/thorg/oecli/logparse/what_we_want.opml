@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="1.0">
+<head>
+<title>Stack Trace Visualization</title>
+</head>
+<body>
+<outline text="Stack Trace Visualization"><outline text="main"><outline text="msg-callA: InitialInput"><outline text="msg-callB: 1-st callB (InitialInput)"><outline text="msg-callC: 1st callC 1-st callB (InitialInput)"></outline>
+<outline text="msg-callC: 2nd callC 1-st callB (InitialInput)"></outline>
+</outline>
+<outline text="msg-callB: 2nd callB (InitialInput)"><outline text="msg-callC: 1st callC 2nd callB (InitialInput)"></outline>
+<outline text="msg-callC: 2nd callC 2nd callB (InitialInput)"></outline>
+</outline>
+</outline>
+</outline>
+</outline>
+</body>
+</opml>

@@ -1,0 +1,106 @@
+.app-container {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem;
+  min-height: 100vh;
+}
+
+.app-header {
+  margin-bottom: 2rem;
+  border-bottom: 1px solid #3b4252;
+  padding-bottom: 1rem;
+}
+
+.app-header h1 {
+  font-size: 2rem;
+  margin: 0 0 0.5rem 0;
+  color: inherit;
+}
+
+.app-header p {
+  margin: 0;
+  color: #8a8a8a;
+}
+
+.components-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.component-section {
+  border: 1px solid #3b4252;
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+
+.component-section h2 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.5rem;
+}
+
+.component-description {
+  color: #8a8a8a;
+  margin: 0 0 1.5rem 0;
+}
+
+.variant-group {
+  margin-bottom: 1.5rem;
+}
+
+.variant-group:last-child {
+  margin-bottom: 0;
+}
+
+.variant-group h3 {
+  margin: 0 0 0.75rem 0;
+  font-size: 1rem;
+  color: #a0a0a0;
+}
+
+.button-row {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* Icon showcase styles */
+.icon-description {
+  color: #8a8a8a;
+  font-size: 0.875rem;
+  margin: 0 0 1rem 0;
+}
+
+.icon-row {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.icon-row--align-bottom {
+  align-items: flex-end;
+}
+
+.icon-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-radius: 4px;
+  min-width: 60px;
+}
+
+.icon-item--warning {
+  background-color: rgba(255, 165, 0, 0.1);
+  border: 1px dashed #ffa500;
+}
+
+.icon-label {
+  font-size: 0.75rem;
+  color: #8a8a8a;
+  text-align: center;
+  white-space: nowrap;
+}

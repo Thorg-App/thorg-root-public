@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    // --- Crucial for Project References ---
+    "composite": true, // Enable project compilation/references
+    "outDir": "./dist", // Output directory for compiled JS and .d.ts files
+    "rootDir": "./src" // Specify root directory of source files
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist"]
+}

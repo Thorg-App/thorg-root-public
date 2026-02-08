@@ -1,0 +1,41 @@
+# Line ending configuration for cross-platform development
+# Linux is primary development platform; ensure LF everywhere
+#
+# https://help.github.com/articles/dealing-with-line-endings/
+
+# Default: auto-detect text files and enforce LF
+* text=auto eol=lf
+
+# Shell scripts - ensure LF (required for Unix execution)
+*.sh text eol=lf
+
+# Gradle wrapper - ensure LF for Unix
+gradlew text eol=lf
+
+# Windows batch files - require CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files
+*.jar binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.tar binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+
+# ──────────────────────────────────────────────────────────────────────────────
+# export-ignore: Paths excluded from `git archive` output.
+# Used by snapshot_source_to_public.sh to produce clean source-available releases.
+# ──────────────────────────────────────────────────────────────────────────────
+.gitmodules      export-ignore
+submodules/      export-ignore
+dendron_notes/thorg-vault export-ignore

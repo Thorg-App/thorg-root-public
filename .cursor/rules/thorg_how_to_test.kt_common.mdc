@@ -1,0 +1,51 @@
+---
+description: Guidelines on how to run tests for the Thorg project.
+globs: "*.kt"
+---
+
+## How to test thorg
+
+### Needs to have BASH environment sourced
+Thorg commands depend on a custom BASH environment being properly sourced.
+
+Therefore, when running thorg test commands directly via BASH, they must be executed using the `-l` (login shell) flag. This ensures that the necessary environment profiles (like `.bash_profile` or `.bashrc`) are loaded, making custom functions available.
+
+Use the following structure:
+```shell
+bash -l -c "<command>"
+```
+
+This ensures the required bash environment functions are accessible to the thorg commands being tested.
+
+### Key functions
+
+#### Sanity check
+This script provides a quick verification that the Thorg project compiles successfully. It's a fundamental check before running more extensive tests.
+
+```shell
+bash -l -c "thorg_dev.run_sanity_check"
+```
+
+#### Single test
+From `kotlin-mp` project root directory.
+
+You can run
+
+```bash
+./gradlew thorgCore:singleJvmTest  -PtestClass=<FullTestClassName>
+```
+
+```bash
+# example:
+./gradlew thorgCore:singleJvmTest -PtestClass=com.thorg.core.noteName.truncate.DefaultNoteNameTruncatorTest
+```
+
+
+
+#### Running scripts
+Scripts also need to run in the context of bash for example
+
+```shell
+bash -l -c "cd ${THORG_KOTLIN_JVM_ROOT:?} && ./clean_compile.sh"
+```
+

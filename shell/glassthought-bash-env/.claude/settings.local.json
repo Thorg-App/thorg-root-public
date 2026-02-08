@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:www.glassthought.com)",
+      "Bash(./test_run_bash_unit_tests.sh)",
+      "Bash(eai2 echo:*)",
+      "Bash(/dev/null)"
+    ],
+    "deny": []
+  }
+}

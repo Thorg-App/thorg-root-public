@@ -1,0 +1,91 @@
+claude_out/**
+
+.vscode/**
+.vscode-test/**
+out/**
+.out/**
+.ai_out/**
+.tmp/**
+node_modules/**
+src/**
+.gitignore
+.yarnrc
+webpack.config.js
+vsc-extension-quickstart.md
+**/tsconfig.json
+**/.eslintrc.json
+**/*.map
+**/*.ts
+**/.vscode-test.*
+
+.idea/**
+
+# Exclude documentation (not needed at runtime)
+doc/**
+
+# Exclude development scripts and tools
+**/*.sh
+scripts/**
+test-utils/**
+test-data/**
+
+# Exclude AI/Claude related files
+ai_input/**
+
+# Exclude Gradle build files
+gradle/**
+.gradle/**
+
+# Exclude Serena files
+.serena/**
+
+# Exclude test tools
+thorg-test-tools-ts/**
+
+
+
+# Exclude source libraries (bundled into dist/extension.js)
+thorg-core-ts/**
+thorg-core-shared-ts/**
+thorg-core-data-only-ts/**
+thorg-presentation/**
+thorg-vscode-shared-ts/**
+asgard-core-shared-ts/**
+ui-libs/**
+webview/**
+libs/**
+kotlin-libs/**
+build/**
+
+# Exclude test files and coverage data
+**/*.test.js
+**/*.test.ts
+**/*.test.tsx
+**/*.spec.js
+**/*.spec.ts
+coverage/**
+**/coverage/**
+**/test/**
+**/__tests__/**
+**/*.test.js.map
+
+# Exclude Storybook files
+.storybook/**
+storybook-static/**
+**/*.stories.js
+**/*.stories.jsx
+**/*.stories.ts
+**/*.stories.tsx
+**/*.stories.mdx
+*.sb-common-assets.log
+*.sb-server-errors.log
+*storybook.log
+
+# Exclude claude files
+.claude/**
+
+# Exclude Cursor files
+.cursor/**
+
+# Exclude dev related files
+.dev_out/**

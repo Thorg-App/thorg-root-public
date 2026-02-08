@@ -1,0 +1,14 @@
+next line is going to have 3 new lines that we want to keep
+
+
+
+pre-conflict-common-line-2
+conflict-1-theirs-line-1
+conflict-1-theirs-line-2
+
+middle-common-line-1
+middle-common-line-2
+
+
+conflict-2-theirs-line-1
+common-end

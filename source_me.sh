@@ -1,0 +1,1 @@
+source "${THORG_ROOT:?THORG_ROOT env-var must be set}/shell/env/thorg-env.sh"

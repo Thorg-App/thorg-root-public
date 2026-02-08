@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thorg WYSIWYG - Craft Design (Mini)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+/* ==========================================================================
+ * CRAFT DESIGN SYSTEM
+ * Philosophy: Artisanal Typography - The editor is a digital book
+ * Inspired by: Typora, LaTeX documents, beautifully typeset books
+ * ========================================================================== */
+
+/* ==========================================================================
+ * CSS CUSTOM PROPERTIES (Design Tokens)
+ * ========================================================================== */
+
+:root {
+  /* Base Colors - Warm paper-like backgrounds, ink-like text */
+  --craft-bg-page: #1a1b1e;
+  --craft-bg-margin: #15161a;
+  --craft-bg-elevated: #222428;
+  --craft-bg-code: #1e1f23;
+
+  --craft-text-body: #d8dce3;
+  --craft-text-heading: #f0f2f5;
+  --craft-text-secondary: #9ca3af;
+  --craft-text-tertiary: #6b7280;
+
+  --craft-border-hairline: #2d2f35;
+  --craft-border-rule: #3d4048;
+  --craft-border-ornament: #4a4d55;
+
+  /* Accent Colors - Restrained, scholarly */
+  --craft-accent-primary: #6b8cce;
+  --craft-accent-hover: #8ba3db;
+  --craft-accent-muted: #3d4a66;
+  --craft-accent-faint: rgba(107, 140, 206, 0.08);
+
+  /* Reference colors - for transclusion source attribution */
+  --craft-reference: #b8a07a;
+  --craft-reference-hover: #d4bc96;
+  --craft-reference-muted: rgba(184, 160, 122, 0.15);
+
+  /* States - kept very subtle */
+  --craft-state-error: #cf6679;
+  --craft-state-error-subtle: rgba(207, 102, 121, 0.1);
+  --craft-state-warning: #c9a962;
+  --craft-state-warning-subtle: rgba(201, 169, 98, 0.1);
+  --craft-state-loading: #5a5d66;
+
+  /* Typography Scale - Golden ratio / Augmented fourth (1.414) */
+  --craft-font-base: 1rem;
+  --craft-font-sm: 0.875rem;
+  --craft-font-xs: 0.75rem;
+
+  /* Headings */
+  --craft-font-h6: 1rem;
+  --craft-font-h5: 1.125rem;
+  --craft-font-h4: 1.266rem;
+  --craft-font-h3: 1.414rem;
+  --craft-font-h2: 1.602rem;
+  --craft-font-h1: 2rem;
+  --craft-font-title: 2.25rem;
+  --craft-font-small-caps: 0.875rem;
+
+  /* Line heights - generous for readability */
+  --craft-leading-tight: 1.3;
+  --craft-leading-body: 1.75;
+  --craft-leading-relaxed: 1.9;
+
+  /* Letter spacing */
+  --craft-tracking-tight: -0.02em;
+  --craft-tracking-normal: 0;
+  --craft-tracking-caps: 0.05em;
+
+  /* Font stacks */
+  --craft-font-prose: "Charter", "Georgia", "Cambria", "Times New Roman", serif;
+  --craft-font-heading: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --craft-font-mono: "JetBrains Mono", "Fira Code", "Source Code Pro", "Consolas", monospace;
+
+  /* Animation */
+  --craft-transition-normal: 200ms ease;
+}
+
+/* ==========================================================================
+ * RESET & BASE
+ * ========================================================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--craft-font-prose);
+  font-size: var(--craft-font-base);
+  line-height: var(--craft-leading-body);
+  background-color: var(--craft-bg-page);
+  color: var(--craft-text-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ==========================================================================
+ * SHOWCASE CONTAINER (Page Layout - Book-like margins)
+ * ========================================================================== */
+
+.showcase-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 3rem 2rem;
+}
+
+/* ==========================================================================
+ * EDITOR PREVIEW CONTAINER
+ * ========================================================================== */
+
+.editor-preview {
+  background: var(--craft-bg-page);
+  padding: 1.5rem;
+  color: var(--craft-text-body);
+}
+
+/* ==========================================================================
+ * TYPOGRAPHY - Classical Typographic Hierarchy
+ * ========================================================================== */
+
+.editor-preview h1 {
+  font-family: var(--craft-font-heading);
+  font-size: var(--craft-font-h1);
+  font-weight: 600;
+  color: var(--craft-text-heading);
+  letter-spacing: var(--craft-tracking-tight);
+  line-height: var(--craft-leading-tight);
+  margin: 2.5em 0 0.75em;
+}
+
+.editor-preview h2 {
+  font-family: var(--craft-font-heading);
+  font-size: var(--craft-font-h2);
+  font-weight: 600;
+  color: var(--craft-text-heading);
+  margin: 2em 0 0.6em;
+  line-height: var(--craft-leading-tight);
+}
+
+.editor-preview h3 {
+  font-family: var(--craft-font-heading);
+  font-size: var(--craft-font-h3);
+  font-weight: 600;
+  color: var(--craft-text-heading);
+  margin: 1.75em 0 0.5em;
+  line-height: var(--craft-leading-tight);
+}
+
+.editor-preview h4 {
+  font-family: var(--craft-font-heading);
+  font-size: var(--craft-font-h4);
+  font-weight: 600;
+  color: var(--craft-text-body);
+  margin: 1.5em 0 0.4em;
+  line-height: var(--craft-leading-tight);
+}
+
+.editor-preview h5 {
+  font-family: var(--craft-font-heading);
+  font-size: var(--craft-font-h5);
+  font-weight: 600;
+  color: var(--craft-text-body);
+  margin: 1.5em 0 0.4em;
+  line-height: var(--craft-leading-tight);
+}
+
+.editor-preview h6 {
+  font-family: var(--craft-font-heading);
+  font-size: var(--craft-font-h6);
+  font-weight: 600;
+  color: var(--craft-text-body);
+  margin: 1.5em 0 0.4em;
+  line-height: var(--craft-leading-tight);
+}
+
+.editor-preview > :is(h1, h2, h3, h4, h5, h6):first-child {
+  margin-top: 0;
+}
+
+.editor-preview p {
+  font-family: var(--craft-font-prose);
+  font-size: var(--craft-font-base);
+  line-height: var(--craft-leading-body);
+  color: var(--craft-text-body);
+  margin: 0 0 1em;
+}
+
+/* Optional: first-line indent for subsequent paragraphs (book style) */
+.editor-preview p + p {
+  text-indent: 1.5em;
+  margin-top: -0.25em;
+}
+
+.editor-preview strong {
+  font-weight: 600;
+  color: var(--craft-text-heading);
+}
+
+.editor-preview em {
+  font-style: italic;
+}
+
+/* ==========================================================================
+ * WIKI LINKS - Small Caps, Scholarly References
+ * Color Meaning: Scholarly blue - like citations
+ * ========================================================================== */
+
+.wikiLink {
+  font-family: var(--craft-font-heading);
+  font-size: var(--craft-font-small-caps);
+  font-variant: small-caps;
+  letter-spacing: var(--craft-tracking-caps);
+  color: var(--craft-accent-primary);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--craft-transition-normal), text-decoration-color var(--craft-transition-normal);
+}
+
+.wikiLink:hover {
+  color: var(--craft-accent-hover);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--craft-accent-muted);
+}
+
+/* Loading state */
+.wikiLink.loading {
+  font-variant: normal;
+  text-transform: none;
+  color: var(--craft-state-loading);
+  animation: craft-pulse 2s ease-in-out infinite;
+}
+
+@keyframes craft-pulse {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 0.4; }
+}
+
+/* Resolved state (default) - base styles apply */
+.wikiLink.resolved {
+  /* Base styles */
+}
+
+/* Broken state - note does not exist */
+.wikiLink.broken {
+  color: var(--craft-state-error);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+/* Error state - resolution failed */
+.wikiLink.error {
+  color: var(--craft-state-error);
+  background: var(--craft-state-error-subtle);
+  padding: 0 4px;
+  border-radius: 2px;
+}
+
+/* Footnote-style reference numbers (alternative style) */
+.wikiLink.footnote-style {
+  font-variant: normal;
+  font-size: var(--craft-font-xs);
+  vertical-align: super;
+  color: var(--craft-accent-primary);
+}
+
+.wikiLink.footnote-style::before {
+  content: "[";
+}
+
+.wikiLink.footnote-style::after {
+  content: "]";
+}
+
+/* ==========================================================================
+ * TRANSCLUSIONS - Block Quote Style with Ornamental Rules
+ * Color Meaning: Golden reference - like marginalia
+ * ========================================================================== */
+
+.standardTransclusion {
+  position: relative;
+  margin: 1.5em 0;
+  padding: 1em 0 1em 1.5em;
+  border-left: 1px solid var(--craft-border-rule);
+}
+
+/* Terminal marks on border - ornamental */
+.standardTransclusion::before,
+.standardTransclusion::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  background: var(--craft-bg-page);
+  border: 1px solid var(--craft-border-rule);
+  transform: rotate(45deg);
+}
+
+.standardTransclusion::before {
+  top: -4px;
+}
+
+.standardTransclusion::after {
+  bottom: -4px;
+}
+
+/* Nesting levels - progressive indentation */
+.standardTransclusion.level-2 {
+  margin-left: 1.5em;
+  border-left-color: var(--craft-border-ornament);
+}
+
+.standardTransclusion.level-2::before,
+.standardTransclusion.level-2::after {
+  border-color: var(--craft-border-ornament);
+}
+
+.standardTransclusion.level-3 {
+  margin-left: 1.5em;
+  border-left-color: var(--craft-border-hairline);
+}
+
+.standardTransclusion.level-3::before,
+.standardTransclusion.level-3::after {
+  border-color: var(--craft-border-hairline);
+}
+
+/* Header: Source attribution */
+.standardTransclusionHeader {
+  margin-bottom: 0.75em;
+}
+
+.standardTransclusionSourcePill {
+  font-family: var(--craft-font-heading);
+  font-size: var(--craft-font-xs);
+  font-variant: small-caps;
+  letter-spacing: var(--craft-tracking-caps);
+  color: var(--craft-reference);
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: color var(--craft-transition-normal);
+}
+
+.standardTransclusionSourcePill::before {
+  content: "source: ";
+  color: var(--craft-text-tertiary);
+}
+
+.standardTransclusionSourcePill:hover {
+  color: var(--craft-reference-hover);
+}
+
+/* Content area */
+.standardTransclusionContent {
+  font-family: var(--craft-font-prose);
+  color: var(--craft-text-secondary);
+  font-size: var(--craft-font-base);
+  line-height: var(--craft-leading-body);
+}
+
+.standardTransclusionContent p:first-child {
+  margin-top: 0;
+}
+
+.standardTransclusionContent p:last-child {
+  margin-bottom: 0;
+}
+
+/* Nested transclusions */
+.standardTransclusionContent .standardTransclusion {
+  margin: 1em 0;
+}
+
+/* Loading state */
+.standardTransclusion.loading {
+  border-left-style: dashed;
+}
+
+.standardTransclusion.loading::before,
+.standardTransclusion.loading::after {
+  border-style: dashed;
+}
+
+.standardTransclusion.loading .standardTransclusionContent {
+  color: var(--craft-text-tertiary);
+  font-style: italic;
+}
+
+.standardTransclusion.loading .standardTransclusionContent::after {
+  content: "...";
+  animation: craft-ellipsis 1.5s steps(3, end) infinite;
+}
+
+@keyframes craft-ellipsis {
+  0% { content: ""; }
+  33% { content: "."; }
+  66% { content: ".."; }
+  100% { content: "..."; }
+}
+
+/* Error/Not Found states */
+.standardTransclusion.error,
+.standardTransclusion.notFound {
+  border-left-color: var(--craft-state-error);
+}
+
+.standardTransclusion.error::before,
+.standardTransclusion.error::after,
+.standardTransclusion.notFound::before,
+.standardTransclusion.notFound::after {
+  border-color: var(--craft-state-error);
+}
+
+.standardTransclusionNotFound,
+.standardTransclusionError {
+  font-family: var(--craft-font-heading);
+  font-size: var(--craft-font-sm);
+  font-style: italic;
+  color: var(--craft-state-error);
+}
+
+/* Loop detected */
+.standardTransclusionLoopMessage {
+  font-family: var(--craft-font-heading);
+  font-size: var(--craft-font-sm);
+  font-style: italic;
+  color: var(--craft-state-warning);
+}
+
+.standardTransclusionLoopMessage::before {
+  content: "circular reference -- ";
+  font-variant: small-caps;
+  letter-spacing: var(--craft-tracking-caps);
+  font-style: normal;
+}
+
+/* ==========================================================================
+ * TABLES - Scholarly Data Presentation
+ * Color Meaning: Clean lines, minimal decoration
+ * ========================================================================== */
+
+.editor-preview table {
+  border-collapse: collapse;
+  width: auto;
+  margin: 2em 0;
+  font-family: var(--craft-font-heading);
+  font-size: var(--craft-font-sm);
+}
+
+.editor-preview caption {
+  font-family: var(--craft-font-prose);
+  font-size: var(--craft-font-sm);
+  font-style: italic;
+  color: var(--craft-text-secondary);
+  margin-bottom: 0.75em;
+  text-align: left;
+}
+
+.editor-preview thead {
+  border-bottom: 2px solid var(--craft-border-rule);
+}
+
+.editor-preview th {
+  font-weight: 600;
+  color: var(--craft-text-heading);
+  text-align: left;
+  padding: 0.5em 1.5em 0.5em 0;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.editor-preview td {
+  color: var(--craft-text-body);
+  padding: 0.6em 1.5em 0.6em 0;
+  vertical-align: top;
+  border-bottom: 1px solid var(--craft-border-hairline);
+}
+
+.editor-preview tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Subtle hover */
+.editor-preview tbody tr:hover td {
+  background: var(--craft-accent-faint);
+}
+
+/* Table notes (footnotes below table) */
+.table-notes {
+  font-family: var(--craft-font-prose);
+  font-size: var(--craft-font-xs);
+  color: var(--craft-text-tertiary);
+  margin-top: 0.5em;
+  padding-top: 0.5em;
+  border-top: 1px solid var(--craft-border-hairline);
+}
+
+/* Wiki-links in tables */
+.editor-preview td .wikiLink {
+  font-size: inherit;
+}
+
+/* Transclusion in table cell - simplified */
+.editor-preview td .standardTransclusion {
+  margin: 0.25em 0;
+  padding: 0.25em 0 0.25em 0.75em;
+}
+
+.editor-preview td .standardTransclusion::before,
+.editor-preview td .standardTransclusion::after {
+  display: none;
+}
+
+.editor-preview td .standardTransclusionHeader {
+  margin-bottom: 0.25em;
+}
+
+.editor-preview td .standardTransclusionSourcePill {
+  font-size: var(--craft-font-xs);
+}
+
+/* ==========================================================================
+ * BLOCKQUOTES - Borrowed Words
+ * ========================================================================== */
+
+.editor-preview blockquote {
+  font-family: var(--craft-font-prose);
+  font-size: var(--craft-font-base);
+  line-height: var(--craft-leading-body);
+  color: var(--craft-text-secondary);
+  margin: 1.5em 0;
+  padding: 0 0 0 1.5em;
+  border-left: 3px solid var(--craft-border-rule);
+  font-style: italic;
+}
+
+.editor-preview blockquote p:first-child {
+  margin-top: 0;
+}
+
+.editor-preview blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* Attribution */
+.editor-preview blockquote cite {
+  display: block;
+  font-style: normal;
+  font-size: var(--craft-font-sm);
+  color: var(--craft-text-tertiary);
+  margin-top: 0.5em;
+}
+
+.editor-preview blockquote cite::before {
+  content: "-- ";
+}
+
+/* ==========================================================================
+ * CODE BLOCKS
+ * ========================================================================== */
+
+/* Inline code */
+.editor-preview code:not(pre code) {
+  font-family: var(--craft-font-mono);
+  font-size: 0.9em;
+  background: var(--craft-bg-code);
+  padding: 0.1em 0.35em;
+  border-radius: 2px;
+  color: var(--craft-text-body);
+  border: 1px solid var(--craft-border-hairline);
+}
+
+/* Fenced code blocks */
+.editor-preview pre {
+  font-family: var(--craft-font-mono);
+  font-size: 0.875em;
+  line-height: 1.6;
+  background: var(--craft-bg-code);
+  padding: 1.25em;
+  margin: 1.5em 0;
+  border: 1px solid var(--craft-border-hairline);
+  border-radius: 3px;
+  overflow-x: auto;
+}
+
+.editor-preview pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--craft-text-body);
+}
+
+/* Language label - understated */
+.editor-preview pre[data-language]::before {
+  content: attr(data-language);
+  display: block;
+  font-family: var(--craft-font-heading);
+  font-size: var(--craft-font-xs);
+  font-variant: small-caps;
+  letter-spacing: var(--craft-tracking-caps);
+  color: var(--craft-text-tertiary);
+  margin-bottom: 1em;
+}
+
+/* ==========================================================================
+ * LISTS - Typographic Bullets
+ * ========================================================================== */
+
+.editor-preview ul,
+.editor-preview ol {
+  font-family: var(--craft-font-prose);
+  font-size: var(--craft-font-base);
+  line-height: var(--craft-leading-body);
+  padding-left: 1.5em;
+  margin: 1em 0;
+}
+
+.editor-preview li {
+  margin: 0.25em 0;
+  color: var(--craft-text-body);
+}
+
+/* Typographic bullet for unordered lists */
+.editor-preview ul {
+  list-style-type: none;
+}
+
+.editor-preview ul > li::before {
+  content: "--";
+  color: var(--craft-text-tertiary);
+  display: inline-block;
+  width: 1.5em;
+  margin-left: -1.5em;
+}
+
+/* Ordered lists use oldstyle numerals if available */
+.editor-preview ol {
+  list-style-type: decimal;
+}
+
+.editor-preview ol li::marker {
+  color: var(--craft-text-tertiary);
+  font-variant-numeric: oldstyle-nums;
+}
+
+/* Nested lists */
+.editor-preview ul ul,
+.editor-preview ol ul,
+.editor-preview ul ol,
+.editor-preview ol ol {
+  margin: 0.25em 0;
+}
+
+/* ==========================================================================
+ * HORIZONTAL RULES
+ * ========================================================================== */
+
+.editor-preview hr {
+  border: none;
+  border-top: 1px solid var(--craft-border-rule);
+  margin: 2em 0;
+}
+
+/* Ornamental horizontal rule */
+.editor-preview hr.ornamental {
+  border: none;
+  text-align: center;
+  margin: 2.5em 0;
+}
+
+.editor-preview hr.ornamental::before {
+  content: "* * *";
+  color: var(--craft-text-tertiary);
+  letter-spacing: 0.5em;
+}
+
+/* ==========================================================================
+ * FOCUS STATES (Accessibility)
+ * ========================================================================== */
+
+:focus-visible {
+  outline: 1px solid var(--craft-accent-primary);
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+ * HTML INLINE ELEMENTS
+ * ========================================================================== */
+
+/* Highlight */
+.editor-preview mark {
+  background-color: var(--craft-reference-muted);
+  color: var(--craft-text-heading);
+  padding: 0.1em 0.3em;
+  border-radius: 2px;
+}
+
+/* Insert/Underline */
+.editor-preview ins,
+.editor-preview u {
+  text-decoration: underline;
+  text-decoration-color: var(--craft-text-tertiary);
+}
+
+/* Keyboard */
+.editor-preview kbd {
+  display: inline-block;
+  padding: 0.1em 0.5em;
+  font-family: var(--craft-font-mono);
+  font-size: 0.85em;
+  line-height: 1.4;
+  color: var(--craft-text-body);
+  background-color: var(--craft-bg-elevated);
+  border: 1px solid var(--craft-border-hairline);
+  border-radius: 3px;
+  box-shadow: inset 0 -1px 0 var(--craft-border-ornament);
+  vertical-align: middle;
+}
+
+/* Subscript/Superscript */
+.editor-preview sub {
+  vertical-align: sub;
+  font-size: 0.8em;
+}
+
+.editor-preview sup {
+  vertical-align: super;
+  font-size: 0.8em;
+}
+
+  </style>
+</head>
+<body>
+  <div class="showcase-container">
+    <div class="editor-preview">
+
+      <h2 style="margin-top: 0;">Knowledge Architecture: Linking and Embedding</h2>
+
+      <p>A personal knowledge base gains its power from <strong>connections</strong> between ideas. Two mechanisms make this possible: <span class="wikiLink resolved">wiki-links</span> for referencing and <span class="wikiLink resolved">transclusion</span> for embedding content in place.</p>
+
+      <h3>Core Concepts</h3>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Concept</th>
+            <th>Mechanism</th>
+            <th>Origin</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="wikiLink resolved">wiki-link</span></td>
+            <td>Reference by name</td>
+            <td><span class="wikiLink resolved">cunningham-wiki</span></td>
+          </tr>
+          <tr>
+            <td><span class="wikiLink resolved">transclusion</span></td>
+            <td>Embed content in place</td>
+            <td><span class="wikiLink resolved">ted-nelson-xanadu</span></td>
+          </tr>
+          <tr>
+            <td><span class="wikiLink resolved">backlink</span></td>
+            <td>Reverse discovery</td>
+            <td><span class="wikiLink broken">roam-research</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>How Transclusion Works</h3>
+
+      <p>The following demonstrates three levels of embedded content, each pulling from a different source note.</p>
+
+      <!-- Level 1 Transclusion -->
+      <div class="standardTransclusion resolved">
+        <div class="standardTransclusionHeader">
+          <span class="standardTransclusionSourcePill">note-taking-principles</span>
+        </div>
+        <div class="standardTransclusionContent">
+          <h4 style="margin-top: 0;">Principles of Effective Note-Taking</h4>
+          <p>Good notes are <strong>atomic</strong>, <strong>linked</strong>, and written in your own words. Each note captures a single idea and connects it to existing knowledge through <span class="wikiLink resolved">wiki-links</span>.</p>
+
+          <!-- Level 2 Transclusion -->
+          <div class="standardTransclusion level-2 resolved">
+            <div class="standardTransclusionHeader">
+              <span class="standardTransclusionSourcePill">atomicity-pattern</span>
+            </div>
+            <div class="standardTransclusionContent">
+              <h5 style="margin-top: 0;">The Atomicity Pattern</h5>
+              <p>An atomic note contains exactly one idea. The syntax for creating one is straightforward:</p>
+              <pre data-language="markdown"><code># Single Concept Title
+
+One paragraph explaining the idea.
+
+Links: [[related-concept]], [[supporting-evidence]]</code></pre>
+
+              <!-- Level 3 Transclusion -->
+              <div class="standardTransclusion level-3 resolved">
+                <div class="standardTransclusionHeader">
+                  <span class="standardTransclusionSourcePill">luhmann-on-atomicity</span>
+                </div>
+                <div class="standardTransclusionContent">
+                  <blockquote>
+                    <p>One note should contain one idea and one idea only. This makes it possible to link ideas in ways that were not anticipated at the time of writing.</p>
+                    <cite>Niklas Luhmann, on the <span class="wikiLink resolved">zettelkasten-method</span></cite>
+                  </blockquote>
+                  <p>Luhmann's insight remains the foundation of modern tools like <span class="wikiLink resolved">obsidian</span> and <span class="wikiLink resolved">dendron</span>.</p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <p>By following these principles, a knowledge base becomes a <span class="wikiLink resolved">thinking-tool</span> rather than a mere archive.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

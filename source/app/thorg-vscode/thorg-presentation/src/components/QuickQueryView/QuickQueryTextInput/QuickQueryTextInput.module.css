@@ -1,0 +1,9 @@
+.input {
+  composes: flexFill from "../../../styling/flexUtils.module.css";
+  outline: none;
+  /* margin-bottom: 8px; */ /* Will be applied via inline style from theme */
+}
+
+.input::placeholder {
+  color: var(--input-placeholder-color);
+}

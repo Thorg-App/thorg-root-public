@@ -1,0 +1,3 @@
+This is a marker file to allow us to check whether a certain directory is a Thorg root directory.
+
+Do not delete this file, even if scripts inside THORG_ROOT do not use it, this file can be used by scripts in our personal environment setups.

@@ -1,0 +1,87 @@
+---
+spec: "com.asgard.core.threading.collections.ConcurrentOrderedSetTest"
+status: PASSED
+total: 52
+passed: 52
+failed: 0
+skipped: 0
+---
+
+- Basic functionality testing
+  - Basic add/remove operations
+    - [PASS] GIVEN empty set WHEN add single element THEN element is present
+    - [PASS] GIVEN empty set WHEN remove non-existent element THEN returns false
+    - [PASS] GIVEN set with element WHEN add same element THEN returns false and size unchanged
+    - [PASS] GIVEN set with element WHEN remove existing element THEN returns true and element gone
+  - Dedup in complex object testing
+    - [PASS] add dedupes even though object are different due to compareTo being equal
+    - [PASS] addAll dedupes even though object are different due to compareTo being equal
+  - Edge cases and error conditions
+    - [PASS] GIVEN empty set WHEN getAllBefore/extractAllBefore called THEN returns empty
+    - [PASS] GIVEN set WHEN adding string elements THEN handles gracefully
+    - [PASS] GIVEN set WHEN getAllBefore/extractAllBefore with element in set THEN excludes that element
+    - [PASS] GIVEN set with duplicate adds THEN maintains set semantics
+  - GIVEN ConcurrentOrderedSetTest with simple data add in unsorted order
+    - [PASS] WHEN extractAllBefore THEN gives expected data, without threshold
+    - [PASS] WHEN get all sorted THEN should be Sorted
+    - [PASS] WHEN getAllBefore THEN gives expected data, without threshold
+  - addAll and removeAll bulk operations
+    - [PASS] GIVEN empty set WHEN addAll with collection THEN all elements added
+    - [PASS] GIVEN set WHEN removeAll with no existing elements THEN returns false and set unchanged
+    - [PASS] GIVEN set with elements WHEN addAll with some existing THEN only new elements added
+    - [PASS] GIVEN set with elements WHEN removeAll with some existing THEN existing elements removed
+  - clear() functionality
+    - [PASS] GIVEN empty set WHEN clear called THEN remains empty
+    - [PASS] GIVEN set with elements WHEN clear called THEN set becomes empty
+  - extractWhileConditionIsMetFromStart concurrent behavior
+    - [PASS] GIVEN concurrent extractWhileConditionIsMetFromStart calls THEN can produce duplicates without exceptions
+    - [PASS] GIVEN concurrent operations WHEN mixing add and extractWhileConditionIsMetFromStart THEN maintains consistency
+  - extractWhileConditionIsMetFromStart functionality
+    - [PASS] GIVEN empty set WHEN extractWhileConditionIsMetFromStart called THEN returns empty set
+    - [PASS] GIVEN set WHEN extractWhileConditionIsMetFromStart with alternating predicate THEN stops at first non-match
+    - [PASS] GIVEN set WHEN multiple calls to extractWhileConditionIsMetFromStart THEN each operates on current state
+    - [PASS] GIVEN set with complex objects WHEN extractWhileConditionIsMetFromStart THEN respects comparator
+    - [PASS] GIVEN set with elements WHEN predicate matches all THEN extracts all elements
+    - [PASS] GIVEN set with elements WHEN predicate matches none THEN extracts nothing
+    - [PASS] GIVEN set with elements WHEN predicate matches only first element THEN extracts only first
+    - [PASS] GIVEN set with elements WHEN predicate matches some from start THEN extracts until first non-match
+    - [PASS] GIVEN set with string elements WHEN extractWhileConditionIsMetFromStart THEN works with natural ordering
+  - first() and last() methods
+    - [PASS] GIVEN empty set WHEN first/last called THEN returns null
+    - [PASS] GIVEN set with multiple elements WHEN first/last called THEN returns correct extremes
+    - [PASS] GIVEN set with single element WHEN first/last called THEN returns same element
+  - getAllBefore vs extractAllBefore behavior differences
+    - [PASS] GIVEN set WHEN getAllBefore/extractAllBefore with non-existent threshold THEN correct behavior
+    - [PASS] GIVEN set with elements WHEN extractAllBefore called THEN elements removed from original
+    - [PASS] GIVEN set with elements WHEN getAllBefore called THEN original set unchanged
+  - isEmpty and size properties
+    - [PASS] GIVEN new set THEN is empty and size is zero
+    - [PASS] GIVEN set with elements THEN is not empty and size is correct
+    - [PASS] GIVEN set with elements WHEN all removed THEN becomes empty
+- Multi thread extractAllBefore testing
+  - [PASS] extractAllBefore handles parallel extraction by producing duplicates WITHOUT throwing
+- Multi thread testing
+  - Concurrent bulk operations
+    - [PASS] GIVEN concurrent addAll and removeAll THEN maintains consistency
+  - Concurrent extractAllBefore operations
+    - [PASS] GIVEN multiple threads extracting THEN elements extracted correctly
+  - Concurrent operations with String data
+    - [PASS] GIVEN concurrent string operations THEN maintains order correctly
+  - WHEN added 500 in parallel
+    - [PASS] All elements are there as expected
+    - [PASS] getAllBefore works as expected
+- Ordering preservation testing
+  - Ordering consistency with duplicates in concurrent extraction
+    - [PASS] GIVEN concurrent extractAllBefore WHEN duplicates occur THEN each list maintains sorted order
+  - extractAllBefore preserves sorted order
+    - [PASS] GIVEN string elements WHEN extractAllBefore THEN returns alphabetically sorted list
+    - [PASS] GIVEN unsorted elements in set WHEN extractAllBefore THEN returns elements in sorted order
+  - extractWhileConditionIsMetFromStart preserves sorted order
+    - [PASS] GIVEN concurrent extraction WHEN multiple threads extract THEN each list is sorted
+    - [PASS] GIVEN unsorted elements in set WHEN extractWhileConditionIsMetFromStart THEN returns elements in sorted order
+- assumption validation
+  - HeadSet assumption validation
+    - [PASS] The view is a view into backing set and changes based on changes in backing set...
+  - Iterator assumption validation
+    - iterator is safe to call remove on even if elements have been removed
+      - [PASS] WHEN particular element is removed

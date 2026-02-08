@@ -1,0 +1,24 @@
+# Ignore file for [Prettier](thorg://notes/fd70mnuw0ad4a5qvjwe1bm7)
+
+# Build outputs
+dist/
+out/
+.out/
+.ai_out/
+out/
+.tmp/
+*.min.js
+.vscode-test/
+
+# Dependencies
+node_modules/
+package-lock.json
+
+# Markdown files (as you requested)
+*.md
+**/*.md
+
+
+# Generated or vendor files
+**/*.generated.*
+**/vendor/**

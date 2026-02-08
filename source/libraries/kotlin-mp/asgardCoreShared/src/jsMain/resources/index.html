@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>asgardCoreShared JS Validation</title>
+    <!-- External stylesheet - visual styling only, not related to Kotlin/JS functionality -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- JavaScript injection point: HTML/JS calls exported Kotlin functions to update this div -->
+        <div id="app">Loading asgardCoreShared JS...</div>
+
+        <!-- Static explanatory content - not modified by Kotlin/JS code -->
+        <div class="info">
+            <strong>What's happening?</strong>
+            <ul>
+                <li>Kotlin code compiled to JavaScript</li>
+                <li>HTML/JavaScript calls exported Kotlin functions</li>
+                <li>CommonMain code is accessible from JS</li>
+                <li>DOM manipulation happens in HTML, not Kotlin</li>
+            </ul>
+            <p>Check the browser console for additional validation messages.</p>
+        </div>
+    </div>
+
+    <!-- 🚀 Compiled Kotlin/JS bundle - webpack generates this from src/jsMain/kotlin/ 🚀 -->
+    <script src="asgardCoreShared.js"></script>
+
+    <!-- Call exported Kotlin functions to update the DOM -->
+    <script>
+        window.onload = function() {
+            try {
+                // Access the exported module - ValidationApp functions are in com.asgard.core.shared.sample
+                const asgardModule = window.asgardCoreShared.com.asgard.core.shared.sample;
+
+                // Call exported Kotlin function to get validation message
+                const message = asgardModule.getValidationMessage();
+
+                // Log to console (handled in JavaScript, not Kotlin)
+                console.log('🚀 Kotlin/JS validation message:', message);
+
+                // Update DOM (this happens in HTML/JS, not in Kotlin code)
+                const appElement = document.getElementById('app');
+                if (appElement) {
+                    appElement.textContent = message;
+                } else {
+                    console.error('❌ Could not find element with id="app"');
+                }
+            } catch (error) {
+                console.error('❌ Error calling exported Kotlin functions:', error);
+                const appElement = document.getElementById('app');
+                if (appElement) {
+                    appElement.textContent = '❌ Error loading Kotlin/JS module';
+                }
+            }
+        };
+    </script>
+</body>
+</html>

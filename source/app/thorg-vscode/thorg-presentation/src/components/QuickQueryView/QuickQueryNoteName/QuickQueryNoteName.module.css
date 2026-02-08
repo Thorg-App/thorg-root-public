@@ -1,0 +1,9 @@
+.noteName {
+  composes: flexFill from "../../../styling/flexUtils.module.css";
+
+  /* TODO: Address overflow of note title and note name, likely need to extract a common class. */
+  display: inline-block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}

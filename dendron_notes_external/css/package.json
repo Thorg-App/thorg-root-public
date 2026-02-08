@@ -1,0 +1,13 @@
+{
+  "name": "sass-project",
+  "version": "1.0.0",
+  "description": "SASS to CSS compilation project",
+  "scripts": {
+    "sass": "sass custom.scss:custom_generated.css",
+    "sass:watch": "sass --watch custom.scss:custom_generated.css",
+    "build": "sass custom.scss:custom_generated.css --style compressed"
+  },
+  "devDependencies": {
+    "sass": "^1.69.5"
+  }
+}

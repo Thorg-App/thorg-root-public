@@ -1,0 +1,18 @@
+/*
+    [Flex Items to Take up Available Space (flex: 1)](http://www.glassthought.com/notes/49hfgbpc2mrm4jxaiurwc29)
+
+    flex-grow: 1
+    flex-shrink: 1
+    flex-basis: 0
+
+    Is a verbose way for writing 'flex: 1' to make it more readable for developers
+    that are not that familiar with flexbox/CSS.
+*/
+.flexFill {
+    /* Allows the child to grow and fill remaining space */
+    flex-grow: 1;
+    /* Allows the child to shrink if there's not enough space */
+    flex-shrink: 1;
+    /* Starts with no base size; enables flexible resizing */
+    flex-basis: 0;
+}

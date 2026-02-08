@@ -1,0 +1,2 @@
+- ICONs in internal/icon hierarchy MUST be named as HOW they look like, Visually described name.
+- These will be used by external hierarchy.

@@ -1,0 +1,23 @@
+---
+description: Cursor rules for the content of the cursor rules (LLM guidance docs). 
+globs: *.mdc
+---
+
+## About
+Cursor rules will be files that are fed to LLM (Large Language Model) as part of context. To guide the LLM into providing responses that are aligned with that users want. 
+
+## Format to Use for The Content of Cursor Rule
+- **Trigger:** on_rule_creation_or_edit
+- **What:** format_to_use_for_content
+- **Instructions:**
+  1. Use Markdown for rule content.
+  2. Use headings to separate sections.
+  3. Use code blocks for code snippets.
+  4. Use lists for enumerating items.
+  5. If needed, incorporate YAML for structured data within Markdown:
+     a. Enclose YAML with triple backticks and the yaml tag (```yaml ... ```).
+     b. Use YAML for metadata, filters, and actions.
+  6. **Keep the rules terse/while properly descriptive**
+     - WHY: the rules will be fed with the context into LLMs. Tighter context windows tend to produce better results.
+
+

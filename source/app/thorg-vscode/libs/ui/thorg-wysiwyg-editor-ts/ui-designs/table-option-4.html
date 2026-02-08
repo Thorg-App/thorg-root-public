@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Table - Option 4</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #1a1a1a;
+            color: #e0e0e0;
+            padding: 40px;
+            line-height: 1.5;
+        }
+
+        .table-hover {
+            width: 100%;
+            max-width: 700px;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+            border: 1px solid #333;
+        }
+
+        .table-hover th {
+            padding: 0.875rem 1.25rem;
+            text-align: left;
+            font-weight: 600;
+            color: #bbb;
+            background: #242424;
+            border-bottom: 1px solid #333;
+        }
+
+        .table-hover th:not(:last-child) {
+            border-right: 1px solid #333;
+        }
+
+        .table-hover td {
+            padding: 0.875rem 1.25rem;
+            text-align: left;
+            color: #888;
+            border-bottom: 1px solid #2d2d2d;
+            transition: background 0.1s ease;
+        }
+
+        .table-hover td:not(:last-child) {
+            border-right: 1px solid #2d2d2d;
+        }
+
+        .table-hover tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table-hover tbody tr:hover td {
+            background: #252525;
+        }
+
+        .wiki-link {
+            color: #e57373;
+            text-decoration: none;
+        }
+
+        .wiki-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <table class="table-hover">
+        <thead>
+            <tr>
+                <th>Information</th>
+                <th>Detail</th>
+                <th>Reference</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Status</td>
+                <td>Vulnerable</td>
+                <td><a href="#" class="wiki-link">Polar Bear Facts</a></td>
+            </tr>
+            <tr>
+                <td>Population</td>
+                <td>22,000 - 31,000</td>
+                <td><a href="#" class="wiki-link">WWF</a></td>
+            </tr>
+            <tr>
+                <td>Habitat</td>
+                <td>Arctic sea ice</td>
+                <td><a href="#" class="wiki-link">National Geographic</a></td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

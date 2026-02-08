@@ -1,0 +1,30 @@
+---
+description: Guidelines on how to run tests for the JVM portion of Thorg project.
+globs: "*.kt"
+---
+
+### Common rules apply
+Common rules defined in 
+```bash
+.cursor/rules/thorg_how_to_test.kt.mdc  
+```
+Apply.
+
+### kotlin-jvm specific info
+#### How to run single JVM test in `thorgServer`:
+
+```bash
+# Example running 'ThorgServerTest'; 
+# We set MICRONAUT_SERVER_PORT=0 to request operating system to assign a free port.
+cd ${THORG_KOTLIN_JVM_ROOT:?} \
+&& export MICRONAUT_SERVER_PORT=0 \
+&& ./gradlew :thorgServer:test --tests "com.thorg.server.ThorgServerTest"
+```
+
+#### How to run main class in `thorgDevCli`: 
+
+```bash
+cd ${THORG_KOTLIN_JVM_ROOT:?} \
+&& ./gradlew :thorgDevCli:run -PmainClass=com.thorg.devCli.shellWrapped.HiThorgMainKt
+```
+

@@ -1,0 +1,7 @@
+Look at package.json scripts to test particular package, and use NPM to run the scripts.
+
+Here are some example scripts that exist:
+
+- `npm run test` - runs all tests in vscode workspace (integ and unit tests)
+- `npm run unittest:core` - run unit test in for the thorg-core-ts package.
+- `npm run integtest:core` - run integration test in for the thorg-core-ts package.

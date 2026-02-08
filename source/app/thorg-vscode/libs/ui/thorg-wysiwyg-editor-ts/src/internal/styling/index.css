@@ -1,0 +1,86 @@
+/**
+ * Thorg Editor Styling Entry Point
+ *
+ * This file imports all CSS variable definitions and serves as the single
+ * entry point for editor styling.
+ */
+
+@import './editor-variables.css';
+@import './editorContent.css';
+
+/* =============================================================================
+ * EDITOR CONTENT STYLES
+ * ============================================================================= */
+
+/**
+ * Editor container base colors.
+ * Uses theme-driven CSS variables so background and text color respond to
+ * light/dark theme toggling (set by useApplyThemeVariables).
+ */
+.milkdown {
+  background-color: var(--thorg-editor-background);
+  color: var(--thorg-editor-text-color);
+}
+
+/**
+ * Apply content padding to the ProseMirror editor.
+ * Uses CSS variable for easy customization by host applications.
+ */
+.ProseMirror {
+  padding: var(--thorg-editor-content-padding);
+}
+
+/**
+ * Table layout styling.
+ * Adds right margin to tables to accommodate add-column controls.
+ */
+.ProseMirror table {
+  margin-right: var(--thorg-table-margin-right);
+}
+
+/**
+ * =============================================================================
+ * CLASS NAMING CONVENTION
+ * =============================================================================
+ *
+ * Wiki-link and transclusion components use the following class naming pattern.
+ * Component CSS modules (created in later phases) will implement these classes.
+ *
+ * WIKI-LINK CLASSES
+ * -----------------
+ * Base class:     .wikiLink
+ * State classes:  .wikiLink.loading   - Link is being resolved
+ *                 .wikiLink.resolved  - Link target exists
+ *                 .wikiLink.broken    - Link target does not exist
+ *                 .wikiLink.error     - Resolution failed with error
+ *
+ * TRANSCLUSION CLASSES
+ * --------------------
+ * Base class:     .standardTransclusion
+ * Mode classes:   .standardTransclusion.block   - Block-level transclusion
+ *                 .standardTransclusion.inline  - Inline transclusion
+ * State classes:  .standardTransclusion.loading      - Content is loading
+ *                 .standardTransclusion.loopDetected - Circular reference detected
+ *                 .standardTransclusion.error        - Loading failed with error
+ *
+ * Sub-elements:   .standardTransclusionHeader  - Header bar with note title
+ *                 .standardTransclusionContent - Embedded content container
+ *
+ * =============================================================================
+ * CSS MODULE PATTERN
+ * =============================================================================
+ *
+ * Component-specific styles will be defined in CSS modules colocated with
+ * their components:
+ *
+ *   src/components/wiki-link/
+ *     WikiLinkNode.tsx
+ *     WikiLinkNode.module.css    <- Component styles using CSS variables
+ *
+ *   src/components/transclusion/
+ *     TransclusionNode.tsx
+ *     TransclusionNode.module.css
+ *
+ * CSS modules provide scoped class names while using the global CSS variables
+ * defined in editor-variables.css for theming consistency.
+ */

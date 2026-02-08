@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script>
+      let baseUrl = "http://localhost:7567/";
+
+      function request(method, url, data = null) {
+          const xhr = new XMLHttpRequest();
+          xhr.open(method, url);
+          // Adding Authorization header makes this a complex CORS request, which triggers
+          // OPTIONS preflight.
+          //
+          // [Complex/Non-Simple CORS Request](http://www.glassthought.com/notes/kgq6e7olq2h7d78w3si28mh)
+          xhr.setRequestHeader("Authorization", "Bearer sampletoken");
+
+          if (data) {
+              xhr.setRequestHeader("Content-Type", "application/json");
+          }
+
+          xhr.onreadystatechange = function () {
+              if (this.readyState === 4) {
+                  document.getElementById("message").innerHTML = "Response-Auth: [" + this.responseText + "]";
+              }
+          };
+          xhr.send(data ? JSON.stringify(data) : null);
+      }
+
+      function makePostRequest() {
+          const noteId = document.getElementById("note_id").value || "World";
+          request("POST", baseUrl + "notes/get/by-id", {id: noteId});
+      }
+
+      // Make initial GET request
+      request("GET", baseUrl + "ping");
+  </script>
+</head>
+<body>
+  <h1 id="message">CORS not setup</h1>
+  <div>
+    <h2>Test POST Request (enter note id)</h2>
+    <input type="text" id="note_id" placeholder="vtb96viey5ziprbtah44g51" value="vtb96viey5ziprbtah44g51">
+    <button onclick="makePostRequest()">Send POST Request</button>
+  </div>
+</body>
+</html>

@@ -1,0 +1,317 @@
+h1 {
+  text-align: center;
+  font-weight: bold;
+}
+
+h2 {
+  font-weight: bold;
+}
+
+h3 {
+  font-weight: bold;
+}
+
+h4 {
+  font-weight: bold;
+  text-transform: none;
+  border-bottom: 2px solid gray;
+  padding-bottom: 3px;
+  display: inline-block;
+  font-size: 1em;
+  letter-spacing: 0.3px;
+}
+
+h5, h6 {
+  font-weight: bold;
+}
+
+summary {
+  font-size: 1.05em;
+}
+
+details:hover {
+  border-color: rgb(194, 223, 227);
+}
+details:hover summary::marker {
+  color: rgb(194, 223, 227);
+}
+details[open].bordered-when-open {
+  border-radius: 5px;
+  padding: 5px 10px;
+  margin-top: 5px;
+  margin-bottom: 5px;
+  border: 2px solid gray;
+}
+details[open].not-bordered {
+  border: none;
+  border-radius: 0;
+  padding: 0;
+}
+details[open].caution {
+  border: 2px solid #e67e22;
+  padding: 5px 10px;
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+details[open].preferred {
+  border: 2px solid green;
+  padding: 5px 10px;
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+details.caution:not([open]) {
+  color: #e67e22;
+}
+details.preferred:not([open]) {
+  color: green;
+}
+
+.like-h3 {
+  font-size: 1.5em;
+}
+
+.centered, .command-definition {
+  text-align: center;
+}
+
+.right, .image-description {
+  text-align: right;
+}
+
+.left {
+  text-align: left;
+}
+
+.right-aligned {
+  text-align: right;
+}
+
+.llm-tag {
+  text-align: right;
+  font-size: 70%;
+}
+
+.italic {
+  font-style: italic;
+}
+
+.bold {
+  font-weight: bold;
+}
+
+.fancy {
+  font-family: Papyrus, fantasy;
+  font-weight: bold;
+  text-align: center;
+}
+
+.papyrus {
+  font-family: Papyrus, fantasy;
+}
+
+.bordered-h1 {
+  border-radius: 5px;
+  padding: 5px 10px;
+  margin-top: 5px;
+  margin-bottom: 5px;
+  border: 5px solid gray;
+}
+
+.bordered-h2 {
+  border-radius: 5px;
+  padding: 5px 10px;
+  margin-top: 5px;
+  margin-bottom: 5px;
+  border: 4px solid gray;
+}
+
+.bordered-h3 {
+  border-radius: 5px;
+  padding: 5px 10px;
+  margin-top: 5px;
+  margin-bottom: 5px;
+  border: 3px solid gray;
+}
+
+.bordered-h4 {
+  border-radius: 5px;
+  padding: 5px 10px;
+  margin-top: 5px;
+  margin-bottom: 5px;
+  border: 2px solid gray;
+}
+
+.bordered-h5 {
+  border-radius: 5px;
+  padding: 5px 10px;
+  margin-top: 5px;
+  margin-bottom: 5px;
+  border: 1px solid gray;
+}
+
+.bordered {
+  border-radius: 5px;
+  padding: 5px 10px;
+  margin-top: 5px;
+  margin-bottom: 5px;
+  border: 2px solid gray;
+}
+
+.bordered-tight {
+  border: 2px solid gray;
+  padding: 5px;
+  border-radius: 5px;
+}
+
+.central-thought, .central-thought-centered, .song {
+  font-weight: bold;
+  font-size: 1.5em;
+  margin-top: 5px;
+  margin-bottom: 5px;
+  font-family: Papyrus, fantasy;
+  font-style: italic;
+}
+
+.central-thought-centered, .song {
+  text-align: center;
+  font-style: normal;
+}
+
+.central-tech-thought, .central-tech-thought-centered {
+  font-weight: bold;
+  font-size: 1.5em;
+  margin-top: 5px;
+  margin-bottom: 5px;
+  font-style: italic;
+}
+
+.central-tech-thought-centered {
+  text-align: center;
+}
+
+.centered-quote-fancy {
+  text-align: center;
+  font-family: Papyrus, fantasy;
+  font-style: italic;
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+
+.xxxsmall {
+  font-size: 0.6em;
+}
+
+.xxsmall, .image-description {
+  font-size: 0.7em;
+}
+
+.xsmall {
+  font-size: 0.8em;
+}
+
+.small {
+  font-size: 0.9em;
+}
+
+.large {
+  font-size: 1.1em;
+}
+
+.xlarge, .image-description-content {
+  font-size: 1.2em;
+}
+
+.xxlarge, .command-definition {
+  font-size: 1.3em;
+}
+
+.xxxlarge {
+  font-size: 1.4em;
+}
+
+.glass-thought-sandbox-snapshot-collapsible {
+  border-radius: 5px;
+  padding: 5px 10px;
+  margin-top: 5px;
+  margin-bottom: 5px;
+  border: 2px solid gray;
+}
+
+.highlight {
+  background-color: rgba(255, 255, 0, 0.3);
+}
+
+.color-preferred, .color-caution {
+  padding: 10px;
+  border-radius: 5px;
+}
+
+.color-caution {
+  color: #e67e22;
+  border: 2px solid #e67e22;
+  font-weight: bold;
+}
+
+.color-preferred {
+  color: green;
+  border: 2px solid green;
+}
+
+div.caution {
+  color: #e67e22;
+  border: 2px solid #e67e22;
+  padding: 5px 10px;
+  border-radius: 5px;
+}
+
+.video {
+  max-width: 400px;
+}
+
+.violation-of-rule {
+  border: 2px solid #e67e22;
+  padding: 5px 10px;
+  border-radius: 5px;
+}
+
+.bad {
+  border: 2px solid red;
+  padding: 5px 10px;
+  border-radius: 5px;
+}
+
+.good-example {
+  border: 2px solid green;
+  padding: 5px 10px;
+  border-radius: 5px;
+}
+
+.good {
+  border: 2px solid green;
+  padding: 5px 10px;
+  border-radius: 5px;
+}
+
+pre {
+  background-color: #f5f5f5;
+  border: 1px solid #d0d0d0;
+  border-radius: 5px;
+  padding: 10px;
+  overflow-x: auto;
+}
+pre code {
+  background-color: transparent;
+  border: none;
+  padding: 0;
+}
+
+code {
+  background-color: #f5f5f5;
+  border: 1px solid #d0d0d0;
+  border-radius: 5px;
+  padding: 2px 4px;
+  font-family: monospace;
+  font-size: 0.9em;
+}
+
+/*# sourceMappingURL=custom_generated.css.map */

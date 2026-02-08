@@ -1,0 +1,26 @@
+/* PapersOverlaidOnEachOtherHasNumber icon styles */
+
+.papers-overlaid-icon {
+  /* Icon inherits stroke color from currentColor */
+  display: inline-block;
+  vertical-align: middle;
+  /* Allow badge to extend beyond SVG bounds when scaled for typography-style sizing */
+  overflow: visible;
+}
+
+/* Badge background - dark mode default */
+.papers-overlaid-icon__badge {
+  fill: currentColor;
+}
+
+/* Badge text - needs contrast against badge */
+.papers-overlaid-icon__badge-text {
+  fill: #1a1a1a;
+}
+
+/* Light mode adjustments */
+@media (prefers-color-scheme: light) {
+  .papers-overlaid-icon__badge-text {
+    fill: #ffffff;
+  }
+}

@@ -1,0 +1,8 @@
+.title {
+  composes: flexFill from "../../../styling/flexUtils.module.css";
+
+  /* TODO: Address overflow of note title and note name */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

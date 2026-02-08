@@ -1,0 +1,5 @@
+- External documentation in hierarchy of [Visit History](thorg://notes/8ibs0piy6rnlh33tewcgoby)
+- Test extensions available in: `thorgCoreTestTools/.../visitHistory/VisitHistoryServiceTestExtensions.kt`
+  - `visitForTest(note)`: Focus + Unfocus a note
+  - `focusNoteForTestWithoutUnfocus(note)`: Focus a note and leave it focused (for testing focus-related scenarios)
+- **Key invariant**: `dropFocusIfInVault()` MUST be called BEFORE de-indexing notes when deregistering a vault

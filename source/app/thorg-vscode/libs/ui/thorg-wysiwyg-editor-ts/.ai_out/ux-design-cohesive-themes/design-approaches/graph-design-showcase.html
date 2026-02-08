@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thorg WYSIWYG - Graph Design Direction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+/* ==========================================================================
+ * GRAPH DESIGN SYSTEM
+ * Philosophy: Connection-First Design - The Knowledge Web Made Visible
+ * Inspired by: Graph databases, Obsidian graph view, Network visualization
+ * ========================================================================== */
+
+/* ==========================================================================
+ * CSS CUSTOM PROPERTIES (Design Tokens)
+ * ========================================================================== */
+
+:root {
+  /* Base Colors - Deep space with luminous connections */
+  --graph-bg-void: #0c0e12;
+  --graph-bg-node: #141820;
+  --graph-bg-surface: #1a1f28;
+  --graph-bg-hover: #232a36;
+  --graph-bg-selection: #2a3444;
+
+  --graph-text-primary: #e8ecf4;
+  --graph-text-secondary: #9aa5b8;
+  --graph-text-tertiary: #5d6878;
+
+  --graph-border-node: #2c3442;
+  --graph-border-faint: #1f2632;
+  --graph-border-glow: #3a4556;
+
+  /* Connection Colors (Edge Types) */
+  /* Outgoing links - reaching outward */
+  --graph-edge-outgoing: #6ed3cf;
+  --graph-edge-outgoing-hover: #8fe4e0;
+  --graph-edge-outgoing-muted: rgba(110, 211, 207, 0.15);
+
+  /* Incoming links - references FROM other nodes */
+  --graph-edge-incoming: #e8a87c;
+  --graph-edge-incoming-hover: #f4c4a0;
+  --graph-edge-incoming-muted: rgba(232, 168, 124, 0.15);
+
+  /* Transclusion - embedded content pull */
+  --graph-edge-embed: #b4a0e8;
+  --graph-edge-embed-hover: #cfc0f4;
+  --graph-edge-embed-muted: rgba(180, 160, 232, 0.12);
+
+  /* Bidirectional - mutual references */
+  --graph-edge-bidirectional: #e88ce8;
+  --graph-edge-bidirectional-muted: rgba(232, 140, 232, 0.15);
+
+  /* State colors */
+  --graph-state-error: #e85c5c;
+  --graph-state-error-bg: rgba(232, 92, 92, 0.12);
+  --graph-state-warning: #e8c05c;
+  --graph-state-warning-bg: rgba(232, 192, 92, 0.12);
+  --graph-state-loading: #5d6878;
+  --graph-state-success: #5ce898;
+
+  /* Typography Scale */
+  --graph-font-base: 0.9375rem;     /* 15px - body */
+  --graph-font-sm: 0.8125rem;       /* 13px - metadata, badges */
+  --graph-font-xs: 0.75rem;         /* 12px - connection counts */
+  --graph-font-xxs: 0.6875rem;      /* 11px - micro labels */
+
+  /* Headings: 1.25 ratio */
+  --graph-font-h6: 0.9375rem;       /* 15px */
+  --graph-font-h5: 1rem;            /* 16px */
+  --graph-font-h4: 1.125rem;        /* 18px */
+  --graph-font-h3: 1.25rem;         /* 20px */
+  --graph-font-h2: 1.5rem;          /* 24px */
+  --graph-font-h1: 1.875rem;        /* 30px */
+
+  /* Line heights */
+  --graph-leading-tight: 1.35;
+  --graph-leading-normal: 1.65;
+  --graph-leading-relaxed: 1.8;
+
+  /* Font stacks */
+  --graph-font-prose: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --graph-font-mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+
+  /* Animation */
+  --graph-transition-fast: 150ms ease;
+  --graph-transition-normal: 200ms ease;
+}
+
+/* ==========================================================================
+ * RESET & BASE
+ * ========================================================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--graph-font-prose);
+  font-size: var(--graph-font-base);
+  line-height: var(--graph-leading-normal);
+  background-color: var(--graph-bg-void);
+  color: var(--graph-text-primary);
+}
+
+/* ==========================================================================
+ * SHOWCASE CONTAINER (Page Layout)
+ * ========================================================================== */
+
+.showcase-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.showcase-header {
+  text-align: center;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--graph-border-node);
+}
+
+.showcase-header h1 {
+  font-size: 2rem;
+  color: var(--graph-text-primary);
+  margin: 0 0 0.5rem 0;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.showcase-header .subtitle {
+  color: var(--graph-text-secondary);
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.showcase-header .design-philosophy {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: var(--graph-bg-surface);
+  border-radius: 6px;
+  border-left: 3px solid var(--graph-edge-embed);
+  text-align: left;
+  font-size: var(--graph-font-sm);
+  color: var(--graph-text-secondary);
+}
+
+/* Navigation */
+.showcase-nav {
+  background: var(--graph-bg-node);
+  border: 1px solid var(--graph-border-node);
+  border-radius: 8px;
+  padding: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.showcase-nav h2 {
+  font-size: var(--graph-font-sm);
+  color: var(--graph-edge-outgoing);
+  margin: 0 0 0.75rem 0;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+.showcase-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.showcase-nav a {
+  color: var(--graph-text-secondary);
+  text-decoration: none;
+  font-size: var(--graph-font-sm);
+  padding: 0.25rem 0;
+  border-bottom: 1px solid transparent;
+  transition: color var(--graph-transition-fast), border-color var(--graph-transition-fast);
+}
+
+.showcase-nav a:hover {
+  color: var(--graph-edge-outgoing);
+  border-bottom-color: var(--graph-edge-outgoing);
+}
+
+/* Sections */
+.showcase-section {
+  margin-bottom: 3rem;
+}
+
+.showcase-section-title {
+  font-size: var(--graph-font-h2);
+  color: var(--graph-text-primary);
+  margin: 0 0 1rem 0;
+  padding-bottom: 0.3em;
+  border-bottom: 2px solid var(--graph-edge-outgoing);
+  font-weight: 600;
+}
+
+.showcase-subsection {
+  margin-bottom: 2rem;
+}
+
+.showcase-subsection-title {
+  font-size: var(--graph-font-h4);
+  color: var(--graph-text-secondary);
+  margin: 0 0 1rem 0;
+  font-weight: 500;
+}
+
+.showcase-example {
+  background: var(--graph-bg-node);
+  border: 1px solid var(--graph-border-node);
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.showcase-example-label {
+  font-size: var(--graph-font-xs);
+  color: var(--graph-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.75rem;
+}
+
+.showcase-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.showcase-item {
+  flex: 1;
+  min-width: 180px;
+}
+
+.showcase-item-label {
+  font-size: var(--graph-font-xs);
+  color: var(--graph-text-tertiary);
+  margin-bottom: 0.5rem;
+}
+
+/* ==========================================================================
+ * EDITOR PREVIEW CONTAINER
+ * ========================================================================== */
+
+.editor-preview {
+  background: var(--graph-bg-node);
+  padding: 1.5rem;
+  border-radius: 8px;
+  color: var(--graph-text-primary);
+}
+
+/* ==========================================================================
+ * TYPOGRAPHY
+ * ========================================================================== */
+
+.editor-preview h1 {
+  font-family: var(--graph-font-prose);
+  font-size: var(--graph-font-h1);
+  font-weight: 600;
+  color: var(--graph-text-primary);
+  margin: 2em 0 0.6em;
+  letter-spacing: -0.02em;
+  line-height: var(--graph-leading-tight);
+}
+
+.editor-preview h2 {
+  font-family: var(--graph-font-prose);
+  font-size: var(--graph-font-h2);
+  font-weight: 600;
+  color: var(--graph-text-primary);
+  margin: 1.75em 0 0.5em;
+  line-height: var(--graph-leading-tight);
+}
+
+.editor-preview h3 {
+  font-family: var(--graph-font-prose);
+  font-size: var(--graph-font-h3);
+  font-weight: 600;
+  color: var(--graph-text-primary);
+  margin: 1.5em 0 0.4em;
+  line-height: var(--graph-leading-tight);
+}
+
+.editor-preview h4 {
+  font-family: var(--graph-font-prose);
+  font-size: var(--graph-font-h4);
+  font-weight: 600;
+  color: var(--graph-text-primary);
+  margin: 1.5em 0 0.4em;
+  line-height: var(--graph-leading-tight);
+}
+
+.editor-preview h5 {
+  font-family: var(--graph-font-prose);
+  font-size: var(--graph-font-h5);
+  font-weight: 600;
+  color: var(--graph-text-secondary);
+  margin: 1.5em 0 0.4em;
+  line-height: var(--graph-leading-tight);
+}
+
+.editor-preview h6 {
+  font-family: var(--graph-font-prose);
+  font-size: var(--graph-font-h6);
+  font-weight: 600;
+  color: var(--graph-text-secondary);
+  margin: 1.5em 0 0.4em;
+  line-height: var(--graph-leading-tight);
+}
+
+.editor-preview > :is(h1, h2, h3, h4, h5, h6):first-child {
+  margin-top: 0;
+}
+
+.editor-preview p {
+  font-family: var(--graph-font-prose);
+  font-size: var(--graph-font-base);
+  line-height: var(--graph-leading-normal);
+  color: var(--graph-text-primary);
+  margin: 0 0 1em;
+}
+
+.editor-preview strong {
+  font-weight: 600;
+  color: var(--graph-text-primary);
+}
+
+.editor-preview em {
+  font-style: italic;
+}
+
+/* ==========================================================================
+ * WIKI LINKS - Graph Edges Made Visible
+ * Edge Types: Outgoing (teal ->), Bidirectional (magenta <->)
+ * ========================================================================== */
+
+.wikiLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--graph-font-prose);
+  font-size: var(--graph-font-base);
+  color: var(--graph-edge-outgoing);
+  background: var(--graph-edge-outgoing-muted);
+  padding: 2px 10px;
+  border-radius: 4px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all var(--graph-transition-fast);
+  position: relative;
+}
+
+/* Outgoing direction indicator */
+.wikiLink::after {
+  content: "->";
+  font-size: var(--graph-font-xs);
+  opacity: 0.6;
+  margin-left: 2px;
+  font-family: var(--graph-font-mono);
+}
+
+.wikiLink:hover {
+  color: var(--graph-edge-outgoing-hover);
+  background: rgba(110, 211, 207, 0.25);
+  box-shadow: 0 0 12px var(--graph-edge-outgoing-muted);
+}
+
+/* Bidirectional link (mutual reference) */
+.wikiLink.bidirectional {
+  color: var(--graph-edge-bidirectional);
+  background: var(--graph-edge-bidirectional-muted);
+}
+
+.wikiLink.bidirectional::after {
+  content: "<->";
+}
+
+.wikiLink.bidirectional:hover {
+  color: #f4a8f4;
+  background: rgba(232, 140, 232, 0.25);
+  box-shadow: 0 0 12px var(--graph-edge-bidirectional-muted);
+}
+
+/* Connection count badge */
+.wikiLinkCount {
+  font-size: var(--graph-font-xxs);
+  background: var(--graph-bg-surface);
+  color: var(--graph-text-secondary);
+  padding: 1px 5px;
+  border-radius: 8px;
+  margin-left: 4px;
+  font-family: var(--graph-font-mono);
+}
+
+/* Loading state */
+.wikiLink.loading {
+  color: var(--graph-state-loading);
+  background: transparent;
+  border: 1px dashed var(--graph-border-node);
+  animation: graph-pulse 1.5s ease-in-out infinite;
+}
+
+.wikiLink.loading::after {
+  content: "...";
+  animation: graph-dots 1s steps(3) infinite;
+}
+
+@keyframes graph-pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 0.3; }
+}
+
+@keyframes graph-dots {
+  0% { content: "."; }
+  33% { content: ".."; }
+  66% { content: "..."; }
+}
+
+/* Broken link */
+.wikiLink.broken {
+  color: var(--graph-state-error);
+  background: var(--graph-state-error-bg);
+  text-decoration: line-through;
+}
+
+.wikiLink.broken::after {
+  content: "x";
+  color: var(--graph-state-error);
+  text-decoration: none;
+}
+
+/* Error state */
+.wikiLink.error {
+  color: var(--graph-text-primary);
+  background: var(--graph-state-error);
+  padding: 2px 8px;
+}
+
+.wikiLink.error::after {
+  content: "!";
+}
+
+/* Multi-note indicator */
+.wikiLinkMultiIcon {
+  margin-left: 2px;
+  vertical-align: middle;
+  color: inherit;
+  font-size: 0.7em;
+}
+
+/* Multi-note dropdown selector */
+.wikiLinkSelector {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  background: var(--graph-bg-surface);
+  border: 1px solid var(--graph-border-node);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  margin-top: 4px;
+  overflow: hidden;
+}
+
+.wikiLinkSelectorItem {
+  padding: 8px 12px;
+  cursor: pointer;
+  color: var(--graph-text-secondary);
+  font-size: var(--graph-font-sm);
+  transition: background-color var(--graph-transition-fast), color var(--graph-transition-fast);
+}
+
+.wikiLinkSelectorItem:hover {
+  background-color: var(--graph-bg-hover);
+  color: var(--graph-text-primary);
+}
+
+/* ==========================================================================
+ * TRANSCLUSIONS - Portal to Another Node
+ * Violet accent with connector lines and subtle glow effects
+ * ========================================================================== */
+
+.standardTransclusion {
+  --embed-accent: var(--graph-edge-embed);
+
+  position: relative;
+  margin: 1.5em 0;
+  background: var(--graph-bg-surface);
+  border: 2px solid var(--embed-accent);
+  border-radius: 8px;
+  overflow: hidden;
+
+  /* Portal glow effect */
+  box-shadow:
+    0 0 0 1px var(--graph-bg-void),
+    0 0 20px var(--graph-edge-embed-muted);
+}
+
+/* Connector line from above */
+.standardTransclusion::before {
+  content: "";
+  position: absolute;
+  top: -16px;
+  left: 24px;
+  width: 2px;
+  height: 14px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--embed-accent)
+  );
+}
+
+/* Nesting levels - progressive dimming */
+.standardTransclusion.level-2 {
+  --embed-accent: #9b8acc;
+  margin-left: 16px;
+  box-shadow:
+    0 0 0 1px var(--graph-bg-void),
+    0 0 15px rgba(155, 138, 204, 0.1);
+}
+
+.standardTransclusion.level-3 {
+  --embed-accent: #8272b0;
+  margin-left: 16px;
+  box-shadow:
+    0 0 0 1px var(--graph-bg-void),
+    0 0 10px rgba(130, 114, 176, 0.08);
+}
+
+/* Header with source attribution */
+.standardTransclusionHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--graph-bg-node);
+  border-bottom: 1px solid var(--graph-border-faint);
+}
+
+/* "From:" label */
+.standardTransclusionHeader::before {
+  content: "from:";
+  font-size: var(--graph-font-xs);
+  color: var(--graph-text-tertiary);
+  font-family: var(--graph-font-mono);
+}
+
+/* Source node link */
+.standardTransclusionSourcePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--graph-font-prose);
+  font-size: var(--graph-font-sm);
+  color: var(--embed-accent);
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: color var(--graph-transition-fast);
+}
+
+.standardTransclusionSourcePill:hover {
+  color: var(--graph-edge-embed-hover);
+  text-decoration: underline;
+}
+
+/* Node icon indicator */
+.standardTransclusionSourcePill::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--embed-accent);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Header filler line */
+.standardTransclusionHeaderLine {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--graph-border-faint), transparent);
+}
+
+/* Backlink count in header */
+.standardTransclusionBacklinks {
+  font-size: var(--graph-font-xxs);
+  color: var(--graph-edge-incoming);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--graph-font-mono);
+}
+
+.standardTransclusionBacklinks::before {
+  content: "<-";
+  opacity: 0.6;
+}
+
+/* Content area */
+.standardTransclusionContent {
+  padding: 16px;
+  font-family: var(--graph-font-prose);
+  line-height: var(--graph-leading-normal);
+}
+
+/* Nested transclusions */
+.standardTransclusionContent .standardTransclusion {
+  margin: 1em 0;
+}
+
+.standardTransclusionContent .standardTransclusion::before {
+  top: -12px;
+  left: 20px;
+  height: 10px;
+}
+
+/* Tab bar (multi-note) */
+.standardTransclusionTabBar {
+  display: flex;
+  gap: 2px;
+  padding: 0 16px;
+  background: var(--graph-bg-node);
+  border-bottom: 1px solid var(--graph-border-faint);
+}
+
+.standardTransclusionTab {
+  padding: 8px 12px;
+  font-size: var(--graph-font-sm);
+  color: var(--graph-text-secondary);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color var(--graph-transition-fast), border-color var(--graph-transition-fast);
+}
+
+.standardTransclusionTab:hover {
+  color: var(--graph-text-primary);
+}
+
+.standardTransclusionTab.active {
+  color: var(--embed-accent);
+  border-bottom-color: var(--embed-accent);
+}
+
+.standardTransclusionTab.loopDetected {
+  color: var(--graph-text-tertiary);
+  font-style: italic;
+}
+
+.standardTransclusionTab.loopDetected.active {
+  color: var(--graph-state-warning);
+  border-bottom-color: var(--graph-state-warning);
+}
+
+/* Loading state */
+.standardTransclusion.loading {
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.standardTransclusion.loading::before {
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--graph-state-loading)
+  );
+}
+
+.standardTransclusionContent.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+  color: var(--graph-text-tertiary);
+}
+
+/* Pulsing node indicator for loading */
+.standardTransclusionContent.loading::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: var(--graph-state-loading);
+  border-radius: 50%;
+  margin-right: 12px;
+  animation: graph-node-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes graph-node-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 0.3;
+  }
+}
+
+/* Error/Not Found states */
+.standardTransclusion.error,
+.standardTransclusion.notFound {
+  --embed-accent: var(--graph-state-error);
+  box-shadow: 0 0 15px var(--graph-state-error-bg);
+}
+
+.standardTransclusion.error::before,
+.standardTransclusion.notFound::before {
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--graph-state-error)
+  );
+}
+
+.standardTransclusionNotFound,
+.standardTransclusionError {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  color: var(--graph-state-error);
+}
+
+/* Broken connection icon */
+.standardTransclusionNotFound::before,
+.standardTransclusionError::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: var(--graph-state-error);
+  border-radius: 50%;
+  opacity: 0.5;
+}
+
+/* Loop detected (cycle warning) */
+.standardTransclusionLoopMessage {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--graph-state-warning-bg);
+  border-radius: 4px;
+  color: var(--graph-state-warning);
+  font-size: var(--graph-font-sm);
+}
+
+/* Cycle indicator */
+.standardTransclusionLoopMessage::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--graph-state-warning);
+  border-radius: 50%;
+  flex-shrink: 0;
+  position: relative;
+}
+
+/* Status message */
+.standardTransclusionStatusMessage {
+  text-align: center;
+  padding: 12px;
+  color: var(--graph-text-tertiary);
+  font-style: italic;
+}
+
+/* ==========================================================================
+ * TABLES - Structured Data Nodes
+ * ========================================================================== */
+
+.editor-preview table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.5em 0;
+  font-family: var(--graph-font-prose);
+  font-size: var(--graph-font-base);
+  background: var(--graph-bg-surface);
+  border: 1px solid var(--graph-border-node);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.editor-preview thead {
+  background: var(--graph-bg-node);
+}
+
+.editor-preview th {
+  font-weight: 600;
+  color: var(--graph-text-primary);
+  text-align: left;
+  padding: 12px 16px;
+  border-bottom: 2px solid var(--graph-border-glow);
+}
+
+.editor-preview td {
+  color: var(--graph-text-secondary);
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--graph-border-faint);
+}
+
+.editor-preview tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Row hover with left edge indicator */
+.editor-preview tbody tr {
+  transition: background-color 100ms ease;
+}
+
+.editor-preview tbody tr:hover {
+  background: var(--graph-bg-hover);
+}
+
+.editor-preview tbody tr:hover td:first-child {
+  box-shadow: inset 3px 0 0 var(--graph-edge-outgoing);
+}
+
+/* Wiki-links in tables */
+.editor-preview td .wikiLink {
+  font-size: var(--graph-font-sm);
+  padding: 1px 6px;
+}
+
+/* Transclusion in table cell - simplified */
+.editor-preview td .standardTransclusion {
+  background: transparent;
+  border: 1px solid var(--graph-border-faint);
+  border-radius: 4px;
+  margin: 4px 0;
+  box-shadow: none;
+}
+
+.editor-preview td .standardTransclusion::before {
+  display: none; /* No connector line in constrained space */
+}
+
+.editor-preview td .standardTransclusionHeader {
+  padding: 6px 10px;
+  background: transparent;
+  border-bottom: 1px solid var(--graph-border-faint);
+}
+
+.editor-preview td .standardTransclusionContent {
+  padding: 8px 10px;
+}
+
+/* ==========================================================================
+ * BLOCKQUOTES - Incoming Reference Style
+ * ========================================================================== */
+
+.editor-preview blockquote {
+  margin: 1.5em 0;
+  padding: 12px 16px 12px 20px;
+  background: var(--graph-bg-surface);
+  border-left: 3px solid var(--graph-edge-incoming);
+  border-radius: 0 6px 6px 0;
+  color: var(--graph-text-secondary);
+  font-style: italic;
+}
+
+/* Attribution as connection */
+.editor-preview blockquote cite {
+  display: block;
+  font-size: var(--graph-font-sm);
+  font-style: normal;
+  color: var(--graph-edge-incoming);
+  margin-top: 8px;
+}
+
+.editor-preview blockquote cite::before {
+  content: "source: ";
+  color: var(--graph-text-tertiary);
+}
+
+.editor-preview blockquote p:first-child {
+  margin-top: 0;
+}
+
+.editor-preview blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* ==========================================================================
+ * CODE BLOCKS
+ * ========================================================================== */
+
+/* Inline code */
+.editor-preview code:not(pre code) {
+  font-family: var(--graph-font-mono);
+  font-size: 0.9em;
+  background: var(--graph-bg-surface);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--graph-edge-outgoing);
+  border: 1px solid var(--graph-border-faint);
+}
+
+/* Fenced code blocks */
+.editor-preview pre {
+  background: var(--graph-bg-node);
+  border: 1px solid var(--graph-border-node);
+  border-radius: 8px;
+  padding: 16px;
+  margin: 1.5em 0;
+  overflow-x: auto;
+  font-family: var(--graph-font-mono);
+  font-size: 0.875em;
+  line-height: 1.5;
+}
+
+.editor-preview pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--graph-text-primary);
+}
+
+/* Language badge */
+.editor-preview pre[data-language]::before {
+  content: attr(data-language);
+  display: inline-block;
+  font-size: var(--graph-font-xxs);
+  color: var(--graph-text-tertiary);
+  background: var(--graph-bg-surface);
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ==========================================================================
+ * LISTS - Node-Style Bullets
+ * ========================================================================== */
+
+.editor-preview ul,
+.editor-preview ol {
+  font-family: var(--graph-font-prose);
+  font-size: var(--graph-font-base);
+  line-height: var(--graph-leading-normal);
+  padding-left: 1.5em;
+  margin: 1em 0;
+}
+
+.editor-preview li {
+  margin: 0.3em 0;
+  color: var(--graph-text-primary);
+}
+
+.editor-preview li > p {
+  margin: 0;
+}
+
+/* Node-style bullets */
+.editor-preview ul {
+  list-style: none;
+}
+
+.editor-preview ul > li {
+  position: relative;
+  padding-left: 1em;
+}
+
+.editor-preview ul > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.6em;
+  width: 6px;
+  height: 6px;
+  background: var(--graph-edge-outgoing);
+  border-radius: 50%;
+}
+
+/* Nested items fade */
+.editor-preview ul ul > li::before {
+  background: var(--graph-text-tertiary);
+}
+
+.editor-preview ol li::marker {
+  color: var(--graph-text-tertiary);
+}
+
+/* ==========================================================================
+ * LINKS (Standard Markdown)
+ * ========================================================================== */
+
+.editor-preview a:not(.wikiLink):not(.standardTransclusionSourcePill) {
+  color: var(--graph-edge-outgoing);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(110, 211, 207, 0.3);
+  transition: border-color var(--graph-transition-fast);
+}
+
+.editor-preview a:not(.wikiLink):not(.standardTransclusionSourcePill):hover {
+  border-bottom-color: var(--graph-edge-outgoing);
+}
+
+/* ==========================================================================
+ * HORIZONTAL RULES
+ * ========================================================================== */
+
+.editor-preview hr {
+  border: none;
+  border-top: 1px solid var(--graph-border-node);
+  margin: 2em 0;
+}
+
+/* ==========================================================================
+ * FOCUS STATES (Accessibility)
+ * ========================================================================== */
+
+:focus-visible {
+  outline: 2px solid var(--graph-edge-outgoing);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ==========================================================================
+ * HTML INLINE ELEMENTS
+ * ========================================================================== */
+
+/* Highlight */
+.editor-preview mark {
+  background-color: rgba(232, 192, 92, 0.3);
+  color: var(--graph-text-primary);
+  padding: 0.1em 0.3em;
+  border-radius: 2px;
+}
+
+/* Insert/Underline */
+.editor-preview ins,
+.editor-preview u {
+  text-decoration: underline;
+  text-decoration-color: var(--graph-text-tertiary);
+}
+
+/* Keyboard */
+.editor-preview kbd {
+  display: inline-block;
+  padding: 0.1em 0.5em;
+  font-family: var(--graph-font-mono);
+  font-size: 0.85em;
+  line-height: 1.4;
+  color: var(--graph-text-primary);
+  background-color: var(--graph-bg-surface);
+  border: 1px solid var(--graph-border-node);
+  border-radius: 4px;
+  box-shadow: inset 0 -1px 0 var(--graph-border-glow);
+  vertical-align: middle;
+}
+
+/* Subscript/Superscript */
+.editor-preview sub {
+  vertical-align: sub;
+  font-size: 0.8em;
+}
+
+.editor-preview sup {
+  vertical-align: super;
+  font-size: 0.8em;
+}
+
+/* ==========================================================================
+ * COLOR LEGEND (Showcase Only)
+ * ========================================================================== */
+
+.color-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--graph-bg-node);
+  border: 1px solid var(--graph-border-node);
+  border-radius: 8px;
+  margin-bottom: 2rem;
+}
+
+.color-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: var(--graph-font-sm);
+  color: var(--graph-text-secondary);
+}
+
+.color-legend-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.color-legend-swatch.teal {
+  background: var(--graph-edge-outgoing);
+  box-shadow: 0 0 10px var(--graph-edge-outgoing-muted);
+}
+.color-legend-swatch.amber {
+  background: var(--graph-edge-incoming);
+  box-shadow: 0 0 10px var(--graph-edge-incoming-muted);
+}
+.color-legend-swatch.violet {
+  background: var(--graph-edge-embed);
+  box-shadow: 0 0 10px var(--graph-edge-embed-muted);
+}
+.color-legend-swatch.magenta {
+  background: var(--graph-edge-bidirectional);
+  box-shadow: 0 0 10px var(--graph-edge-bidirectional-muted);
+}
+.color-legend-swatch.red {
+  background: var(--graph-state-error);
+  box-shadow: 0 0 10px var(--graph-state-error-bg);
+}
+.color-legend-swatch.yellow {
+  background: var(--graph-state-warning);
+  box-shadow: 0 0 10px var(--graph-state-warning-bg);
+}
+
+.color-legend-label {
+  display: flex;
+  flex-direction: column;
+}
+
+.color-legend-label strong {
+  color: var(--graph-text-primary);
+}
+
+.color-legend-label span {
+  font-size: var(--graph-font-xs);
+  color: var(--graph-text-tertiary);
+}
+
+  </style>
+</head>
+<body>
+  <div class="showcase-container">
+    <!-- ================================================================== -->
+    <!-- HEADER -->
+    <!-- ================================================================== -->
+    <header class="showcase-header">
+      <h1>Graph Design Direction</h1>
+      <p class="subtitle">Connection-First Design for Thorg WYSIWYG Editor</p>
+      <div class="design-philosophy">
+        <strong>Design Philosophy:</strong> The editor reveals the knowledge web. Every wiki-link is a visible thread in a larger tapestry. Transclusions are windows into connected nodes. The design emphasizes relationships, bidirectionality, and the network structure of knowledge. Inspired by graph databases, Obsidian's graph view philosophy, and network visualization. The document is not isolated - it exists in relationship.
+      </div>
+    </header>
+
+    <!-- ================================================================== -->
+    <!-- COLOR SEMANTICS LEGEND -->
+    <!-- ================================================================== -->
+    <div class="color-legend">
+      <div class="color-legend-item">
+        <div class="color-legend-swatch teal"></div>
+        <div class="color-legend-label">
+          <strong>Teal (->)</strong>
+          <span>Outgoing links TO other nodes</span>
+        </div>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch amber"></div>
+        <div class="color-legend-label">
+          <strong>Amber (<-)</strong>
+          <span>Incoming references/backlinks</span>
+        </div>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch violet"></div>
+        <div class="color-legend-label">
+          <strong>Violet</strong>
+          <span>Embedded/transcluded content</span>
+        </div>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch magenta"></div>
+        <div class="color-legend-label">
+          <strong>Magenta (<->)</strong>
+          <span>Bidirectional mutual links</span>
+        </div>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch red"></div>
+        <div class="color-legend-label">
+          <strong>Red (x)</strong>
+          <span>Broken/disconnected</span>
+        </div>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch yellow"></div>
+        <div class="color-legend-label">
+          <strong>Yellow</strong>
+          <span>Warning/loop detected</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- NAVIGATION -->
+    <!-- ================================================================== -->
+    <nav class="showcase-nav">
+      <h2>Quick Navigation</h2>
+      <ul>
+        <li><a href="#typography">Typography</a></li>
+        <li><a href="#wiki-links">Wiki Links</a></li>
+        <li><a href="#transclusions">Transclusions</a></li>
+        <li><a href="#nesting-demo">3-Level Nesting</a></li>
+        <li><a href="#tables">Tables</a></li>
+        <li><a href="#blockquotes">Blockquotes</a></li>
+        <li><a href="#code">Code</a></li>
+        <li><a href="#lists">Lists</a></li>
+        <li><a href="#key-trio"><strong>Key Trio</strong></a></li>
+      </ul>
+    </nav>
+
+    <!-- ================================================================== -->
+    <!-- MAIN CONTENT -->
+    <!-- ================================================================== -->
+    <main>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TYPOGRAPHY -->
+      <!-- ================================================================ -->
+      <section id="typography" class="showcase-section">
+        <div class="showcase-section-title">Typography</div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Heading Hierarchy (1.25 Ratio Scale)</div>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <h1>Heading Level 1 (30px)</h1>
+              <h2>Heading Level 2 (24px)</h2>
+              <h3>Heading Level 3 (20px)</h3>
+              <h4>Heading Level 4 (18px)</h4>
+              <h5>Heading Level 5 (16px)</h5>
+              <h6>Heading Level 6 (15px)</h6>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Body Text and Formatting</div>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <p>Regular paragraph text at 15px with comfortable line height (1.65). The typography is clean and proportional, letting the graph connection elements carry the design personality.</p>
+              <p>Text with <strong>bold emphasis</strong>, <em>italic emphasis</em>, and <strong><em>bold italic</em></strong> formatting. Standard formatting supports readability while connections provide context.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--graph-border-node); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: WIKI LINKS -->
+      <!-- ================================================================ -->
+      <section id="wiki-links" class="showcase-section">
+        <div class="showcase-section-title">Wiki Links (Graph Edges)</div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Connection Types</div>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Wiki-links show connection direction with arrow indicators</div>
+            <div class="showcase-row">
+              <div class="showcase-item">
+                <div class="showcase-item-label">Outgoing (->)</div>
+                <span class="wikiLink">[[welcome]]</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Bidirectional (<->)</div>
+                <span class="wikiLink bidirectional">[[mutual-note]]</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">With backlink count</div>
+                <span class="wikiLink">[[popular-note]]<span class="wikiLinkCount">3</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">All States</div>
+          <div class="showcase-example">
+            <div class="showcase-row">
+              <div class="showcase-item">
+                <div class="showcase-item-label">Resolved (default)</div>
+                <span class="wikiLink">[[getting-started]]</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Hover (try it)</div>
+                <span class="wikiLink">[[hover-me]]</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Loading</div>
+                <span class="wikiLink loading">[[resolving]]</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Broken (x)</div>
+                <span class="wikiLink broken">[[does-not-exist]]</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Error (!)</div>
+                <span class="wikiLink error">[[error-note]]</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">In Context - Paragraph Flow</div>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <p>The <span class="wikiLink bidirectional">[[knowledge-graph]]</span> approach treats notes as nodes in a network. Each outgoing link like <span class="wikiLink">[[note-taking]]</span> creates a connection, while bidirectional links like <span class="wikiLink bidirectional">[[zettelkasten]]<span class="wikiLinkCount">7</span></span> show mutual relationships.</p>
+              <p>When a connection is broken, like <span class="wikiLink broken">[[deleted-note]]</span>, the visual treatment makes it immediately clear. Create new nodes by linking to <span class="wikiLink broken">[[new-idea]]</span> - the broken style shows it needs creation.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Multi-Note Selector</div>
+          <div class="showcase-example">
+            <div class="showcase-example-label">When a link resolves to multiple vaults</div>
+            <div style="position: relative; display: inline-block;">
+              <span class="wikiLink">[[shared-concept]]</span>
+              <span class="wikiLinkMultiIcon" title="Multiple notes found">&#9660;</span>
+              <!-- Dropdown selector example -->
+              <div class="wikiLinkSelector" style="position: relative; margin-top: 8px;">
+                <div class="wikiLinkSelectorItem">work-vault: Shared Concept</div>
+                <div class="wikiLinkSelectorItem">personal-vault: Shared Concept</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--graph-border-node); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TRANSCLUSIONS -->
+      <!-- ================================================================ -->
+      <section id="transclusions" class="showcase-section">
+        <div class="showcase-section-title">Transclusions (Portal Style)</div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Resolved - Portal to Another Node</div>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Violet border with connector line and subtle glow</div>
+            <div class="editor-preview">
+              <p>Content before the transclusion...</p>
+              <div class="standardTransclusion">
+                <div class="standardTransclusionHeader">
+                  <span class="standardTransclusionSourcePill">source-note</span>
+                  <div class="standardTransclusionHeaderLine"></div>
+                  <span class="standardTransclusionBacklinks">5 refs</span>
+                </div>
+                <div class="standardTransclusionContent">
+                  <h3 style="margin-top: 0;">Embedded Content</h3>
+                  <p>This content is "pulled" from another node in the knowledge graph. The portal styling emphasizes that this is a window into <span class="wikiLink">[[source-note]]</span>.</p>
+                  <ul>
+                    <li>The connector line shows the relationship</li>
+                    <li>The "from:" label indicates the source</li>
+                    <li>Links inside work normally: <span class="wikiLink">[[related-topic]]</span></li>
+                  </ul>
+                </div>
+              </div>
+              <p>Content after continues the document flow.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">All Transclusion States</div>
+          <div class="showcase-example">
+            <div class="showcase-row" style="align-items: stretch;">
+              <div class="showcase-item" style="min-width: 280px;">
+                <div class="showcase-item-label">Loading</div>
+                <div class="standardTransclusion loading">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">loading-note</span>
+                    <div class="standardTransclusionHeaderLine"></div>
+                  </div>
+                  <div class="standardTransclusionContent loading">
+                    Connecting...
+                  </div>
+                </div>
+              </div>
+              <div class="showcase-item" style="min-width: 280px;">
+                <div class="showcase-item-label">Not Found</div>
+                <div class="standardTransclusion notFound">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">missing-note</span>
+                    <div class="standardTransclusionHeaderLine"></div>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    <div class="standardTransclusionNotFound">Node not found: [[missing-note]]</div>
+                  </div>
+                </div>
+              </div>
+              <div class="showcase-item" style="min-width: 280px;">
+                <div class="showcase-item-label">Error</div>
+                <div class="standardTransclusion error">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">error-note</span>
+                    <div class="standardTransclusionHeaderLine"></div>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    <div class="standardTransclusionError">Failed to establish connection</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Loop Detected (Cycle Warning)</div>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <div class="standardTransclusion">
+                <div class="standardTransclusionHeader">
+                  <span class="standardTransclusionSourcePill">recursive-note</span>
+                  <div class="standardTransclusionHeaderLine"></div>
+                </div>
+                <div class="standardTransclusionContent">
+                  <p>This note references another that creates a cycle:</p>
+                  <div class="standardTransclusionLoopMessage">
+                    Cycle detected: [[recursive-note]] is already in the transclusion chain
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Multi-Vault Tabs</div>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <div class="standardTransclusion">
+                <div class="standardTransclusionHeader">
+                  <span class="standardTransclusionSourcePill">shared-concept</span>
+                  <div class="standardTransclusionHeaderLine"></div>
+                </div>
+                <div class="standardTransclusionTabBar">
+                  <button class="standardTransclusionTab active">work-vault</button>
+                  <button class="standardTransclusionTab">personal-vault</button>
+                  <button class="standardTransclusionTab loopDetected">archive (cycle)</button>
+                </div>
+                <div class="standardTransclusionContent">
+                  <h3 style="margin-top: 0;">Work Context</h3>
+                  <p>This is the work-vault version of the shared concept. The tab bar allows switching between vault sources when multiple nodes share the same name.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--graph-border-node); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: 3-LEVEL NESTING DEMO -->
+      <!-- ================================================================ -->
+      <section id="nesting-demo" class="showcase-section">
+        <div class="showcase-section-title">3-Level Nesting Demo</div>
+
+        <div class="showcase-example">
+          <div class="showcase-example-label">Progressive violet dimming shows depth in the knowledge graph</div>
+          <div class="editor-preview">
+
+            <div class="standardTransclusion">
+              <div class="standardTransclusionHeader">
+                <span class="standardTransclusionSourcePill">research-overview</span>
+                <div class="standardTransclusionHeaderLine"></div>
+                <span class="standardTransclusionBacklinks">12 refs</span>
+              </div>
+              <div class="standardTransclusionContent">
+                <h2 style="margin-top: 0;">Research Overview (Level 1)</h2>
+                <p>Top-level portal with primary violet accent and full glow effect. This represents the first hop in the knowledge graph.</p>
+
+                <div class="standardTransclusion level-2">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">methodology</span>
+                    <div class="standardTransclusionHeaderLine"></div>
+                    <span class="standardTransclusionBacklinks">5 refs</span>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    <h3 style="margin-top: 0;">Methodology (Level 2)</h3>
+                    <p>Secondary violet shows one level deep. The glow is reduced to indicate distance from the current node.</p>
+                    <p>References: <span class="wikiLink bidirectional">[[data-collection]]</span>, <span class="wikiLink">[[analysis]]</span></p>
+
+                    <div class="standardTransclusion level-3">
+                      <div class="standardTransclusionHeader">
+                        <span class="standardTransclusionSourcePill">data-collection</span>
+                        <div class="standardTransclusionHeaderLine"></div>
+                        <span class="standardTransclusionBacklinks">3 refs</span>
+                      </div>
+                      <div class="standardTransclusionContent">
+                        <h4 style="margin-top: 0;">Data Collection (Level 3)</h4>
+                        <p>Tertiary violet (darkest) shows maximum practical depth. The visual hierarchy clearly indicates:</p>
+                        <ul>
+                          <li>This is 3 hops from the current node</li>
+                          <li>Source: <span class="wikiLink bidirectional">[[data-collection]]</span></li>
+                          <li>Still navigable: <span class="wikiLink">[[survey-tools]]</span></li>
+                        </ul>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+
+                <p>Back to level 1. The portal boundaries remain clear at each depth.</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Accent Color Progression</div>
+          <div class="showcase-example">
+            <div class="showcase-row">
+              <div class="showcase-item">
+                <div class="showcase-item-label">Level 1: Primary Violet</div>
+                <div style="height: 30px; background: var(--graph-edge-embed); border-radius: 50%; width: 30px; box-shadow: 0 0 15px var(--graph-edge-embed-muted);"></div>
+                <div style="font-size: var(--graph-font-xs); color: var(--graph-text-tertiary); margin-top: 4px;">#b4a0e8</div>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Level 2: Secondary Violet</div>
+                <div style="height: 30px; background: #9b8acc; border-radius: 50%; width: 30px; box-shadow: 0 0 12px rgba(155, 138, 204, 0.15);"></div>
+                <div style="font-size: var(--graph-font-xs); color: var(--graph-text-tertiary); margin-top: 4px;">#9b8acc</div>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Level 3+: Tertiary Violet</div>
+                <div style="height: 30px; background: #8272b0; border-radius: 50%; width: 30px; box-shadow: 0 0 10px rgba(130, 114, 176, 0.12);"></div>
+                <div style="font-size: var(--graph-font-xs); color: var(--graph-text-tertiary); margin-top: 4px;">#8272b0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--graph-border-node); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TABLES -->
+      <!-- ================================================================ -->
+      <section id="tables" class="showcase-section">
+        <div class="showcase-section-title">Tables (Structured Data Nodes)</div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Basic Table with Wiki Links</div>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Hover rows to see teal edge indicator</div>
+            <div class="editor-preview">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Node</th>
+                    <th>Type</th>
+                    <th>Connections</th>
+                    <th>Related</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="wikiLink bidirectional">[[knowledge-graph]]<span class="wikiLinkCount">15</span></span></td>
+                    <td>Concept</td>
+                    <td>15 incoming, 8 outgoing</td>
+                    <td><span class="wikiLink">[[graph-theory]]</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="wikiLink">[[zettelkasten]]</span></td>
+                    <td>Method</td>
+                    <td>7 incoming, 12 outgoing</td>
+                    <td><span class="wikiLink bidirectional">[[note-taking]]</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="wikiLink broken">[[lost-reference]]</span></td>
+                    <td>Unknown</td>
+                    <td>Disconnected</td>
+                    <td>-</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Connection Reference Table</div>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Syntax</th>
+                    <th>Connection Type</th>
+                    <th>Example</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>[[note]]</code></td>
+                    <td>Outgoing edge to another node</td>
+                    <td><span class="wikiLink">[[target]]</span></td>
+                  </tr>
+                  <tr>
+                    <td><code>![[note]]</code></td>
+                    <td>Embed/transclude node content</td>
+                    <td><em>portal view</em></td>
+                  </tr>
+                  <tr>
+                    <td><code>[[note]] + backlink</code></td>
+                    <td>Bidirectional connection</td>
+                    <td><span class="wikiLink bidirectional">[[mutual]]</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--graph-border-node); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: BLOCKQUOTES -->
+      <!-- ================================================================ -->
+      <section id="blockquotes" class="showcase-section">
+        <div class="showcase-section-title">Blockquotes (Incoming Reference Style)</div>
+
+        <div class="showcase-example">
+          <div class="showcase-example-label">Amber border indicates referenced/incoming content</div>
+          <div class="editor-preview">
+            <blockquote>
+              <p>The strength of a knowledge graph lies not in the nodes themselves, but in the connections between them. A well-linked note is more valuable than an isolated document.</p>
+              <cite>[[graph-theory-principles]]</cite>
+            </blockquote>
+
+            <blockquote>
+              <p>This is a standard blockquote with <strong>bold</strong>, <em>italic</em>, and <span class="wikiLink">[[wiki-links]]</span>. The amber border suggests this content comes from an external source.</p>
+            </blockquote>
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--graph-border-node); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: CODE -->
+      <!-- ================================================================ -->
+      <section id="code" class="showcase-section">
+        <div class="showcase-section-title">Code Blocks</div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Inline Code</div>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <p>Use <code>[[note]]</code> for outgoing links and <code>![[note]]</code> for transclusions (portals).</p>
+              <p>Variables like <code>connectionCount</code> and functions like <code>resolveLink()</code> are styled in teal.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Fenced Code Block</div>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <pre data-language="typescript"><code>interface WikiLinkMetadata {
+  target: string;
+  isBidirectional: boolean;     // Does target link back?
+  backlinkCount: number;        // How many nodes link to target?
+  resolvedTitle?: string;       // Display title if different
+}
+
+function renderConnection(link: WikiLinkMetadata) {
+  const direction = link.isBidirectional ? '<->' : '->';
+  return `[[${link.target}]] ${direction}`;
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--graph-border-node); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: LISTS -->
+      <!-- ================================================================ -->
+      <section id="lists" class="showcase-section">
+        <div class="showcase-section-title">Lists (Node-Style Bullets)</div>
+
+        <div class="showcase-example">
+          <div class="showcase-row">
+            <div class="showcase-item">
+              <div class="showcase-item-label">Unordered (teal node bullets)</div>
+              <div class="editor-preview">
+                <ul>
+                  <li>First node in the list</li>
+                  <li>Second with <span class="wikiLink">[[connection]]</span></li>
+                  <li>Third with <code>code</code></li>
+                  <li>Nested hierarchy:
+                    <ul>
+                      <li>Child node one</li>
+                      <li>Child node two</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Ordered</div>
+              <div class="editor-preview">
+                <ol>
+                  <li>Create <span class="wikiLink broken">[[new-node]]</span></li>
+                  <li>Add connections to <span class="wikiLink">[[existing]]</span></li>
+                  <li>Review <span class="wikiLink bidirectional">[[backlinks]]</span></li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--graph-border-node); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: KEY TRIO -->
+      <!-- ================================================================ -->
+      <section id="key-trio" class="showcase-section">
+        <div class="showcase-section-title">Key Trio: Wiki Links + Transclusions + Tables</div>
+
+        <div class="showcase-example">
+          <div class="showcase-example-label">All three core PKM elements working together in a knowledge graph context</div>
+          <div class="editor-preview" style="background: var(--graph-bg-node); border: 1px solid var(--graph-border-node); border-radius: 8px; padding: 1.5rem;">
+
+            <h2 style="margin-top: 0;">Research Project Hub</h2>
+
+            <p>This note serves as a hub node connecting <span class="wikiLink bidirectional">[[team-members]]<span class="wikiLinkCount">4</span></span> with <span class="wikiLink">[[project-goals]]</span>. Track progress in <span class="wikiLink broken">[[sprint-log]]</span> (create this).</p>
+
+            <table>
+              <thead>
+                <tr>
+                  <th>Topic Node</th>
+                  <th>Owner</th>
+                  <th>Status</th>
+                  <th>Dependencies</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="wikiLink bidirectional">[[data-model]]<span class="wikiLinkCount">8</span></span></td>
+                  <td>Alice</td>
+                  <td><mark>Active</mark></td>
+                  <td><span class="wikiLink">[[schema-design]]</span></td>
+                </tr>
+                <tr>
+                  <td><span class="wikiLink">[[api-layer]]</span></td>
+                  <td>Bob</td>
+                  <td>Complete</td>
+                  <td><span class="wikiLink bidirectional">[[data-model]]</span></td>
+                </tr>
+                <tr>
+                  <td><span class="wikiLink broken">[[frontend]]</span></td>
+                  <td>TBD</td>
+                  <td style="color: var(--graph-state-error);">Blocked</td>
+                  <td><span class="wikiLink">[[api-layer]]</span></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h3>Technical Specification (Portal)</h3>
+
+            <div class="standardTransclusion">
+              <div class="standardTransclusionHeader">
+                <span class="standardTransclusionSourcePill">data-model</span>
+                <div class="standardTransclusionHeaderLine"></div>
+                <span class="standardTransclusionBacklinks">8 refs</span>
+              </div>
+              <div class="standardTransclusionContent">
+                <h3 style="margin-top: 0;">Data Model Specification</h3>
+                <p>Core entities defined in <span class="wikiLink bidirectional">[[schema-design]]</span>. Connections are first-class citizens in our graph model.</p>
+                <table>
+                  <thead>
+                    <tr><th>Entity</th><th>Connections</th><th>Spec</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Node</td><td>many-to-many</td><td><span class="wikiLink">[[node-spec]]</span></td></tr>
+                    <tr><td>Edge</td><td>directional</td><td><span class="wikiLink">[[edge-spec]]</span></td></tr>
+                    <tr><td>Portal</td><td>embedded</td><td><span class="wikiLink">[[portal-spec]]</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <h3>Connected Nodes</h3>
+            <ul>
+              <li><span class="wikiLink bidirectional">[[team-members]]</span> - Project contributors</li>
+              <li><span class="wikiLink">[[project-goals]]</span> - Objectives and milestones</li>
+              <li><span class="wikiLink bidirectional">[[architecture-decisions]]<span class="wikiLinkCount">12</span></span> - ADR index (hub node)</li>
+            </ul>
+
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--graph-border-node); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: HTML INLINE ELEMENTS -->
+      <!-- ================================================================ -->
+      <section id="html-elements" class="showcase-section">
+        <div class="showcase-section-title">HTML Inline Elements</div>
+
+        <div class="showcase-example">
+          <div class="showcase-row">
+            <div class="showcase-item">
+              <div class="showcase-item-label">Keyboard</div>
+              <div class="editor-preview">
+                <p>Press <kbd>Ctrl</kbd>+<kbd>K</kbd> to insert link</p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Highlight</div>
+              <div class="editor-preview">
+                <p>This is <mark>highlighted text</mark></p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Underline</div>
+              <div class="editor-preview">
+                <p>This is <ins>underlined text</ins></p>
+              </div>
+            </div>
+          </div>
+          <div class="showcase-row" style="margin-top: 1rem;">
+            <div class="showcase-item">
+              <div class="showcase-item-label">Subscript</div>
+              <div class="editor-preview">
+                <p>H<sub>2</sub>O, CO<sub>2</sub></p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Superscript</div>
+              <div class="editor-preview">
+                <p>E = mc<sup>2</sup>, x<sup>n</sup></p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Combined</div>
+              <div class="editor-preview">
+                <p><sup>14</sup>C, A<sub>i</sub><sup>2</sup></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ================================================================== -->
+    <!-- FOOTER -->
+    <!-- ================================================================== -->
+    <footer style="margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--graph-border-node); text-align: center; color: var(--graph-text-tertiary); font-size: var(--graph-font-sm);">
+      <p>Graph Design Direction - Thorg WYSIWYG Editor</p>
+      <p>Connection-First Design System</p>
+    </footer>
+
+  </div>
+</body>
+</html>

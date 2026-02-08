@@ -1,0 +1,4 @@
+# We are going to store info here that is not to be tracked by THORG_ROOT (not even as submodule)
+# main use case is to have a place to add repo that will be used for storing jenkins password/endpoint
+# without having to update THORG_ROOT (not making this into a submodule).
+untracked/

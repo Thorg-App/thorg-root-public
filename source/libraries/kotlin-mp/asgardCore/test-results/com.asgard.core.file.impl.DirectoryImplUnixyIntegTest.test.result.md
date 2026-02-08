@@ -1,0 +1,89 @@
+---
+spec: "com.asgard.core.file.impl.DirectoryImplUnixyIntegTest"
+status: PASSED
+total: 57
+passed: 57
+failed: 0
+skipped: 0
+---
+
+- DirectoryImplTest
+  - WHEN I copyRecursivelyTo directory
+    - [PASS] AND inputs are good THEN it gets copied recursively
+    - [PASS] WHEN source does not exist THEN throw
+    - [PASS] WHEN source exists BUT dest also exists THEN throw
+  - WHEN hidden directory
+    - [PASS] THEN isHidden is true
+  - WHEN valid directory
+    - [PASS] THEN isHidden is false for non-hidden directory
+    - [PASS] THEN name property returns directory name
+    - [PASS] THEN path is correct
+    - [PASS] THEN path property returns correct FilePath
+    - [PASS] THEN resolve(FilePath) resolves file path as expected
+    - [PASS] THEN resolve(String) resolves file path as expected
+    - [PASS] THEN resolveDirectory resolves as expected
+  - copyNonHiddenContentsTo() tests
+    - Create destination dir if it does not exist
+      - [PASS] destination is changed
+    - WHEN hidden file in dest and source keep them as is dont copy
+      - [PASS] destination is changed
+    - WHEN no overwrite detected THEN copy
+      - [PASS] destination is changed
+      - [PASS] original is unchanged
+    - WHEN overwrite detected (not on first file in dir)
+      - [PASS] destination is unchanged
+      - [PASS] original is unchanged
+    - WHEN there are directories with files then COPY
+      - [PASS] destination is changed
+  - deleteRecursively
+    - [PASS] WHEN directory does not exist THEN it does not throw
+    - [PASS] WHEN directory exists THEN it gets deleted
+  - equality tests
+    - [PASS] WHEN two directories are the same object, THEN they are equal
+    - [PASS] WHEN two directories have different path THEN they are not equal
+    - [PASS] WHEN two directories have same path THEN they are equal
+  - hashCode() tests
+    - WHEN raw paths are different but normalize to the same absolute path
+      - [PASS] Absolute paths should be equal
+      - [PASS] Equality should be true
+      - [PASS] Hash codes should be equal
+    - [PASS] WHEN two dir objects are equal THEN their hashCodes must be equal
+    - [PASS] WHEN two directory objects are not equal THEN their hashCodes might be different (though not guaranteed)
+  - listFiles() tests
+    - [PASS] WHEN does not exist THEN throw
+    - [PASS] WHEN empty directory then returnsAs empty list
+    - [PASS] WHEN file and not directory THEN throw
+    - [PASS] WHEN non-empty directory THEN returns files and subdirectories
+  - listFilesRecursively() - 1st set
+    - [PASS] empty when directory is empty
+    - [PASS] list all files in flat directory
+    - [PASS] list files recursively that are stored within directory tree
+    - [PASS] throw when directory does not exist
+    - [PASS] throw when directory is actually a regular file
+  - listFilesRecursively() - 2nd set
+    - [PASS] Handles circular directory reference to top dir
+    - [PASS] Handles circular reference to dir within the dir
+    - WHEN there are hidden files in directory
+      - [PASS] should include hidden files by default
+      - [PASS] should include hidden files when shouldIncludeHidden=true
+      - [PASS] should not include hidden files when shouldIncludeHidden=false
+    - [PASS] companion deleteRecursively() WHEN fails to delete THEN throw
+  - mkdirs tests
+    - [PASS] THEN returns same instance for chaining
+    - [PASS] WHEN dir path does not exist THEN able to create sub dirs
+    - [PASS] WHEN directory already exists THEN idempotent (no error)
+  - toFile
+    - [PASS] Should return correct file
+  - verifyDoesNotExist() tests
+    - [PASS] THEN does not throw exception if directory does not exist
+    - [PASS] THEN returns same instance for chaining
+    - [PASS] THEN throws exception if directory exists
+  - verifyEmptyOrDoesNotExist
+    - [PASS] THEN returns same instance for chaining
+    - [PASS] WHEN does not exist THEN no-op
+    - [PASS] WHEN exists and empty THEN no-op
+    - [PASS] WHEN exists and not empty THEN throw
+  - verifyExists tests
+    - [PASS] THEN does not throw exception if directory exists
+    - [PASS] THEN returns same instance for chaining
+    - [PASS] THEN throws exception if directory does not exist

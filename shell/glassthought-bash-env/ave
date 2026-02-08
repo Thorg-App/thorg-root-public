@@ -1,0 +1,37 @@
+[1mdiff --git a/modules/1_env.sh b/modules/1_env.sh[m
+[1mindex 95d690b..9f641e1 100644[m
+[1m--- a/modules/1_env.sh[m
+[1m+++ b/modules/1_env.sh[m
+[36m@@ -3,14 +3,17 @@[m
+ # GT__ECHO_LOG__SHOULD_LOG_TO_FILE[m
+ env.set_env_var_if_empty GT__ECHO_LOG__SHOULD_LOG_TO_FILE "${FALSE:?}"[m
+ [m
+[31m-export GT__UNDER_HOME_DIR="$HOME/.glassthought_bash"[m
+[32m+[m[32m# -z: returns true when value is empty.[m
+[32m+[m[32mif [[ -z "${GT__SHARED_DIR_TYPICALLY_UNDER_HOME:-}" ]]; then[m
+[32m+[m[32m  export GT__SHARED_DIR_TYPICALLY_UNDER_HOME="$HOME/.glassthought_bash"[m
+[32m+[m[32mfi[m
+ [m
+[31m-export GT__UNDER_HOME_DIR__TMP_DIR="${GT__UNDER_HOME_DIR:?}/tmp"[m
+[32m+[m[32mexport GT__SHARED_DIR_TYPICALLY_UNDER_HOME__TMP_DIR="${GT__SHARED_DIR_TYPICALLY_UNDER_HOME:?}/tmp"[m
+ [m
+[31m-export GT__EXECUTION_LOG_DIR="${GT__UNDER_HOME_DIR__TMP_DIR:?}/execution_log"[m
+[31m-export GT__EXECUTE_FILES_DIR="${GT__UNDER_HOME_DIR__TMP_DIR:?}/execute_files"[m
+[31m-export GT__MISC_TMP_FILES="${GT__UNDER_HOME_DIR__TMP_DIR:?}/misc_tmp_files"[m
+[31m-export GT__LOG_FILES_DIR="${GT__UNDER_HOME_DIR__TMP_DIR:?}/logs"[m
+[32m+[m[32mexport GT__EXECUTION_LOG_DIR="${GT__SHARED_DIR_TYPICALLY_UNDER_HOME__TMP_DIR:?}/execution_log"[m
+[32m+[m[32mexport GT__EXECUTE_FILES_DIR="${GT__SHARED_DIR_TYPICALLY_UNDER_HOME__TMP_DIR:?}/execute_files"[m
+[32m+[m[32mexport GT__MISC_TMP_FILES="${GT__SHARED_DIR_TYPICALLY_UNDER_HOME__TMP_DIR:?}/misc_tmp_files"[m
+[32m+[m[32mexport GT__LOG_FILES_DIR="${GT__SHARED_DIR_TYPICALLY_UNDER_HOME__TMP_DIR:?}/logs"[m
+ [m
+ export GT__ECHO_LOG_FILE="${GT__LOG_FILES_DIR:?}/log_file__pid_$$.txt"[m
+ export GT__ECHO_LOG_FILE_CROSS_PID="${GT__LOG_FILES_DIR:?}/log_file__cross_pid.txt"[m
+[36m@@ -18,6 +21,6 @@[m [mmkdir -p "${GT__LOG_FILES_DIR:?}"[m
+ [m
+ [m
+ glassthought_bash_hard_clean_tmp_files(){[m
+[31m-  rm -rf "${GT__UNDER_HOME_DIR__TMP_DIR:?}"[m
+[32m+[m[32m  rm -rf "${GT__SHARED_DIR_TYPICALLY_UNDER_HOME__TMP_DIR:?}"[m
+ }[m
+ export -f glassthought_bash_hard_clean_tmp_files[m
+\ No newline at end of file[m

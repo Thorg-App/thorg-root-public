@@ -1,0 +1,159 @@
+---
+spec: "com.asgard.core.file.impl.FilePathImplUnixyIntegTest"
+status: PASSED
+total: 121
+passed: 121
+failed: 0
+skipped: 0
+---
+
+- FilePathImplTest
+  - FilePathFactory.createPath() tests
+    - [PASS] WHEN current directory THEN strip the current dir
+    - [PASS] WHEN multiple paths THEN joins them correctly
+    - [PASS] WHEN single path THEN returns expected path
+    - [PASS] WHEN suffixed and prefixed THEN normalizes slashes
+  - FilePathImpl constructor and normalization edge cases
+    - [PASS] WHEN constructed with multiple separators THEN they are normalized to a single separator
+    - [PASS] WHEN constructed with trailing separators (and not root) THEN they are removed from absoluteNormalizedPathStr
+  - absolutePath
+    - WHEN constructed with absolute path
+      - [PASS] THEN return absolute path
+      - [PASS] THEN return absolute path with double dots normalized
+      - [PASS] THEN return absolute path with single dot normalized
+    - WHEN constructed with relative path
+      - [PASS] THEN return absolute path for single dot
+      - [PASS] THEN return absolute path for single set of double dots
+      - [PASS] THEN return absolute path with no dots
+  - addExtension() tests
+    - [PASS] WHEN adding extension using FileExtension THEN original stays unchanged
+    - [PASS] WHEN adding extension using FileExtension object THEN behaves the same as String extension
+    - [PASS] WHEN extension empty THEN throw
+    - [PASS] WHEN extension starts with . THEN throw
+    - [PASS] WHEN path ends with a dot (e.g. tmpDir/foo.) AND extensionToAdd is txt THEN returns tmpDir/foo..txt
+    - [PASS] WHEN path has no extension (e.g. tmpDir/foo) AND extensionToAdd is txt THEN returns tmpDir/foo.txt
+    - [PASS] WHEN path is root AND extensionToAdd is txt THEN throws exception
+    - [PASS] WHEN path is tmpDir/foo.txt AND extensionToAdd is bar THEN returns tmpDir/foo.txt.bar
+  - contains()
+    - [PASS] WHEN path contains str THEN return true
+    - [PASS] WHEN path does not contain str THEN return false
+    - [PASS] WHEN path is current dir (normalized to '.') AND search string is not empty THEN return false
+    - [PASS] WHEN path is root and search string is 'a' THEN return false
+    - [PASS] WHEN path is root and search string is root THEN return true
+    - [PASS] WHEN search string is empty THEN return true (as per String.contains behavior)
+    - [PASS] WHEN search string is longer than path THEN return false
+    - [PASS] contains() should be case-sensitive
+  - equality tests
+    - [PASS] WHEN path objects are equal THEN return true
+    - [PASS] WHEN path strings are equal THEN return true
+    - [PASS] WHEN path strings are not equal THEN return false
+  - exists() tests
+    - [PASS] WHEN path does not exist THEN returns false
+    - [PASS] WHEN path is root (which usually exists) THEN returns true
+    - [PASS] WHEN path points to an existing directory THEN returns true
+    - [PASS] WHEN path points to an existing file THEN returns true
+  - filePath() with multiple paths tests
+    - [PASS] WHEN current directory with multiple args THEN strip the current dir
+    - [PASS] WHEN has trailing slash on second arg THEN clean it up
+    - [PASS] WHEN has trailing slash on single path THEN clean it up
+    - [PASS] WHEN multiple paths THEN joins them
+    - [PASS] WHEN single absolute path THEN returns as is
+    - [PASS] WHEN single path with ./ THEN place it into current working dir
+    - [PASS] WHEN single path without slash THEN make it a relative path
+    - [PASS] WHEN suffixed and prefixed THEN normalizes
+  - hashCode() tests
+    - WHEN raw paths are different but normalize to the same absolute path
+      - [PASS] Absolute paths should be equal
+      - [PASS] Equality should be true
+      - [PASS] Hash codes should be equal
+    - [PASS] WHEN two FilePath objects are equal THEN their hashCodes must be equal
+    - [PASS] WHEN two FilePath objects are not equal THEN their hashCodes might be different (though not guaranteed)
+  - isAbsolute property tests
+    - [PASS] WHEN path is . THEN isAbsolute should be false
+    - [PASS] WHEN path is .. THEN isAbsolute should be false
+    - [PASS] WHEN path is relative (foo) THEN isAbsolute should be false
+    - [PASS] WHEN path is relative (foo/bar) THEN isAbsolute should be false
+    - [PASS] WHEN path is relative with ../ (../foo) THEN isAbsolute should be false
+    - [PASS] WHEN path is relative with ./ (./foo) THEN isAbsolute should be false
+    - [PASS] WHEN path is root THEN isAbsolute should be true
+    - [PASS] WHEN path is tmpDir THEN isAbsolute should be true
+    - [PASS] WHEN path is tmpDir/foo.txt THEN isAbsolute should be true
+  - isHidden property tests
+    - [PASS] WHEN a directory component starts with a dot but not the file name THEN isHidden should be false
+    - [PASS] WHEN path is root THEN isHidden should be false
+    - [PASS] WHEN path name does not start with a dot THEN isHidden should be false
+    - [PASS] WHEN path name is a dot THEN isHidden should be false
+    - [PASS] WHEN path name is two dots THEN isHidden should be false
+    - [PASS] WHEN path name starts with a dot (e.g. .bashrc) THEN isHidden should be true
+    - [PASS] WHEN path name starts with multiple dots (e.g. ..file) THEN isHidden should be true
+  - isRoot property tests
+    - [PASS] WHEN path is relative (foo) THEN isRoot should be false
+    - [PASS] WHEN path is root THEN isRoot should be true
+    - [PASS] WHEN path is tmpDir THEN isRoot should be false
+  - name() tests
+    - [PASS] WHEN path has multiple consecutive dots THEN returns name with dots
+    - [PASS] WHEN path is relative without directory THEN returns file name
+    - [PASS] When ends with trailing separator
+    - [PASS] when not root
+    - [PASS] when root
+  - parent() tests
+    - [PASS] WHEN path has trailing separator THEN returns parent without trailing separator
+    - [PASS] WHEN path is root THEN returns null
+    - [PASS] WHEN path is tmpDir THEN returns its parent
+    - [PASS] WHEN path is tmpDir/foo THEN returns tmpDir
+    - [PASS] WHEN path is tmpDir/foo.txt THEN returns tmpDir
+  - relativeNormalizedPathStr property tests
+    - [PASS] WHEN constructed with '..' THEN return '..'
+    - [PASS] WHEN constructed with a relative path needing normalization (../) THEN return normalized relative path
+    - [PASS] WHEN constructed with a simple relative path THEN return normalized relative path
+    - [PASS] WHEN constructed with an absolute path THEN return the absolute path
+    - [PASS] WHEN constructed with an absolute path needing normalization THEN return normalized absolute path
+    - [PASS] WHEN path is '.' THEN relativeNormalizedPathStr should be '.'
+    - [PASS] WHEN path is root THEN relativeNormalizedPathStr should be root
+  - relativeTo() tests
+    - [PASS] WHEN parent path is not parent path THEN throw
+    - [PASS] WHEN parentPath is root THEN returns path without leading separator
+    - [PASS] WHEN path and parentPath both have trailing separators and are otherwise identical THEN throws
+    - [PASS] WHEN path has trailing separator and parentPath does not, and are otherwise identical THEN throws
+    - [PASS] WHEN path is /foo and parentPath is root THEN returns foo
+    - [PASS] WHEN path is identical to parentPath THEN throws
+    - [PASS] WHEN path is tmpDir/foo.txt AND parentPath is tmpDir THEN returns foo.txt
+    - [PASS] WHEN path is tmpDir/foo.txt AND parentPath is tmpDir/ THEN returns foo.txt
+  - resolveStrictlyPrefixed() tests
+    - [PASS] WHEN path is root and resolve is 'foo' THEN returns root/foo
+    - [PASS] WHEN path is tmpDir and resolve (string) is etc/hosts THEN returns tmpDir/etc/hosts
+    - [PASS] WHEN path is tmpDir and resolve is '.' THEN returns tmpDir
+    - [PASS] WHEN path is tmpDir and resolve is '../outside' THEN escapes base path
+    - [PASS] WHEN path is tmpDir and resolve is etc/hosts THEN returns tmpDir/etc/hosts
+    - [PASS] WHEN path is tmpDir and resolve is foo/bar.txt THEN returns tmpDir/foo/bar.txt
+    - [PASS] WHEN path is tmpDir/foo and resolve is '..' THEN returns tmpDir
+    - [PASS] WHEN resolving with a String subPath THEN behaves same as FilePath subPath
+    - [PASS] WHEN subPath contains spaces THEN returns path with spaces preserved
+  - stripOutermostExtension() tests
+    - [PASS] WHEN directory has dot but filename does not THEN returns path unchanged
+    - [PASS] WHEN path ends with a dot (e.g. tmpDir/foo.) THEN returns path without the trailing dot
+    - [PASS] WHEN path is root THEN returns root
+    - [PASS] WHEN path is tmpDir/file..txt THEN stripOutermostExtension returns tmpDir/file.
+    - [PASS] WHEN path is tmpDir/foo THEN return tmpDir/foo
+    - [PASS] WHEN path is tmpDir/foo.txt THEN returns tmpDir/foo
+    - [PASS] WHEN path is tmpDir/foo.txt.bar THEN returns tmpDir/foo.txt
+    - hidden files and stripOutermostExtension()
+      - GIVEN file WITH extra extension
+        - [PASS] [Fully resolved] tmpDir/.bashrc.sh -> tmpDir/.bashrc
+        - [PASS] [Relative only] .bashrc.sh -> .bashrc
+      - GIVEN file WITHOUT extra extension
+        - [PASS] [Fully resolved] tmpDir/.bashrc -> tmpDir/.bashrc
+        - [PASS] [Relative only] .bashrc -> .bashrc
+  - toDirectory() tests
+    - [PASS] WHEN path represents a file THEN toDirectory() still returns a Directory object with that path
+    - [PASS] return a Directory with expected path
+  - toFile() tests
+    - [PASS] return a file with expected path
+  - verifyDoesNotExists() tests
+    - [PASS] WHEN path does not exist THEN returns path
+    - [PASS] WHEN path points to an existing directory THEN throw
+    - [PASS] WHEN path points to an existing file THEN throw
+  - verifyExists() tests
+    - [PASS] WHEN path does not exist THEN throw
+    - [PASS] WHEN path exists THEN return path
+    - [PASS] WHEN path points to an existing file THEN returns path

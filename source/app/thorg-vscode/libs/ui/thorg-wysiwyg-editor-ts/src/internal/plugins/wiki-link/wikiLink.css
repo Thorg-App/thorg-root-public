@@ -1,0 +1,119 @@
+/**
+ * Wiki-link styles.
+ *
+ * Base styles apply to all wiki-links. State-specific styles (.loading,
+ * .resolved, .broken, .error) apply when WikiLinkView renders with async
+ * resolution enabled.
+ *
+ * CSS variables from src/styling/editor-variables.css are used for theming.
+ */
+
+/* ==========================================================================
+ * Base Styles
+ * ========================================================================== */
+
+.wikiLink {
+  position: relative;
+  color: var(--thorg-editor-link-color);
+  cursor: pointer;
+  text-decoration: none;
+  border-radius: var(--thorg-editor-border-radius);
+  padding: 0 var(--thorg-editor-spacing-xs);
+  transition:
+    color var(--thorg-editor-transition-duration),
+    background-color var(--thorg-editor-transition-duration),
+    opacity var(--thorg-editor-transition-duration);
+}
+
+.wikiLink:hover {
+  color: var(--thorg-editor-link-hover-color);
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+ * State-Based Styles (Phase 3: Async Resolution)
+ * ========================================================================== */
+
+/**
+ * Loading state - while async resolution is pending.
+ */
+.wikiLink.loading {
+  opacity: 0.6;
+  color: var(--thorg-editor-loading-color);
+}
+
+/**
+ * Resolved state - note exists and metadata is loaded.
+ * Same as base styles (default appearance).
+ */
+.wikiLink.resolved {
+  /* Default appearance - inherits base .wikiLink styles */
+}
+
+/**
+ * Broken state - note does not exist.
+ * Shows "(create)" indicator appended by WikiLinkView.
+ */
+.wikiLink.broken {
+  color: var(--thorg-editor-error-color);
+  text-decoration: underline;
+  text-decoration-style: dashed;
+}
+
+/**
+ * Error state - resolution failed (network error, etc).
+ */
+.wikiLink.error {
+  color: var(--thorg-editor-error-color);
+  background-color: var(--thorg-editor-error-background);
+}
+
+/* ==========================================================================
+ * Multi-Note Styles
+ * Icon shown when a wiki-link resolves to notes in multiple vaults.
+ * Uses WikiLinkHasMultipleTargetNotesIcon from thorg-react-primitives.
+ * ========================================================================== */
+
+/**
+ * Multi-note icon indicating wiki-link resolves to multiple notes.
+ */
+.wikiLinkMultiIcon {
+  margin-left: 2px;
+  vertical-align: middle;
+  /* Inherit color from parent wiki-link */
+  color: inherit;
+}
+
+/**
+ * Dropdown container for selecting among multiple resolved notes.
+ * Absolutely positioned below the wiki-link span.
+ */
+.wikiLinkSelector {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  background: var(--thorg-editor-background);
+  border: var(--thorg-editor-border-width) solid var(--thorg-editor-transclusion-border);
+  border-radius: var(--thorg-editor-border-radius);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  margin-top: var(--thorg-editor-spacing-xs);
+}
+
+/**
+ * Individual item in the note selector dropdown.
+ */
+.wikiLinkSelectorItem {
+  padding: var(--thorg-editor-spacing-xs) var(--thorg-editor-spacing-sm);
+  cursor: pointer;
+  color: var(--thorg-editor-text-color);
+  white-space: nowrap;
+  transition: background-color var(--thorg-editor-transition-duration);
+}
+
+.wikiLinkSelectorItem:hover {
+  background-color: var(--thorg-editor-transclusion-header-background);
+}

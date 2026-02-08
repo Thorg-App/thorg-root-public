@@ -1,0 +1,7 @@
+# yarn.lock should not be committed for libraries (only for applications).
+# 
+# Libraries should allow flexible dependency resolution to avoid forcing
+# specific transitive dependency versions on consumers, which could cause
+# version conflicts in their projects. The consumer's lockfile determines
+# the final resolved versions.
+yarn.lock

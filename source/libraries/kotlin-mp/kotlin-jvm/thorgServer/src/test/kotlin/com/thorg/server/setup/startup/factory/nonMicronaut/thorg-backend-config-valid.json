@@ -1,0 +1,14 @@
+{
+  "startup": {
+    "workspacePath": "/home/nickolaykondratyev/dendron_ws",
+    "thorgUsername": "your-username",
+    "machineName": "machine-1"
+  },
+  "visit": {
+    "minVisitationTimeMillis": 3000,
+    "autoUnfocusTtlMillis": 180000
+  },
+  "advancedConfig": {
+    "logLevel": "INFO"
+  }
+}

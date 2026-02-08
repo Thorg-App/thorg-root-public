@@ -1,0 +1,663 @@
+{
+  "name": "thorg-vscode",
+  "displayName": "Thorg",
+  "icon": "images/logo.png",
+  "description": "Personal Knowledge Management using Thorg Server.",
+  "version": "0.8.13",
+  "publisher": "thorgapp",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Thorg-App/issues-thorg-vscode"
+  },
+  "engines": {
+    "vscode": "^1.92.0"
+  },
+  "readme": "doc/README_EXTENSION.md",
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "*"
+  ],
+  "main": "./dist/extension.js",
+  "workspaces": [
+    "libs/core-shared/asgard-core-shared-ts",
+    "libs/core-shared/thorg-core-data-only-ts",
+    "libs/core-shared/thorg-core-shared-ts",
+    "libs/ui/thorg-react-flow",
+    "libs/ui/thorg-ui-test-tools",
+    "thorg-core-ts",
+    "thorg-presentation",
+    "thorg-vscode-shared-ts",
+    "kotlin-libs/thorgCoreShared",
+    "kotlin-libs/thorgCoreNodeJS"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "thorg.dev.runDevSubCommand",
+        "title": "InternalDev/Thorg: Run Development Subcommand"
+      },
+      {
+        "command": "thorg.dev.sandbox.go",
+        "title": "InternalDev/Thorg/Sandbox: GO."
+      },
+      {
+        "command": "thorg.logs.capture.combined.recent",
+        "title": "Thorg/Logs: Capture Combined Logs (Recent)"
+      },
+      {
+        "command": "thorg.noteEditor.multiple.git.closeAllUnmodifiedEditors",
+        "title": "Thorg/Multiple Note Editors: Close All Unmodified Editors."
+      },
+      {
+        "command": "thorg.noteEditor.single.select.markdown.all",
+        "title": "Thorg/Single Note Editor: Select Markdown Content All (Without Frontmatter)."
+      },
+      {
+        "command": "thorg.search.quick.all",
+        "title": "Thorg/Quick Search: For notes using lookup like interface."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.all",
+        "title": "Thorg/Quick Search/In Subtree: All notes in subtree of current note."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.updated-since.1-hour-ago",
+        "title": "Thorg/Quick Search/In Subtree: Notes updated since 1 hour ago."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.updated-since.1-month-ago",
+        "title": "Thorg/Quick Search/In Subtree: Notes updated since 1 month ago."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.updated-since.1-week-ago",
+        "title": "Thorg/Quick Search/In Subtree: Notes updated since 1 week ago."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.updated-since.1-year-ago",
+        "title": "Thorg/Quick Search/In Subtree: Notes updated since 1 year ago."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.updated-since.2-hours-ago",
+        "title": "Thorg/Quick Search/In Subtree: Notes updated since 2 hours ago."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.updated-since.2-months-ago",
+        "title": "Thorg/Quick Search/In Subtree: Notes updated since 2 months ago."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.updated-since.2-weeks-ago",
+        "title": "Thorg/Quick Search/In Subtree: Notes updated since 2 weeks ago."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.updated-since.2-years-ago",
+        "title": "Thorg/Quick Search/In Subtree: Notes updated since 2 years ago."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.updated-since.3-months-ago",
+        "title": "Thorg/Quick Search/In Subtree: Notes updated since 3 months ago."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.updated-since.4-hours-ago",
+        "title": "Thorg/Quick Search/In Subtree: Notes updated since 4 hours ago."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.updated-since.6-months-ago",
+        "title": "Thorg/Quick Search/In Subtree: Notes updated since 6 months ago."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.updated-since.today",
+        "title": "Thorg/Quick Search/In Subtree: Notes updated since today."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.updated-since.yesterday",
+        "title": "Thorg/Quick Search/In Subtree: Notes updated since yesterday."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.visited-since.1-hour-ago",
+        "title": "Thorg/Quick Search/In Subtree: Notes visited since 1 hour ago."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.visited-since.1-month-ago",
+        "title": "Thorg/Quick Search/In Subtree: Notes visited since 1 month ago."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.visited-since.1-week-ago",
+        "title": "Thorg/Quick Search/In Subtree: Notes visited since 1 week ago."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.visited-since.1-year-ago",
+        "title": "Thorg/Quick Search/In Subtree: Notes visited since 1 year ago."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.visited-since.2-hours-ago",
+        "title": "Thorg/Quick Search/In Subtree: Notes visited since 2 hours ago."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.visited-since.2-months-ago",
+        "title": "Thorg/Quick Search/In Subtree: Notes visited since 2 months ago."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.visited-since.2-weeks-ago",
+        "title": "Thorg/Quick Search/In Subtree: Notes visited since 2 weeks ago."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.visited-since.2-years-ago",
+        "title": "Thorg/Quick Search/In Subtree: Notes visited since 2 years ago."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.visited-since.3-months-ago",
+        "title": "Thorg/Quick Search/In Subtree: Notes visited since 3 months ago."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.visited-since.4-hours-ago",
+        "title": "Thorg/Quick Search/In Subtree: Notes visited since 4 hours ago."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.visited-since.6-months-ago",
+        "title": "Thorg/Quick Search/In Subtree: Notes visited since 6 months ago."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.visited-since.today",
+        "title": "Thorg/Quick Search/In Subtree: Notes visited since today."
+      },
+      {
+        "command": "thorg.search.quick.in-subtree.visited-since.yesterday",
+        "title": "Thorg/Quick Search/In Subtree: Notes visited since yesterday."
+      },
+      {
+        "command": "thorg.search.quick.updated-since.1-hour-ago",
+        "title": "Thorg/Quick Search: Notes updated since 1 hour ago."
+      },
+      {
+        "command": "thorg.search.quick.updated-since.1-month-ago",
+        "title": "Thorg/Quick Search: Notes updated since 1 month ago."
+      },
+      {
+        "command": "thorg.search.quick.updated-since.1-week-ago",
+        "title": "Thorg/Quick Search: Notes updated since 1 week ago."
+      },
+      {
+        "command": "thorg.search.quick.updated-since.1-year-ago",
+        "title": "Thorg/Quick Search: Notes updated since 1 year ago."
+      },
+      {
+        "command": "thorg.search.quick.updated-since.2-hours-ago",
+        "title": "Thorg/Quick Search: Notes updated since 2 hours ago."
+      },
+      {
+        "command": "thorg.search.quick.updated-since.2-months-ago",
+        "title": "Thorg/Quick Search: Notes updated since 2 months ago."
+      },
+      {
+        "command": "thorg.search.quick.updated-since.2-weeks-ago",
+        "title": "Thorg/Quick Search: Notes updated since 2 weeks ago."
+      },
+      {
+        "command": "thorg.search.quick.updated-since.2-years-ago",
+        "title": "Thorg/Quick Search: Notes updated since 2 years ago."
+      },
+      {
+        "command": "thorg.search.quick.updated-since.3-months-ago",
+        "title": "Thorg/Quick Search: Notes updated since 3 months ago."
+      },
+      {
+        "command": "thorg.search.quick.updated-since.4-hours-ago",
+        "title": "Thorg/Quick Search: Notes updated since 4 hours ago."
+      },
+      {
+        "command": "thorg.search.quick.updated-since.6-months-ago",
+        "title": "Thorg/Quick Search: Notes updated since 6 months ago."
+      },
+      {
+        "command": "thorg.search.quick.updated-since.today",
+        "title": "Thorg/Quick Search: Notes updated since today."
+      },
+      {
+        "command": "thorg.search.quick.updated-since.yesterday",
+        "title": "Thorg/Quick Search: Notes updated since yesterday."
+      },
+      {
+        "command": "thorg.search.quick.visited-since.1-hour-ago",
+        "title": "Thorg/Quick Search: Notes visited since 1 hour ago."
+      },
+      {
+        "command": "thorg.search.quick.visited-since.1-month-ago",
+        "title": "Thorg/Quick Search: Notes visited since 1 month ago."
+      },
+      {
+        "command": "thorg.search.quick.visited-since.1-week-ago",
+        "title": "Thorg/Quick Search: Notes visited since 1 week ago."
+      },
+      {
+        "command": "thorg.search.quick.visited-since.1-year-ago",
+        "title": "Thorg/Quick Search: Notes visited since 1 year ago."
+      },
+      {
+        "command": "thorg.search.quick.visited-since.2-hours-ago",
+        "title": "Thorg/Quick Search: Notes visited since 2 hours ago."
+      },
+      {
+        "command": "thorg.search.quick.visited-since.2-months-ago",
+        "title": "Thorg/Quick Search: Notes visited since 2 months ago."
+      },
+      {
+        "command": "thorg.search.quick.visited-since.2-weeks-ago",
+        "title": "Thorg/Quick Search: Notes visited since 2 weeks ago."
+      },
+      {
+        "command": "thorg.search.quick.visited-since.2-years-ago",
+        "title": "Thorg/Quick Search: Notes visited since 2 years ago."
+      },
+      {
+        "command": "thorg.search.quick.visited-since.3-months-ago",
+        "title": "Thorg/Quick Search: Notes visited since 3 months ago."
+      },
+      {
+        "command": "thorg.search.quick.visited-since.4-hours-ago",
+        "title": "Thorg/Quick Search: Notes visited since 4 hours ago."
+      },
+      {
+        "command": "thorg.search.quick.visited-since.6-months-ago",
+        "title": "Thorg/Quick Search: Notes visited since 6 months ago."
+      },
+      {
+        "command": "thorg.search.quick.visited-since.today",
+        "title": "Thorg/Quick Search: Notes visited since today."
+      },
+      {
+        "command": "thorg.search.quick.visited-since.yesterday",
+        "title": "Thorg/Quick Search: Notes visited since yesterday."
+      },
+      {
+        "command": "thorg.walkthrough.open",
+        "title": "Thorg/Help: Open Getting Started Walkthrough"
+      },
+      {
+        "command": "thorg.workspace.initialize",
+        "title": "Thorg/Workspace: Initialize Workspace"
+      },
+      {
+        "command": "thorg.workspace.vault.deregister",
+        "title": "Thorg/Vault: De-register Vault from Workspace (Remove vault from config only)"
+      },
+      {
+        "command": "thorg.workspace.vault.register",
+        "title": "Thorg/Vault: Register Vault (Add Vault)"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "thorg.search.quick.tabComplete",
+        "key": "Tab",
+        "when": "thorg:quickSearchActive && !editorFocus"
+      }
+    ],
+    "configuration": [
+      {
+        "title": "Thorg - Startup Setup",
+        "properties": {
+          "thorg.startupSetup.machineName": {
+            "type": "string",
+            "default": "",
+            "markdownDescription": "Unique name for this device among your devices (e.g., 'laptop', 'desktop'). Used to avoid Git merge conflicts for metadata. See more info at [Machine Name](https://notes.thorg.app/notes/e2utao7fadssxpunp5tqy7m). This setting is specific to this machine and is NOT synced. For change to take effect **requires** Thorg [restart](https://notes.thorg.app/notes/cvu186ppbgiy9k75q8d4e04).",
+            "scope": "machine",
+            "pattern": "^[a-z][a-z0-9-_]*$",
+            "minLength": 3,
+            "maxLength": 20
+          },
+          "thorg.startupSetup.thorgUsername": {
+            "type": "string",
+            "default": "",
+            "markdownDescription": "Your **Thorg Username** to enable sharing note metadata across devices. Use the SAME username across devices. Later this will also enable sharing with other users. Your GitHub username is recommended since it's already globally unique and consistent. If you do not have GitHub username it is recommended to user your full name in lowercase letters using hyphens like \"john-doe\". See more info at [Thorg Username](https://notes.thorg.app/notes/oymhwzewnffkk0stcymyssy). This is user level setting and IS synced across machines. For change to take effect **requires** Thorg [restart](https://notes.thorg.app/notes/cvu186ppbgiy9k75q8d4e04).",
+            "scope": "application",
+            "pattern": "^[a-z][a-z0-9-_]*$",
+            "minLength": 3,
+            "maxLength": 40
+          },
+          "thorg.startupSetup.javaExecutablePath": {
+            "type": "string",
+            "default": "",
+            "markdownDescription": "Full Path to Java executable. Must be version 21+. Required for Thorg server functionality. (eg. /path/your_java_home/bin/java) See more info at [Java Executable Path](https://notes.thorg.app/notes/qpv82ki9dujubuqmr35xv49). This setting is specific to this machine and is NOT synced. For change to take effect **requires** Thorg [restart](https://notes.thorg.app/notes/cvu186ppbgiy9k75q8d4e04).",
+            "scope": "machine"
+          },
+          "thorg.startupSetup.serverMaxHeapSpaceMB": {
+            "type": "number",
+            "default": 1024,
+            "markdownDescription": "Java Max Heap space in Megabytes for Thorg server. Default value is 1024. See more info at [Server Max Heap Space (MB)](https://notes.thorg.app/notes/3xvs3e0l16z9sdpzharssj2). This setting has 'resource' scope, you can set it in your User level settings or it can be overridden in your workspace settings. For change to take effect **requires** Thorg [restart](https://notes.thorg.app/notes/cvu186ppbgiy9k75q8d4e04).",
+            "scope": "resource",
+            "minimum": 300,
+            "maximum": 30000
+          }
+        }
+      },
+      {
+        "title": "Thorg - Visit History Settings",
+        "properties": {
+          "thorg.visitHistory.minVisitationFocusTimeMillis": {
+            "type": "number",
+            "default": 3000,
+            "markdownDescription": "The minimum time (in milliseconds) you must spend focused on a note before Thorg records a FOCUS event. If you spend less time than this threshold, opening the note won't count as a visit. This prevents accidental visits from being recorded when you're quickly opening and closing notes (for example, when closing multiple notes in succession). Default value is 3000. See more info at [Min Visitation Time to record Visit Event.](https://notes.thorg.app/notes/uuopjd9qtf8raq8b6dreoll). This is user level setting and IS synced across machines. For change to take effect **requires** Thorg [restart](https://notes.thorg.app/notes/cvu186ppbgiy9k75q8d4e04).",
+            "scope": "application",
+            "minimum": 0,
+            "maximum": 600000
+          },
+          "thorg.visitHistory.autoUnfocusTtlSeconds": {
+            "type": "number",
+            "default": 180,
+            "markdownDescription": "The time (in seconds) of inactivity after which a focused note will be automatically unfocused. This helps keep visit history accurate by not recording extremely long focus sessions when you open a note and go grab a coffee. Default value is 180. See more info at [Auto Unfocus TTL](https://notes.thorg.app/notes/dlmzh8fzpgfvujmarcr4yvq). This is user level setting and IS synced across machines. For change to take effect **requires** Thorg [restart](https://notes.thorg.app/notes/cvu186ppbgiy9k75q8d4e04).",
+            "scope": "application",
+            "minimum": 30,
+            "maximum": 1800
+          }
+        }
+      },
+      {
+        "title": "Thorg - Visual Preferences",
+        "properties": {
+          "thorg.visualPreferences.vsc.quickPick.maxLabelLength": {
+            "type": "number",
+            "default": 85,
+            "markdownDescription": "Configuration for max length of label within [Quick Picks](https://code.visualstudio.com/api/ux-guidelines/quick-picks) used by Thorg. Beyond this value the labels will get truncated. You can vary this value based on the zoom level that you have in your VSCode. Default value is 85. See more info at [VSC Max Label Length For QuickPick.](https://notes.thorg.app/notes/n44yr1mk4wfgkbqeprbeef9). This setting is specific to this machine and is NOT synced. Does NOT require Thorg Restart.",
+            "scope": "machine",
+            "minimum": 50,
+            "maximum": 300
+          }
+        }
+      },
+      {
+        "title": "Thorg - Advanced Configuration",
+        "properties": {
+          "thorg.advancedConfig.logLevel": {
+            "type": "string",
+            "default": "INFO",
+            "markdownDescription": "Minimum log level for Thorg logs. Default: INFO. Default value is INFO. See more info at [Thorg logLevel](https://notes.thorg.app/notes/ada5k5zyiv1eo708qnnhaoo). This is user level setting and IS synced across machines. For change to take effect **requires** Thorg [restart](https://notes.thorg.app/notes/cvu186ppbgiy9k75q8d4e04).",
+            "scope": "application",
+            "enum": [
+              "ERROR",
+              "WARN",
+              "DATA_ERROR",
+              "INFO_HIGHLIGHT",
+              "INFO",
+              "DEBUG",
+              "TRACE"
+            ]
+          }
+        }
+      },
+      {
+        "title": "Thorg - Developers of Thorg",
+        "properties": {
+          "thorg.thorgDeveloper.developmentMode": {
+            "type": "boolean",
+            "default": false,
+            "markdownDescription": "Enables development commands for Thorg developers. This option is for Developers of Thorg. If you are a user of Thorg: It is recommended to keep this disabled. This is user level setting and IS synced across machines. For change to take effect **requires** Thorg [restart](https://notes.thorg.app/notes/cvu186ppbgiy9k75q8d4e04).",
+            "scope": "application"
+          }
+        }
+      }
+    ],
+    "configurationDefaults": {
+      "[markdown]": {
+        "files.autoSave": "onFocusChange"
+      }
+    },
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "thorg.dev.runDevSubCommand",
+          "when": "config.thorg.thorgDeveloper.developmentMode"
+        },
+        {
+          "command": "thorg.dev.sandbox.go",
+          "when": "config.thorg.thorgDeveloper.developmentMode"
+        }
+      ]
+    },
+    "walkthroughs": [
+      {
+        "id": "thorg.walkthrough.gettingStarted",
+        "title": "Getting Started with Thorg",
+        "description": "Learn the basics of Personal Knowledge Management with Thorg",
+        "steps": [
+          {
+            "id": "thorg.walkthrough.step.welcome",
+            "title": "Welcome to Thorg",
+            "description": "Your personal knowledge management companion",
+            "media": {
+              "markdown": "media/walkthrough/step-welcome.md"
+            }
+          },
+          {
+            "id": "thorg.walkthrough.step.notes",
+            "title": "Notes, Vaults & Workspaces",
+            "description": "Your building blocks for knowledge management",
+            "completionEvents": [
+              "onCommand:thorg.workspace.vault.register",
+              "onCommand:thorg.workspace.initialize"
+            ],
+            "media": {
+              "markdown": "media/walkthrough/step-notes.md"
+            }
+          },
+          {
+            "id": "thorg.walkthrough.step.hierarchy",
+            "title": "Hierarchical Organization",
+            "description": "Organize notes with dot-delimited naming",
+            "media": {
+              "markdown": "media/walkthrough/step-hierarchy.md"
+            }
+          },
+          {
+            "id": "thorg.walkthrough.step.visitHistory",
+            "title": "Visit History",
+            "description": "Track and find recently visited notes",
+            "completionEvents": [
+              "onCommand:thorg.search.quick.visited-since.yesterday"
+            ],
+            "media": {
+              "markdown": "media/walkthrough/step-visit-history.md"
+            }
+          },
+          {
+            "id": "thorg.walkthrough.step.quickSearch",
+            "title": "Quick Search",
+            "description": "Find notes instantly with powerful search",
+            "completionEvents": [
+              "onCommand:thorg.search.quick.all"
+            ],
+            "media": {
+              "markdown": "media/walkthrough/step-quick-search.md"
+            }
+          },
+          {
+            "id": "thorg.walkthrough.step.timeFilters",
+            "title": "Time-Based Filters",
+            "description": "Filter notes by visit or update time",
+            "media": {
+              "markdown": "media/walkthrough/step-time-filters.md"
+            }
+          },
+          {
+            "id": "thorg.walkthrough.step.settings",
+            "title": "Settings Overview",
+            "description": "Customize your Thorg experience",
+            "media": {
+              "markdown": "media/walkthrough/step-settings-overview.md"
+            }
+          },
+          {
+            "id": "thorg.walkthrough.step.machineUsername",
+            "title": "Machine Name & Username",
+            "description": "Configure multi-device tracking",
+            "media": {
+              "markdown": "media/walkthrough/step-machine-username.md"
+            }
+          },
+          {
+            "id": "thorg.walkthrough.step.help",
+            "title": "Getting Help",
+            "description": "Resources and troubleshooting",
+            "media": {
+              "markdown": "media/walkthrough/step-getting-help.md"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "scripts": {
+    "gradle": "node gradle.js",
+    "gradle:verify": "npm run gradle -- verify",
+    "gradle:prepareBuild": "npm run gradle -- prepareBuild",
+    "gradle:verifyVsixBuilt": "npm run gradle -- verifyVsixBuilt",
+    "gradle:vscePackage": "npm run gradle -- vscePackage",
+    "vscode:prepublish": "npm run package",
+    "clean": "npm run gradle -- cleanAll",
+    "compile:asgard-core-shared": "tsc --build libs/core-shared/asgard-core-shared-ts",
+    "compile:core": "tsc --build thorg-core-ts",
+    "compile:core-data-only": "tsc --build libs/core-shared/thorg-core-data-only-ts",
+    "compile:core-shared": "tsc --build libs/core-shared/thorg-core-shared-ts",
+    "compile:vscode-shared": "tsc --build thorg-vscode-shared-ts",
+    "compile:react-flow": "tsc --build libs/ui/thorg-react-flow/tsconfig.lib.json --force && node scripts/copy-css-files.js --target=thorg-react-flow",
+    "compile:presentation": "tsc --build thorg-presentation && node scripts/copy-css-files.js --target=thorg-presentation",
+    "compile:test-tools": "tsc --build libs/ui/thorg-ui-test-tools",
+    "compile:webview": "tsc --project webview/tsconfig.json",
+    "compile": "npm run compile:asgard-core-shared && npm run compile:core-data-only && npm run compile:core-shared && npm run compile:core && npm run compile:vscode-shared && npm run compile:test-tools && npm run compile:react-flow && npm run compile:presentation && npm run compile:webview && webpack && echo '✅ - Compiled successfully'",
+    "update:commands": "npm run compile && echo '✅ Compiled. Now run Command Palette > thorg.dev.updatePackageCommands in VSCode'",
+    "watch": "webpack --watch",
+    "watch:core": "tsc --build thorg-core-ts --watch",
+    "watch:webview": "tsc --project webview/tsconfig.json --watch",
+    "package": "npm run compile:asgard-core-shared && npm run compile:core-data-only && npm run compile:core-shared && npm run compile:core && npm run compile:vscode-shared && npm run compile:test-tools && npm run compile:react-flow && npm run compile:presentation && npm run compile:webview && webpack --mode production --devtool hidden-source-map",
+    "format:fix": "prettier --write \"**/*.{ts,tsx,js,jsx,json,mjs,cjs,mts}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,mjs,cjs,mts}\"",
+    "build": "npm run lint && npm run compile && echo '✅ - Built successfully'",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "npm run compile-tests && npm run compile && npm run lint",
+    "test_WithoutVSC_WithoutLoad": "node gradle.js testWithoutVscWithoutLoad",
+    "validate_server_jar_is_present": "npm run gradle -- validateServerJarIsPresent",
+    "test_WithoutLoad": "node gradle.js testWithoutLoad",
+    "test": "node gradle.js test",
+    "testAll": "node gradle.js testAll",
+    "test:vscode:unit": "vitest run -c src/vitest.unittest.config.mts",
+    "test:vscode:unit:watch": "vitest watch -c src/vitest.unittest.config.mts",
+    "test:vscode:integ": "vitest run -c src/vitest.integtest.config.mts",
+    "test:vscode:integ:watch": "vitest watch -c src/vitest.integtest.config.mts",
+    "test:vscode:vscode-test": "vscode-test",
+    "test:vscode": "node gradle.js testVscode",
+    "test:core": "node gradle.js testCore",
+    "test:presentation": "node gradle.js testPresentation",
+    "unittest:core": "vitest run -c thorg-core-ts/vitest.unittest.config.mts",
+    "unittest:core:watch": "vitest watch -c thorg-core-ts/vitest.unittest.config.mts",
+    "unittest:core:coverage": "vitest run -c thorg-core-ts/vitest.unittest.config.mts --coverage",
+    "unittest:presentation": "vitest run -c thorg-presentation/vitest.unittest.config.mts",
+    "unittest:presentation:watch": "vitest watch -c thorg-presentation/vitest.unittest.config.mts",
+    "unittest:presentation:coverage": "vitest run -c thorg-presentation/vitest.unittest.config.mts --coverage",
+    "integtest:core": "vitest run -c thorg-core-ts/vitest.integtest.config.mts",
+    "integtest:sanity": "vitest run -c thorg-core-ts/vitest.integtest.config.mts shallowcheck",
+    "loadtest:core": "vitest run -c thorg-core-ts/vitest.loadtest.config.mts",
+    "integtest:presentation": "vitest run -c thorg-presentation/vitest.integtest.config.mts",
+    "unittest:core-data-only": "vitest run -c libs/core-shared/thorg-core-data-only-ts/vitest.unittest.config.mts",
+    "unittest:core-data-only:watch": "vitest watch -c libs/core-shared/thorg-core-data-only-ts/vitest.unittest.config.mts",
+    "integtest:core-data-only": "vitest run -c libs/core-shared/thorg-core-data-only-ts/vitest.integtest.config.mts",
+    "test:core-data-only": "node gradle.js testCoreDataOnly",
+    "unittest:core-shared": "vitest run -c libs/core-shared/thorg-core-shared-ts/vitest.unittest.config.mts",
+    "unittest:core-shared:watch": "vitest watch -c libs/core-shared/thorg-core-shared-ts/vitest.unittest.config.mts",
+    "unittest:core-shared:coverage": "vitest run -c libs/core-shared/thorg-core-shared-ts/vitest.unittest.config.mts --coverage",
+    "unittest:vscode-shared": "vitest run -c thorg-vscode-shared-ts/vitest.unittest.config.mts",
+    "unittest:vscode-shared:watch": "vitest watch -c thorg-vscode-shared-ts/vitest.unittest.config.mts",
+    "unittest:vscode-shared:coverage": "vitest run -c thorg-vscode-shared-ts/vitest.unittest.config.mts --coverage",
+    "integtest:core-shared": "vitest run -c libs/core-shared/thorg-core-shared-ts/vitest.integtest.config.mts",
+    "integtest:vscode-shared": "vitest run -c thorg-vscode-shared-ts/vitest.integtest.config.mts",
+    "unittest:asgard-core-shared": "vitest run -c libs/core-shared/asgard-core-shared-ts/vitest.unittest.config.mts",
+    "unittest:asgard-core-shared:watch": "vitest watch -c libs/core-shared/asgard-core-shared-ts/vitest.unittest.config.mts",
+    "integtest:asgard-core-shared": "vitest run -c libs/core-shared/asgard-core-shared-ts/vitest.integtest.config.mts",
+    "test:asgard-core-shared": "node gradle.js testAsgardCoreShared",
+    "test:core-shared": "node gradle.js testCoreShared",
+    "test:vscode-shared": "node gradle.js testVscodeShared",
+    "lint": "eslint . --ext .ts,.tsx && npm run lint --prefix libs/ui/thorg-wysiwyg-editor-ts",
+    "lint:fix": "eslint . --ext .ts,.tsx --fix",
+    "check:deps": "check-dependency-version-consistency .",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
+    "run": "bash -l -c './run.sh'"
+  },
+  "devDependencies": {
+    "@cerner/duplicate-package-checker-webpack-plugin": "^2.3.0",
+    "@storybook/addon-essentials": "^8.6.14",
+    "@storybook/addon-interactions": "^8.6.14",
+    "@storybook/addon-links": "^8.6.14",
+    "@storybook/addon-onboarding": "^8.6.14",
+    "@storybook/addon-webpack5-compiler-swc": "^3.0.0",
+    "@storybook/blocks": "^8.6.14",
+    "@storybook/react": "^8.6.14",
+    "@storybook/react-webpack5": "^8.6.14",
+    "@storybook/test": "^8.6.14",
+    "@testing-library/react": "^16.3.0",
+    "@types/decompress": "^4.2.7",
+    "@types/eventsource": "^1.1.15",
+    "@types/js-yaml": "^4.0.9",
+    "@types/mocha": "^10.0.7",
+    "@types/node": "20.x",
+    "@types/react": "^18.3.20",
+    "@types/react-dom": "^18.3.6",
+    "@types/vscode": "^1.92.0",
+    "@typescript-eslint/eslint-plugin": "^7.14.1",
+    "@typescript-eslint/parser": "^7.11.0",
+    "@vitest/coverage-v8": "^3.1.2",
+    "@vscode/test-cli": "^0.0.9",
+    "@vscode/test-electron": "^2.4.0",
+    "check-dependency-version-consistency": "^4.1.0",
+    "css-loader": "^7.1.2",
+    "date-fns": "^4.1.0",
+    "date-fns-tz": "^3.2.0",
+    "eslint": "^8.57.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-node": "^11.1.0",
+    "eslint-plugin-storybook": "^0.12.0",
+    "eslint-plugin-unused-imports": "^4.2.0",
+    "eventsource": "^4.1.0",
+    "find-process": "^2.0.0",
+    "glob": "^10.3.10",
+    "jsdom": "^26.1.0",
+    "madge": "^8.0.0",
+    "prettier": "^3.6.2",
+    "rimraf": "^6.0.1",
+    "storybook": "^8.6.14",
+    "style-loader": "^4.0.0",
+    "ts-loader": "^9.5.1",
+    "typescript": "^5.4.5",
+    "vitest": "^3.1.2",
+    "webpack": "^5.92.1",
+    "webpack-cli": "^5.1.4",
+    "winston": "^3.18.3",
+    "winston-daily-rotate-file": "^5.0.0"
+  },
+  "dependencies": {
+    "@dagrejs/dagre": "^1.1.5",
+    "@asgard/core-shared": "workspace:*",
+    "@thorg/core": "workspace:*",
+    "@thorg/core-data-only": "workspace:*",
+    "@thorg/core-shared": "workspace:*",
+    "@thorg/kotlin-core-nodejs": "workspace:*",
+    "@thorg/kotlin-core-shared": "workspace:*",
+    "@thorg/presentation": "workspace:*",
+    "@thorg/vscode-shared": "workspace:*",
+    "@xyflow/react": "^12.8.1",
+    "axios": "^1.7.3",
+    "crypto": "^1.0.1",
+    "decompress": "^4.2.1",
+    "eta": "^4.4.1",
+    "execa": "^9.5.3",
+    "git-user-name": "^2.0.0",
+    "js-yaml": "^4.1.0",
+    "just-throttle": "^4.2.0",
+    "p-wait-for": "^6.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-resizable-panels": "^3.0.3"
+  }
+}

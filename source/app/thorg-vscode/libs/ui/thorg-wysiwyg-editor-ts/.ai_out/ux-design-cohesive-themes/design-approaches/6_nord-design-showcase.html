@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thorg WYSIWYG - Nord Design Direction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+/* ==========================================================================
+ * NORD DESIGN SYSTEM
+ * Philosophy: Arctic Calm - The editor is a serene workspace
+ * Inspired by: Nord color palette, Scandinavian design, calm focus
+ * ========================================================================== */
+
+/* ==========================================================================
+ * CSS CUSTOM PROPERTIES (Design Tokens)
+ * Based on the official Nord color palette: https://www.nordtheme.com/
+ * ========================================================================== */
+
+:root {
+  /* Nord Polar Night - Dark backgrounds */
+  --nord0: #2e3440;  /* Origin */
+  --nord1: #3b4252;  /* Elevated surface */
+  --nord2: #434c5e;  /* Borders, subtle elements */
+  --nord3: #4c566a;  /* Comments, muted text */
+
+  /* Nord Snow Storm - Light text */
+  --nord4: #d8dee9;  /* Primary text */
+  --nord5: #e5e9f0;  /* Headings, bright text */
+  --nord6: #eceff4;  /* Highlighted text */
+
+  /* Nord Frost - Cool accent blues */
+  --nord7: #8fbcbb;   /* Teal - transclusion, calm accent */
+  --nord8: #88c0d0;   /* Cyan - interactive, links */
+  --nord9: #81a1c1;   /* Light blue - secondary links */
+  --nord10: #5e81ac;  /* Blue - primary actions */
+
+  /* Nord Aurora - Status colors */
+  --nord11: #bf616a;  /* Red - errors */
+  --nord12: #d08770;  /* Orange - warnings */
+  --nord13: #ebcb8b;  /* Yellow - highlight */
+  --nord14: #a3be8c;  /* Green - success */
+  --nord15: #b48ead;  /* Purple - special */
+
+  /* Semantic mappings */
+  --bg-page: var(--nord0);
+  --bg-elevated: var(--nord1);
+  --bg-hover: var(--nord2);
+  --bg-code: rgba(59, 66, 82, 0.5);
+
+  --text-body: var(--nord4);
+  --text-heading: var(--nord6);
+  --text-muted: var(--nord3);
+  --text-subtle: #6b7b8f;
+
+  --border-subtle: rgba(76, 86, 106, 0.4);
+  --border-normal: var(--nord2);
+  --border-strong: var(--nord3);
+
+  --link-primary: var(--nord8);
+  --link-hover: var(--nord6);
+  --link-visited: var(--nord9);
+
+  --transclusion-accent: var(--nord7);
+  --transclusion-border: rgba(143, 188, 187, 0.3);
+  --transclusion-bg: rgba(143, 188, 187, 0.05);
+
+  --state-error: var(--nord11);
+  --state-error-bg: rgba(191, 97, 106, 0.1);
+  --state-warning: var(--nord12);
+  --state-warning-bg: rgba(208, 135, 112, 0.1);
+  --state-success: var(--nord14);
+  --state-loading: var(--nord3);
+
+  /* Typography */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", "Consolas", monospace;
+
+  --font-base: 1rem;
+  --font-sm: 0.875rem;
+  --font-xs: 0.75rem;
+  --font-lg: 1.125rem;
+
+  --font-h1: 1.875rem;
+  --font-h2: 1.5rem;
+  --font-h3: 1.25rem;
+  --font-h4: 1.125rem;
+  --font-h5: 1rem;
+  --font-h6: 0.875rem;
+
+  --leading-tight: 1.3;
+  --leading-normal: 1.6;
+  --leading-relaxed: 1.75;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* Radius */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  /* Animation */
+  --transition-fast: 150ms ease;
+  --transition-normal: 200ms ease;
+}
+
+/* ==========================================================================
+ * RESET & BASE
+ * ========================================================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--font-base);
+  line-height: var(--leading-normal);
+  background-color: var(--bg-page);
+  color: var(--text-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ==========================================================================
+ * SHOWCASE CONTAINER
+ * ========================================================================== */
+
+.showcase-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-6);
+}
+
+.showcase-header {
+  text-align: center;
+  margin-bottom: var(--space-12);
+  padding-bottom: var(--space-8);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.showcase-header h1 {
+  font-size: 2.25rem;
+  font-weight: 600;
+  color: var(--text-heading);
+  margin: 0 0 var(--space-2) 0;
+  line-height: var(--leading-tight);
+}
+
+.showcase-header .subtitle {
+  color: var(--nord8);
+  margin: 0;
+  font-size: var(--font-lg);
+  font-weight: 500;
+}
+
+.showcase-header .design-philosophy {
+  margin-top: var(--space-6);
+  padding: var(--space-4) var(--space-6);
+  background: var(--bg-elevated);
+  border-radius: var(--radius-lg);
+  text-align: left;
+  font-size: var(--font-sm);
+  color: var(--text-body);
+  line-height: var(--leading-relaxed);
+}
+
+.showcase-header .design-philosophy strong {
+  color: var(--nord7);
+  font-weight: 600;
+}
+
+/* Navigation */
+.showcase-nav {
+  background: var(--bg-elevated);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-6);
+  margin-bottom: var(--space-12);
+}
+
+.showcase-nav h2 {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--nord7);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 var(--space-3) 0;
+}
+
+.showcase-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.showcase-nav a {
+  color: var(--text-body);
+  text-decoration: none;
+  font-size: var(--font-sm);
+  padding: var(--space-1) 0;
+  transition: color var(--transition-fast);
+}
+
+.showcase-nav a:hover {
+  color: var(--link-primary);
+}
+
+/* Sections */
+.showcase-section {
+  margin-bottom: var(--space-12);
+}
+
+.showcase-section-title {
+  font-size: var(--font-h2);
+  font-weight: 600;
+  color: var(--text-heading);
+  margin: 0 0 var(--space-6) 0;
+  padding-bottom: var(--space-3);
+  border-bottom: 2px solid var(--nord10);
+}
+
+.showcase-subsection {
+  margin-bottom: var(--space-8);
+}
+
+.showcase-subsection-title {
+  font-size: var(--font-h4);
+  font-weight: 600;
+  color: var(--text-body);
+  margin: 0 0 var(--space-4) 0;
+}
+
+.showcase-example {
+  background: var(--bg-elevated);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  margin-bottom: var(--space-4);
+}
+
+.showcase-example-label {
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: var(--space-4);
+}
+
+.showcase-row {
+  display: flex;
+  gap: var(--space-6);
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.showcase-item {
+  flex: 1;
+  min-width: 150px;
+}
+
+.showcase-item-label {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  margin-bottom: var(--space-2);
+}
+
+/* ==========================================================================
+ * EDITOR PREVIEW
+ * ========================================================================== */
+
+.editor-preview {
+  background: var(--bg-page);
+  padding: var(--space-6);
+  border-radius: var(--radius-md);
+  color: var(--text-body);
+}
+
+/* ==========================================================================
+ * TYPOGRAPHY
+ * ========================================================================== */
+
+.editor-preview h1 {
+  font-size: var(--font-h1);
+  font-weight: 600;
+  color: var(--text-heading);
+  line-height: var(--leading-tight);
+  margin: var(--space-8) 0 var(--space-4);
+}
+
+.editor-preview h2 {
+  font-size: var(--font-h2);
+  font-weight: 600;
+  color: var(--text-heading);
+  margin: var(--space-6) 0 var(--space-3);
+  line-height: var(--leading-tight);
+}
+
+.editor-preview h3 {
+  font-size: var(--font-h3);
+  font-weight: 600;
+  color: var(--text-heading);
+  margin: var(--space-6) 0 var(--space-3);
+  line-height: var(--leading-tight);
+}
+
+.editor-preview h4 {
+  font-size: var(--font-h4);
+  font-weight: 600;
+  color: var(--text-body);
+  margin: var(--space-4) 0 var(--space-2);
+  line-height: var(--leading-tight);
+}
+
+.editor-preview h5 {
+  font-size: var(--font-h5);
+  font-weight: 600;
+  color: var(--text-body);
+  margin: var(--space-4) 0 var(--space-2);
+  line-height: var(--leading-tight);
+}
+
+.editor-preview h6 {
+  font-size: var(--font-h6);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: var(--space-4) 0 var(--space-2);
+  line-height: var(--leading-tight);
+}
+
+.editor-preview > :is(h1, h2, h3, h4, h5, h6):first-child {
+  margin-top: 0;
+}
+
+.editor-preview p {
+  font-size: var(--font-base);
+  line-height: var(--leading-relaxed);
+  color: var(--text-body);
+  margin: 0 0 var(--space-4);
+}
+
+.editor-preview strong {
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.editor-preview em {
+  font-style: italic;
+  color: var(--nord5);
+}
+
+/* ==========================================================================
+ * WIKI LINKS - Frost Blue Interactive
+ * ========================================================================== */
+
+.wikiLink {
+  color: var(--link-primary);
+  text-decoration: none;
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+  transition: all var(--transition-fast);
+  padding: 0 var(--space-1);
+  margin: 0 -0.125rem;
+  border-radius: var(--radius-sm);
+}
+
+.wikiLink:hover {
+  color: var(--link-hover);
+  background: rgba(136, 192, 208, 0.15);
+  border-bottom-color: var(--link-primary);
+}
+
+/* Loading */
+.wikiLink.loading {
+  color: var(--state-loading);
+  animation: nord-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes nord-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Resolved - base styles */
+.wikiLink.resolved {
+  /* Base styles apply */
+}
+
+/* Broken */
+.wikiLink.broken {
+  color: var(--state-error);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  opacity: 0.8;
+}
+
+/* Error */
+.wikiLink.error {
+  color: var(--state-error);
+  background: var(--state-error-bg);
+  padding: var(--space-1) var(--space-2);
+}
+
+/* ==========================================================================
+ * TRANSCLUSIONS - Teal Accent, Subtle Container
+ * ========================================================================== */
+
+.standardTransclusion {
+  position: relative;
+  margin: var(--space-4) 0;
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-6);
+  background: var(--transclusion-bg);
+  border-left: 3px solid var(--transclusion-accent);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+/* Nesting */
+.standardTransclusion.level-2 {
+  margin-left: var(--space-4);
+  border-left-color: var(--nord9);
+  background: rgba(129, 161, 193, 0.05);
+}
+
+.standardTransclusion.level-3 {
+  margin-left: var(--space-4);
+  border-left-color: var(--nord10);
+  background: rgba(94, 129, 172, 0.05);
+}
+
+/* Header */
+.standardTransclusionHeader {
+  margin-bottom: var(--space-3);
+}
+
+.standardTransclusionSourcePill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--transclusion-accent);
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.standardTransclusionSourcePill::before {
+  content: "From:";
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.standardTransclusionSourcePill:hover {
+  color: var(--text-heading);
+}
+
+/* Content */
+.standardTransclusionContent {
+  color: var(--text-body);
+  font-size: var(--font-base);
+  line-height: var(--leading-relaxed);
+}
+
+.standardTransclusionContent p:first-child {
+  margin-top: 0;
+}
+
+.standardTransclusionContent p:last-child {
+  margin-bottom: 0;
+}
+
+/* Loading */
+.standardTransclusion.loading {
+  border-left-style: dashed;
+}
+
+.standardTransclusion.loading .standardTransclusionContent {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Error/Not Found */
+.standardTransclusion.error,
+.standardTransclusion.notFound {
+  border-left-color: var(--state-error);
+  background: var(--state-error-bg);
+}
+
+.standardTransclusionNotFound,
+.standardTransclusionError {
+  font-size: var(--font-sm);
+  font-style: italic;
+  color: var(--state-error);
+}
+
+/* Loop detected */
+.standardTransclusionLoopMessage {
+  font-size: var(--font-sm);
+  font-style: italic;
+  color: var(--state-warning);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.standardTransclusionLoopMessage::before {
+  content: "Circular:";
+  font-weight: 600;
+  font-style: normal;
+}
+
+/* ==========================================================================
+ * TABLES - Clean Frost Lines
+ * ========================================================================== */
+
+.editor-preview table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: var(--space-6) 0;
+  font-size: var(--font-sm);
+}
+
+.editor-preview thead {
+  background: var(--bg-elevated);
+}
+
+.editor-preview th {
+  font-weight: 600;
+  color: var(--text-heading);
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 2px solid var(--nord10);
+}
+
+.editor-preview td {
+  color: var(--text-body);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.editor-preview tbody tr:hover td {
+  background: rgba(136, 192, 208, 0.05);
+}
+
+.editor-preview tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Wiki-links in tables */
+.editor-preview td .wikiLink {
+  font-size: inherit;
+}
+
+/* Transclusion in table cell */
+.editor-preview td .standardTransclusion {
+  margin: var(--space-2) 0;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+/* ==========================================================================
+ * BLOCKQUOTES
+ * ========================================================================== */
+
+.editor-preview blockquote {
+  font-size: var(--font-base);
+  line-height: var(--leading-relaxed);
+  color: var(--text-body);
+  margin: var(--space-4) 0;
+  padding: var(--space-4) var(--space-6);
+  background: var(--bg-elevated);
+  border-left: 4px solid var(--nord9);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+.editor-preview blockquote p:first-child {
+  margin-top: 0;
+}
+
+.editor-preview blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.editor-preview blockquote cite {
+  display: block;
+  font-style: normal;
+  font-size: var(--font-sm);
+  color: var(--text-muted);
+  margin-top: var(--space-3);
+}
+
+.editor-preview blockquote cite::before {
+  content: "-- ";
+}
+
+/* ==========================================================================
+ * CODE BLOCKS
+ * ========================================================================== */
+
+/* Inline code */
+.editor-preview code:not(pre code) {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: var(--bg-code);
+  padding: 0.15em 0.4em;
+  border-radius: var(--radius-sm);
+  color: var(--nord7);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Fenced code blocks */
+.editor-preview pre {
+  font-family: var(--font-mono);
+  font-size: var(--font-sm);
+  line-height: 1.6;
+  background: var(--bg-elevated);
+  padding: var(--space-4) var(--space-6);
+  margin: var(--space-4) 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+}
+
+.editor-preview pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--text-body);
+}
+
+/* Language label */
+.editor-preview pre[data-language]::before {
+  content: attr(data-language);
+  display: block;
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--nord10);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* ==========================================================================
+ * LISTS
+ * ========================================================================== */
+
+.editor-preview ul,
+.editor-preview ol {
+  font-size: var(--font-base);
+  line-height: var(--leading-relaxed);
+  padding-left: var(--space-6);
+  margin: var(--space-4) 0;
+}
+
+.editor-preview li {
+  margin: var(--space-2) 0;
+  color: var(--text-body);
+}
+
+.editor-preview ul {
+  list-style-type: disc;
+}
+
+.editor-preview ul li::marker {
+  color: var(--nord8);
+}
+
+.editor-preview ol li::marker {
+  color: var(--nord9);
+  font-weight: 600;
+}
+
+.editor-preview ul ul,
+.editor-preview ol ul,
+.editor-preview ul ol,
+.editor-preview ol ol {
+  margin: var(--space-2) 0;
+}
+
+/* ==========================================================================
+ * HORIZONTAL RULES
+ * ========================================================================== */
+
+.editor-preview hr {
+  border: none;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--nord10), transparent);
+  margin: var(--space-8) 0;
+}
+
+/* ==========================================================================
+ * FOCUS STATES
+ * ========================================================================== */
+
+:focus-visible {
+  outline: 2px solid var(--nord8);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+ * HTML INLINE ELEMENTS
+ * ========================================================================== */
+
+.editor-preview mark {
+  background-color: rgba(235, 203, 139, 0.25);
+  color: var(--text-heading);
+  padding: 0.1em 0.25em;
+  border-radius: var(--radius-sm);
+}
+
+.editor-preview ins,
+.editor-preview u {
+  text-decoration: underline;
+  text-decoration-color: var(--nord14);
+  text-underline-offset: 2px;
+}
+
+.editor-preview kbd {
+  display: inline-block;
+  padding: var(--space-1) var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  line-height: 1.4;
+  color: var(--text-heading);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-normal);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 -2px 0 var(--border-subtle);
+  vertical-align: middle;
+}
+
+.editor-preview sub {
+  vertical-align: sub;
+  font-size: 0.8em;
+}
+
+.editor-preview sup {
+  vertical-align: super;
+  font-size: 0.8em;
+}
+
+/* ==========================================================================
+ * COLOR LEGEND
+ * ========================================================================== */
+
+.color-legend {
+  display: flex;
+  gap: var(--space-6);
+  flex-wrap: wrap;
+  padding: var(--space-4) var(--space-6);
+  background: var(--bg-elevated);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--space-8);
+}
+
+.color-legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-sm);
+  color: var(--text-body);
+}
+
+.color-legend-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-sm);
+}
+
+.color-legend-swatch.frost { background: var(--nord8); }
+.color-legend-swatch.teal { background: var(--nord7); }
+.color-legend-swatch.blue { background: var(--nord10); }
+.color-legend-swatch.red { background: var(--nord11); }
+.color-legend-swatch.orange { background: var(--nord12); }
+.color-legend-swatch.yellow { background: var(--nord13); }
+
+  </style>
+</head>
+<body>
+  <div class="showcase-container">
+    <!-- ================================================================== -->
+    <!-- HEADER -->
+    <!-- ================================================================== -->
+    <header class="showcase-header">
+      <h1>Nord Design Direction</h1>
+      <p class="subtitle">Arctic Calm for Focused Work</p>
+      <div class="design-philosophy">
+        <strong>Design Philosophy:</strong> The editor is a serene workspace inspired by the Arctic. Cool blues and muted tones create a calm, focused environment. The Nord color palette brings Scandinavian design sensibility: functional, beautiful, and unobtrusive. Every color has meaning. Frost tones for interaction, Aurora colors for states. The result is an editor that feels like working in a quiet, well-lit studio on a crisp winter morning.
+      </div>
+    </header>
+
+    <!-- ================================================================== -->
+    <!-- COLOR SEMANTICS LEGEND -->
+    <!-- ================================================================== -->
+    <div class="color-legend">
+      <div class="color-legend-item">
+        <div class="color-legend-swatch frost"></div>
+        <span><strong>Frost Cyan</strong> = Wiki-links/Interactive</span>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch teal"></div>
+        <span><strong>Arctic Teal</strong> = Transclusions/Sources</span>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch blue"></div>
+        <span><strong>Polar Blue</strong> = Emphasis/Headings</span>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch red"></div>
+        <span><strong>Aurora Red</strong> = Error/Broken</span>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch orange"></div>
+        <span><strong>Aurora Orange</strong> = Warning</span>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch yellow"></div>
+        <span><strong>Aurora Yellow</strong> = Highlight</span>
+      </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- NAVIGATION -->
+    <!-- ================================================================== -->
+    <nav class="showcase-nav">
+      <h2>Contents</h2>
+      <ul>
+        <li><a href="#typography">Typography</a></li>
+        <li><a href="#wiki-links">Wiki Links</a></li>
+        <li><a href="#transclusions">Transclusions</a></li>
+        <li><a href="#tables">Tables</a></li>
+        <li><a href="#blockquotes">Blockquotes</a></li>
+        <li><a href="#code">Code</a></li>
+        <li><a href="#lists">Lists</a></li>
+        <li><a href="#key-trio"><strong>Key Trio</strong></a></li>
+        <li><a href="#nesting-demo"><strong>3-Level Nesting</strong></a></li>
+      </ul>
+    </nav>
+
+    <!-- ================================================================== -->
+    <!-- MAIN CONTENT -->
+    <!-- ================================================================== -->
+    <main>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TYPOGRAPHY -->
+      <!-- ================================================================ -->
+      <section id="typography" class="showcase-section">
+        <h2 class="showcase-section-title">Typography</h2>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Heading Hierarchy</h3>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <h1>Heading Level 1</h1>
+              <h2>Heading Level 2</h2>
+              <h3>Heading Level 3</h3>
+              <h4>Heading Level 4</h4>
+              <h5>Heading Level 5</h5>
+              <h6>Heading Level 6</h6>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Body Text</h3>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Inter font with comfortable line height</div>
+            <div class="editor-preview">
+              <p>The Nord color palette was created by Arctic Ice Studio, inspired by the colors of the Arctic and Scandinavian design. Its sixteen carefully selected colors create a harmonious visual experience that reduces eye strain during extended work sessions.</p>
+              <p>Text with <strong>bold emphasis</strong>, <em>italic emphasis</em>, and <strong><em>bold italic</em></strong> formatting. The muted color palette lets your content take center stage.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: WIKI LINKS -->
+      <!-- ================================================================ -->
+      <section id="wiki-links" class="showcase-section">
+        <h2 class="showcase-section-title">Wiki Links</h2>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">All States</h3>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Frost cyan for interactivity</div>
+            <div class="showcase-row">
+              <div class="showcase-item">
+                <div class="showcase-item-label">Resolved (default)</div>
+                <span class="wikiLink resolved">welcome</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Hover (try it)</div>
+                <span class="wikiLink resolved">hover-me</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Loading</div>
+                <span class="wikiLink loading">loading-note</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Broken (missing)</div>
+                <span class="wikiLink broken">does-not-exist</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Error</div>
+                <span class="wikiLink error">error-note</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">In Context</h3>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <p>The <span class="wikiLink resolved">Nord theme</span> integrates beautifully with <span class="wikiLink resolved">VSCode</span> and other development environments. Its design draws from <span class="wikiLink resolved">Scandinavian aesthetics</span> and <span class="wikiLink broken">missing-reference</span> represents a broken link.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TRANSCLUSIONS -->
+      <!-- ================================================================ -->
+      <section id="transclusions" class="showcase-section">
+        <h2 class="showcase-section-title">Transclusions</h2>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Level 1 - Standard</h3>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Teal accent with subtle background</div>
+            <div class="editor-preview">
+              <div class="standardTransclusion resolved">
+                <div class="standardTransclusionHeader">
+                  <span class="standardTransclusionSourcePill">color-theory</span>
+                </div>
+                <div class="standardTransclusionContent">
+                  <h4 style="margin-top: 0;">On Color Harmony</h4>
+                  <p>A well-designed color palette creates visual rhythm. The Nord palette uses sixteen colors organized into four groups: Polar Night for backgrounds, Snow Storm for text, Frost for accents, and Aurora for semantic states.</p>
+                  <p>Related: <span class="wikiLink resolved">palette-design</span>, <span class="wikiLink resolved">accessibility</span>.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">All Transclusion States</h3>
+          <div class="showcase-example">
+            <div class="showcase-row" style="align-items: stretch;">
+              <div class="showcase-item" style="min-width: 220px;">
+                <div class="showcase-item-label">Loading</div>
+                <div class="standardTransclusion loading">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">loading-note</span>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    Loading content...
+                  </div>
+                </div>
+              </div>
+              <div class="showcase-item" style="min-width: 220px;">
+                <div class="showcase-item-label">Not Found</div>
+                <div class="standardTransclusion notFound">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">missing-note</span>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    <div class="standardTransclusionNotFound">Note not found</div>
+                  </div>
+                </div>
+              </div>
+              <div class="showcase-item" style="min-width: 220px;">
+                <div class="showcase-item-label">Error</div>
+                <div class="standardTransclusion error">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">error-note</span>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    <div class="standardTransclusionError">Failed to load</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Loop Detected</h3>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <div class="standardTransclusion resolved">
+                <div class="standardTransclusionHeader">
+                  <span class="standardTransclusionSourcePill">recursive-note</span>
+                </div>
+                <div class="standardTransclusionContent">
+                  <p>This note references itself:</p>
+                  <div class="standardTransclusionLoopMessage">
+                    recursive-note already in chain
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TABLES -->
+      <!-- ================================================================ -->
+      <section id="tables" class="showcase-section">
+        <h2 class="showcase-section-title">Tables</h2>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Basic Table with Wiki Links</h3>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Clean lines with subtle hover</div>
+            <div class="editor-preview">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Color Group</th>
+                    <th>Purpose</th>
+                    <th>Example</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="wikiLink resolved">Polar Night</span></td>
+                    <td>Backgrounds</td>
+                    <td>nord0-nord3</td>
+                    <td><span class="wikiLink resolved">dark-themes</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="wikiLink resolved">Snow Storm</span></td>
+                    <td>Text</td>
+                    <td>nord4-nord6</td>
+                    <td><span class="wikiLink resolved">readability</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="wikiLink broken">Frost</span></td>
+                    <td>Accents</td>
+                    <td>nord7-nord10</td>
+                    <td><span class="wikiLink resolved">interactivity</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Transclusion in Table Cell</h3>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Concept</th>
+                    <th>Definition</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="wikiLink resolved">color-harmony</span></td>
+                    <td>
+                      <div class="standardTransclusion resolved">
+                        <div class="standardTransclusionHeader">
+                          <span class="standardTransclusionSourcePill">color-harmony</span>
+                        </div>
+                        <div class="standardTransclusionContent">
+                          <p style="margin: 0;">Colors that work together to create visual balance and aesthetic appeal.</p>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: BLOCKQUOTES -->
+      <!-- ================================================================ -->
+      <section id="blockquotes" class="showcase-section">
+        <h2 class="showcase-section-title">Blockquotes</h2>
+
+        <div class="showcase-example">
+          <div class="editor-preview">
+            <blockquote>
+              <p>Simplicity is the ultimate sophistication. The Nord palette achieves complexity through restraint, using only sixteen colors to create infinite possibilities.</p>
+              <cite>A reflection on design</cite>
+            </blockquote>
+
+            <blockquote>
+              <p>This quote includes <strong>bold</strong>, <em>italic</em>, and <span class="wikiLink resolved">wiki-links</span> seamlessly.</p>
+            </blockquote>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: CODE -->
+      <!-- ================================================================ -->
+      <section id="code" class="showcase-section">
+        <h2 class="showcase-section-title">Code Blocks</h2>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Inline Code</h3>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <p>Use <code>[[note]]</code> for links and <code>![[note]]</code> for transclusions. The <span class="wikiLink resolved">Nord theme</span> colors code distinctly.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Fenced Code Block</h3>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <pre data-language="typescript"><code>const nordPalette = {
+  polarNight: ['#2e3440', '#3b4252', '#434c5e', '#4c566a'],
+  snowStorm: ['#d8dee9', '#e5e9f0', '#eceff4'],
+  frost: ['#8fbcbb', '#88c0d0', '#81a1c1', '#5e81ac'],
+  aurora: ['#bf616a', '#d08770', '#ebcb8b', '#a3be8c', '#b48ead']
+};</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: LISTS -->
+      <!-- ================================================================ -->
+      <section id="lists" class="showcase-section">
+        <h2 class="showcase-section-title">Lists</h2>
+
+        <div class="showcase-example">
+          <div class="showcase-row">
+            <div class="showcase-item">
+              <div class="showcase-item-label">Unordered List</div>
+              <div class="editor-preview">
+                <ul>
+                  <li>Polar Night colors</li>
+                  <li>See <span class="wikiLink resolved">dark-mode</span></li>
+                  <li>Background hierarchy
+                    <ul>
+                      <li>Base (nord0)</li>
+                      <li>Elevated (nord1)</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Ordered List</div>
+              <div class="editor-preview">
+                <ol>
+                  <li>Choose base color</li>
+                  <li>Apply <span class="wikiLink resolved">contrast-rules</span></li>
+                  <li>Test accessibility</li>
+                  <li>Refine palette</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: KEY TRIO -->
+      <!-- ================================================================ -->
+      <section id="key-trio" class="showcase-section">
+        <h2 class="showcase-section-title">Key Trio: Wiki Links + Transclusions + Tables</h2>
+
+        <div class="showcase-example">
+          <div class="showcase-example-label">All three PKM elements in Arctic harmony</div>
+          <div class="editor-preview" style="background: var(--bg-page); border: 1px solid var(--border-subtle); padding: var(--space-6); border-radius: var(--radius-md);">
+
+            <h2 style="margin-top: 0;">Design System: Nord Color Palette</h2>
+
+            <p>The <span class="wikiLink resolved">Nord theme</span> is an arctic, north-bluish color palette. Created by <span class="wikiLink resolved">Arctic Ice Studio</span>, it provides a consistent visual language across applications.</p>
+
+            <h3>Color Groups</h3>
+
+            <table>
+              <thead>
+                <tr>
+                  <th>Group</th>
+                  <th>Colors</th>
+                  <th>Usage</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="wikiLink resolved">Polar Night</span></td>
+                  <td>4 colors</td>
+                  <td><span class="wikiLink resolved">backgrounds</span></td>
+                </tr>
+                <tr>
+                  <td><span class="wikiLink resolved">Snow Storm</span></td>
+                  <td>3 colors</td>
+                  <td><span class="wikiLink resolved">text</span></td>
+                </tr>
+                <tr>
+                  <td><span class="wikiLink broken">Aurora</span></td>
+                  <td>5 colors</td>
+                  <td>Semantic states</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h3>Design Principle</h3>
+
+            <div class="standardTransclusion resolved">
+              <div class="standardTransclusionHeader">
+                <span class="standardTransclusionSourcePill">nord-philosophy</span>
+              </div>
+              <div class="standardTransclusionContent">
+                <h4 style="margin-top: 0;">The Nord Philosophy</h4>
+                <p>Nord is designed to be a palette for the modern developer. It aims to reduce eye strain while maintaining enough contrast for extended coding sessions.</p>
+                <p>Key aspects: <span class="wikiLink resolved">low-contrast</span>, <span class="wikiLink resolved">consistent-hue</span>, <span class="wikiLink resolved">semantic-color</span>.</p>
+              </div>
+            </div>
+
+            <h3>Resources</h3>
+            <ul>
+              <li><span class="wikiLink resolved">nord-official-docs</span></li>
+              <li><span class="wikiLink resolved">vscode-nord-theme</span></li>
+              <li><span class="wikiLink resolved">accessibility-guidelines</span></li>
+            </ul>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: 3-LEVEL NESTING DEMO -->
+      <!-- ================================================================ -->
+      <section id="nesting-demo" class="showcase-section">
+        <h2 class="showcase-section-title">3-Level Nesting Demo</h2>
+
+        <div class="showcase-example">
+          <div class="showcase-example-label">Progressive color shift from teal to blue</div>
+          <div class="editor-preview">
+
+            <div class="standardTransclusion resolved">
+              <div class="standardTransclusionHeader">
+                <span class="standardTransclusionSourcePill">color-system</span>
+              </div>
+              <div class="standardTransclusionContent">
+                <h3 style="margin-top: 0;">Color System Overview (Level 1)</h3>
+                <p>The top level uses Arctic Teal (nord7), representing the primary transclusion accent.</p>
+
+                <div class="standardTransclusion level-2 resolved">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">frost-colors</span>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    <h4 style="margin-top: 0;">Frost Colors (Level 2)</h4>
+                    <p>Second level shifts to Light Blue (nord9), creating visual depth.</p>
+                    <p>References: <span class="wikiLink resolved">contrast-ratio</span>, <span class="wikiLink resolved">wcag-guidelines</span></p>
+
+                    <div class="standardTransclusion level-3 resolved">
+                      <div class="standardTransclusionHeader">
+                        <span class="standardTransclusionSourcePill">polar-blue</span>
+                      </div>
+                      <div class="standardTransclusionContent">
+                        <h5 style="margin-top: 0;">Polar Blue (Level 3)</h5>
+                        <p>Deepest level uses Polar Blue (nord10), completing the progression from warm teal to cool blue.</p>
+                        <ul>
+                          <li>Clear nesting hierarchy</li>
+                          <li>Source: <span class="wikiLink resolved">polar-blue</span></li>
+                          <li>Maintains readability</li>
+                        </ul>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+
+                <p>Back to level 1. The frost gradient remains cohesive.</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Border Color Progression</h3>
+          <div class="showcase-example">
+            <div class="showcase-row">
+              <div class="showcase-item">
+                <div class="showcase-item-label">Level 1: Arctic Teal</div>
+                <div style="height: 30px; background: var(--nord7); border-radius: var(--radius-sm);"></div>
+                <div style="font-family: var(--font-mono); font-size: var(--font-xs); color: var(--text-muted); margin-top: 4px;">#8fbcbb</div>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Level 2: Light Blue</div>
+                <div style="height: 30px; background: var(--nord9); border-radius: var(--radius-sm);"></div>
+                <div style="font-family: var(--font-mono); font-size: var(--font-xs); color: var(--text-muted); margin-top: 4px;">#81a1c1</div>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Level 3: Polar Blue</div>
+                <div style="height: 30px; background: var(--nord10); border-radius: var(--radius-sm);"></div>
+                <div style="font-family: var(--font-mono); font-size: var(--font-xs); color: var(--text-muted); margin-top: 4px;">#5e81ac</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: HTML INLINE ELEMENTS -->
+      <!-- ================================================================ -->
+      <section id="html-elements" class="showcase-section">
+        <h2 class="showcase-section-title">HTML Inline Elements</h2>
+
+        <div class="showcase-example">
+          <div class="showcase-row">
+            <div class="showcase-item">
+              <div class="showcase-item-label">Keyboard</div>
+              <div class="editor-preview">
+                <p>Press <kbd>Ctrl</kbd>+<kbd>S</kbd> to save</p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Highlight</div>
+              <div class="editor-preview">
+                <p>This is <mark>highlighted text</mark></p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Underline</div>
+              <div class="editor-preview">
+                <p>This is <ins>underlined text</ins></p>
+              </div>
+            </div>
+          </div>
+          <div class="showcase-row" style="margin-top: var(--space-4);">
+            <div class="showcase-item">
+              <div class="showcase-item-label">Subscript</div>
+              <div class="editor-preview">
+                <p>H<sub>2</sub>O, CO<sub>2</sub></p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Superscript</div>
+              <div class="editor-preview">
+                <p>E = mc<sup>2</sup>, x<sup>2</sup></p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Combined</div>
+              <div class="editor-preview">
+                <p><sup>14</sup>C, A<sub>i</sub><sup>2</sup></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ================================================================== -->
+    <!-- FOOTER -->
+    <!-- ================================================================== -->
+    <footer style="margin-top: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--border-subtle); text-align: center; color: var(--text-muted); font-size: var(--font-sm);">
+      <p style="margin: 0;">Nord Design Direction</p>
+      <p style="margin: var(--space-2) 0 0;">Thorg WYSIWYG Editor</p>
+      <p style="margin: var(--space-2) 0 0; color: var(--nord8);">Arctic Calm for Focused Work</p>
+    </footer>
+
+  </div>
+</body>
+</html>

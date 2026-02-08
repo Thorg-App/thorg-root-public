@@ -1,0 +1,7 @@
+pre-conflict-common-line-1
+pre-conflict-common-line-2
+theirs-line-1
+theirs-line-2
+theirs-line-3
+post-conflict-common-line-1
+post-conflict-common-line-2

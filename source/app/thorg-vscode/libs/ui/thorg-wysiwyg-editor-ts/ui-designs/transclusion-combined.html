@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thorg Transclusion - Combined Design</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #1a1d23;
+            --bg-secondary: #22262e;
+            --bg-tertiary: #2a2f3a;
+            --text-primary: #e4e8ed;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --accent: #5eb3d1;
+            --accent-secondary: #9b7ed9;
+            --accent-tertiary: #e0976b;
+            --border: #3a4150;
+            --link: #7dd3e8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 40px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 60px;
+            padding-bottom: 40px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--accent) 0%, #a8d8ea 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-header p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        .designs-container {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 50px;
+        }
+
+        .design-card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .design-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .design-number {
+            width: 32px;
+            height: 32px;
+            background: var(--accent);
+            color: var(--bg-primary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .design-info {
+            flex: 1;
+        }
+
+        .design-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .design-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .design-content {
+            padding: 24px;
+        }
+
+        /* Shared note styling */
+        .note-container {
+            font-size: 0.9rem;
+        }
+
+        .note-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .note-item {
+            margin-bottom: 6px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .bullet {
+            color: var(--text-muted);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .wiki-link {
+            color: var(--link);
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.2s;
+        }
+
+        .wiki-link:hover {
+            border-bottom-color: var(--link);
+        }
+
+        .code-inline {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            background: var(--bg-tertiary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: var(--accent);
+        }
+
+        .embed-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .native-content {
+            color: var(--text-secondary);
+            font-style: italic;
+            padding: 12px 0;
+            font-size: 0.85rem;
+        }
+
+        /* ============================================
+           COMBINED DESIGN: Floating Card + Fade Triangle
+           ============================================ */
+        .embed-box {
+            position: relative;
+            padding: 12px 14px;
+            margin: 14px 0;
+            border-radius: 8px;
+            background: color-mix(in srgb, var(--bg-tertiary) 40%, transparent);
+            box-shadow: 
+                0 0 0 1px color-mix(in srgb, var(--accent) 15%, transparent),
+                0 4px 16px -4px rgba(0, 0, 0, 0.4);
+        }
+
+        .embed-box.level-2 {
+            box-shadow: 
+                0 0 0 1px color-mix(in srgb, var(--accent-secondary) 15%, transparent),
+                0 4px 16px -4px rgba(0, 0, 0, 0.4);
+        }
+
+        .embed-box.level-3 {
+            box-shadow: 
+                0 0 0 1px color-mix(in srgb, var(--accent-tertiary) 15%, transparent),
+                0 4px 16px -4px rgba(0, 0, 0, 0.4);
+        }
+
+        .embed-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .embed-line-left {
+            height: 1px;
+            width: 20px;
+            flex-shrink: 0;
+            background: linear-gradient(90deg, transparent, var(--accent));
+        }
+
+        .embed-box.level-2 .embed-line-left {
+            background: linear-gradient(90deg, transparent, var(--accent-secondary));
+        }
+
+        .embed-box.level-3 .embed-line-left {
+            background: linear-gradient(90deg, transparent, var(--accent-tertiary));
+        }
+
+        .embed-source-pill {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            padding: 2px 8px;
+            border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+            border-radius: 3px;
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--bg-primary);
+        }
+
+        .embed-source-pill a {
+            color: var(--text-muted);
+            text-decoration: none;
+        }
+
+        .embed-source-pill a:hover {
+            color: var(--link);
+        }
+
+        .embed-box.level-2 .embed-source-pill {
+            border-color: color-mix(in srgb, var(--accent-secondary) 40%, transparent);
+        }
+
+        .embed-box.level-3 .embed-source-pill {
+            border-color: color-mix(in srgb, var(--accent-tertiary) 40%, transparent);
+        }
+
+        .embed-header-line {
+            height: 1px;
+            flex: 1;
+            background: linear-gradient(90deg, var(--border), transparent);
+            opacity: 0.4;
+        }
+    </style>
+</head>
+<body>
+    <header class="page-header">
+        <h1>Combined Design: A + E</h1>
+        <p>Floating card with subtle accent ring + slim fade triangle next to source pill</p>
+    </header>
+
+    <div class="designs-container">
+
+        <!-- Combined Design -->
+        <div class="design-card">
+            <div class="design-header">
+                <div class="design-number">★</div>
+                <div class="design-info">
+                    <div class="design-title">Floating Card + Fade Triangle</div>
+                    <div class="design-subtitle">Elevated card with shadow, accent ring, and slim gradient lead-in to source pill</div>
+                </div>
+            </div>
+            <div class="design-content">
+                <div class="note-container">
+                    <h1 class="note-title">Features Overview</h1>
+                    
+                    <div class="note-item">
+                        <span class="bullet">•</span>
+                        <span>Wiki links: <a href="#" class="wiki-link">Welcome Note</a></span>
+                    </div>
+                    
+                    <div class="embed-box">
+                        <div class="embed-header">
+                            <div class="embed-line-left"></div>
+                            <span class="embed-source-pill"><a href="#">features.tips</a></span>
+                            <div class="embed-header-line"></div>
+                        </div>
+                        <div class="embed-title">Pro Tips</div>
+                        <div class="note-item">
+                            <span class="bullet">•</span>
+                            <span>Use <code class="code-inline">[[note]]</code> for links</span>
+                        </div>
+                        <div class="note-item">
+                            <span class="bullet">•</span>
+                            <span>Use <code class="code-inline">![[note]]</code> for embedding</span>
+                        </div>
+                        
+                        <!-- Nested embed level 2 -->
+                        <div class="embed-box level-2">
+                            <div class="embed-header">
+                                <div class="embed-line-left"></div>
+                                <span class="embed-source-pill"><a href="#">tips.formatting</a></span>
+                                <div class="embed-header-line"></div>
+                            </div>
+                            <div class="note-item">
+                                <span class="bullet">•</span>
+                                <span><strong>Bold</strong> and <em>italic</em> work!</span>
+                            </div>
+                            <div class="note-item">
+                                <span class="bullet">•</span>
+                                <span>Code blocks supported</span>
+                            </div>
+                            
+                            <!-- Nested embed level 3 -->
+                            <div class="embed-box level-3">
+                                <div class="embed-header">
+                                    <div class="embed-line-left"></div>
+                                    <span class="embed-source-pill"><a href="#">formatting.advanced</a></span>
+                                    <div class="embed-header-line"></div>
+                                </div>
+                                <div class="note-item">
+                                    <span class="bullet">•</span>
+                                    <span>Tables and diagrams</span>
+                                </div>
+                                <div class="note-item">
+                                    <span class="bullet">•</span>
+                                    <span>Math equations with KaTeX</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="note-item">
+                            <span class="bullet">•</span>
+                            <span>Nested content renders inline</span>
+                        </div>
+                    </div>
+
+                    <div class="native-content">— This is native content, not embedded —</div>
+
+                    <div class="embed-box">
+                        <div class="embed-header">
+                            <div class="embed-line-left"></div>
+                            <span class="embed-source-pill"><a href="#">features.search</a></span>
+                            <div class="embed-header-line"></div>
+                        </div>
+                        <div class="embed-title">Search</div>
+                        <div class="note-item">
+                            <span class="bullet">•</span>
+                            <span>Full-text search powered by Lucene</span>
+                        </div>
+                        <div class="note-item">
+                            <span class="bullet">•</span>
+                            <span>Fuzzy matching and filters</span>
+                        </div>
+                    </div>
+
+                    <div class="note-item">
+                        <span class="bullet">•</span>
+                        <span>More native content here</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Larger example showing embed-heavy document -->
+        <div class="design-card">
+            <div class="design-header">
+                <div class="design-number">★</div>
+                <div class="design-info">
+                    <div class="design-title">Embed-Heavy Document Example</div>
+                    <div class="design-subtitle">How it looks when most content is transcluded</div>
+                </div>
+            </div>
+            <div class="design-content">
+                <div class="note-container">
+                    <h1 class="note-title">Project Documentation</h1>
+                    
+                    <div class="embed-box">
+                        <div class="embed-header">
+                            <div class="embed-line-left"></div>
+                            <span class="embed-source-pill"><a href="#">project.overview</a></span>
+                            <div class="embed-header-line"></div>
+                        </div>
+                        <div class="embed-title">Overview</div>
+                        <div class="note-item">
+                            <span class="bullet">•</span>
+                            <span>Thorg is a knowledge management tool</span>
+                        </div>
+                        <div class="note-item">
+                            <span class="bullet">•</span>
+                            <span>Built with Kotlin server + VSCode extension</span>
+                        </div>
+                    </div>
+
+                    <div class="embed-box">
+                        <div class="embed-header">
+                            <div class="embed-line-left"></div>
+                            <span class="embed-source-pill"><a href="#">project.architecture</a></span>
+                            <div class="embed-header-line"></div>
+                        </div>
+                        <div class="embed-title">Architecture</div>
+                        <div class="note-item">
+                            <span class="bullet">•</span>
+                            <span>Server-centric communication pattern</span>
+                        </div>
+                        
+                        <div class="embed-box level-2">
+                            <div class="embed-header">
+                                <div class="embed-line-left"></div>
+                                <span class="embed-source-pill"><a href="#">arch.server</a></span>
+                                <div class="embed-header-line"></div>
+                            </div>
+                            <div class="note-item">
+                                <span class="bullet">•</span>
+                                <span>Kotlin multiplatform backend</span>
+                            </div>
+                            <div class="note-item">
+                                <span class="bullet">•</span>
+                                <span>Lucene-based search index</span>
+                            </div>
+                        </div>
+                        
+                        <div class="embed-box level-2">
+                            <div class="embed-header">
+                                <div class="embed-line-left"></div>
+                                <span class="embed-source-pill"><a href="#">arch.client</a></span>
+                                <div class="embed-header-line"></div>
+                            </div>
+                            <div class="note-item">
+                                <span class="bullet">•</span>
+                                <span>VSCode extension as UI layer</span>
+                            </div>
+                            <div class="note-item">
+                                <span class="bullet">•</span>
+                                <span>TypeScript + webview</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="embed-box">
+                        <div class="embed-header">
+                            <div class="embed-line-left"></div>
+                            <span class="embed-source-pill"><a href="#">project.roadmap</a></span>
+                            <div class="embed-header-line"></div>
+                        </div>
+                        <div class="embed-title">Roadmap</div>
+                        <div class="note-item">
+                            <span class="bullet">•</span>
+                            <span>Q1: Core editing features</span>
+                        </div>
+                        <div class="note-item">
+                            <span class="bullet">•</span>
+                            <span>Q2: Collaboration features</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>

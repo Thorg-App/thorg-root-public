@@ -1,0 +1,163 @@
+---
+spec: "com.asgard.core.file.impl.FileImplJVMUnixyIntegTest"
+status: PASSED
+total: 103
+passed: 103
+failed: 0
+skipped: 0
+---
+
+- FileImplJVMUnixyIntegTest
+  - WHEN file set to readonly
+    - [PASS] should not allow write text after setting readonly; should throw and old value remain
+  - clear() tests
+    - [PASS] WHEN file does not exist THEN do nothing (no-op)
+    - [PASS] WHEN file has content THEN clear it to empty
+  - copyTo() tests
+    - [PASS] WHEN copying file to new location THEN create copy at destination
+    - [PASS] WHEN copying to existing file with overwrite false THEN throw
+    - [PASS] WHEN copying to existing file with overwrite true THEN overwrite
+  - delete() additional tests
+    - [PASS] WHEN deleting directory THEN delete recursively
+    - [PASS] WHEN deleting non-existent file THEN do nothing (no-op)
+  - equality tests
+    - [PASS] WHEN two files are the same object THEN they are equal
+    - [PASS] WHEN two files have different paths THEN they are not equal
+    - [PASS] WHEN two files have same path THEN they are equal
+  - exists() tests - additional cases
+    - [PASS] WHEN directory exists THEN return true
+    - [PASS] WHEN file does not exist THEN return false
+  - extension property tests
+    - [PASS] WHEN file has extension THEN return the extension
+    - [PASS] WHEN file has multiple dots THEN return only the last extension
+    - [PASS] WHEN file has no extension THEN return empty string
+    - [PASS] WHEN file has trailing dot THEN have no extension
+    - [PASS] WHEN file starts with dot only (hidden file without actual extension) THEN return rest as extension
+    - [PASS] WHEN hidden file has extension THEN return the extension
+  - file class
+    - WHEN appending to file
+      - WHEN appending to empty file THEN dont prefix new line
+        - [PASS] should append the correct text to the file
+      - WHEN appending to non-existent file THEN create file but dont prefix new line
+        - [PASS] should append the correct text to the file
+      - WHEN appending with default THEN new line is used
+        - [PASS] should append the correct text to the file
+      - WHEN appending with new line
+        - [PASS] should append the correct text to the file
+      - WHEN appending without new line
+        - [PASS] should append the correct text to the file
+      - WHEN file does not exist
+        - WHEN directory path does not exist
+          - [PASS] WHEN default THEN throw
+          - [PASS] WHEN told to create path THEN create path
+    - createParentDirectories() tests
+      - [PASS] WHEN parent directory does not exist THEN create it
+      - [PASS] WHEN parent directory exists THEN do nothing
+    - delete() tests
+      - WHEN deleting a file
+        - [PASS] if deletion fails THEN throw
+        - [PASS] that exists
+    - exists() tests
+      - [PASS] WHEN file exists THEN return true
+    - readText() tests, when reading text from file
+      - [PASS] WHEN reading a file that starts with new line THEN we are able to see new line
+      - [PASS] When reading text from file that does not exist
+      - [PASS] should read the correct text from the file
+    - verifyDoesNotExist() tests
+      - [PASS] WHEN file exists THEN throw exception
+    - verifyExists
+      - [PASS] WHEN file exists THEN do nothing
+    - when writing text to file
+      - [PASS] should write the correct text to the file
+  - file() factory tests
+    - [PASS] should create file while in JVM
+  - hashCode() tests
+    - WHEN raw paths are different but normalize to the same absolute path
+      - [PASS] Absolute paths should be equal
+      - [PASS] Equality should be true
+      - [PASS] Hash codes should be equal
+    - [PASS] WHEN two File objects are equal THEN their hashCodes must be equal
+    - [PASS] WHEN two File objects are not equal THEN their hashCodes might be different (though not guaranteed)
+  - isDirectory() tests
+    - [PASS] WHEN path does not exist THEN return false
+    - [PASS] WHEN path is a directory THEN return true
+    - [PASS] WHEN path is a file THEN return false
+  - isFile property tests
+    - [PASS] WHEN path does not exist THEN return false
+    - [PASS] WHEN path is a directory THEN return false
+    - [PASS] WHEN path is a file THEN return true
+  - isHidden property tests
+    - [PASS] WHEN file does not start with dot THEN return false
+    - [PASS] WHEN file starts with dot THEN return true
+  - lastModifiedEpochMillis() tests
+    - [PASS] WHEN file does not exist THEN throw exception
+    - [PASS] WHEN file exists THEN return last modified time
+    - [PASS] WHEN file was just created THEN last modified SHOULD be within bounds
+  - length() tests
+    - [PASS] WHEN 2 chars THEN return 2
+    - [PASS] WHEN file has content THEN return content length in bytes
+    - [PASS] WHEN file is empty THEN return 0
+    - [PASS] WHEN newline THEN counts as one char
+  - moveTo(Directory, shouldOverwrite) tests
+    - GIVEN shouldOverwrite is false
+      - [PASS] WHEN source file exists and matching name in destination dir THEN throw
+      - [PASS] WHEN source file exists and no matching name in destination dir THEN move
+    - GIVEN shouldOverwrite is true
+      - [PASS] WHEN source file exists and matching name in destination dir THEN overwrite
+      - [PASS] WHEN source file exists and no matching name in destination dir THEN move
+  - moveTo(directory) tests
+    - [PASS] WHEN moving file to directory THEN file is moved
+    - [PASS] WHEN moving to non-existent directory THEN throw
+    - [PASS] WHEN source file does not exist THEN throw
+  - moveTo(file) tests
+    - [PASS] WHEN destination exists and overwrite false THEN throw
+    - [PASS] WHEN destination exists and overwrite true THEN overwrite
+    - [PASS] WHEN moving file to specific destination THEN file is moved
+  - name property tests
+    - [PASS] WHEN file has nested path THEN return only the file name
+    - [PASS] WHEN file has no extension THEN return the file name without extension
+    - [PASS] WHEN file has simple name THEN return the file name
+  - parentDirectory property tests
+    - [PASS] WHEN file has parent THEN return parent directory
+    - [PASS] WHEN file is in root THEN return root directory
+    - [PASS] WHEN in root THEN should throw
+  - path property tests
+    - [PASS] WHEN getting path THEN return FilePath instance
+  - readFromEnd() tests
+    - [PASS] WHEN consumer returns STOP THEN stop reading
+    - [PASS] WHEN file does not exist THEN throw exception
+    - [PASS] WHEN file is empty THEN no lines are read
+    - [PASS] WHEN reading from end THEN lines come in reverse order
+  - readLines() tests
+    - [PASS] WHEN file does not exist THEN throw exception
+    - [PASS] WHEN file has multiple lines THEN return list of lines
+    - [PASS] WHEN file has single line without newline THEN return list with one element
+    - [PASS] WHEN file is empty THEN return empty list
+  - reformatRelativeTo() tests
+    - [PASS] WHEN file is in parent directory THEN return correct relative path
+    - [PASS] WHEN parent dir is not a parent dir THEN throw
+  - relativeTo() tests
+    - [PASS] WHEN file is under parent directory THEN return relative path
+    - [PASS] WHEN parent dir is not a parent dir THEN throw
+  - toDirectory() tests
+    - [PASS] WHEN path does not exist and mustExist false THEN return Directory
+    - [PASS] WHEN path does not exist and mustExist true THEN throw
+    - [PASS] WHEN path is directory and mustExist true THEN return Directory
+    - [PASS] WHEN path is file and mustExist true THEN throw
+    - [PASS] WHEN toDirectory() called without args THEN defaults to not have to exist
+  - toDirectoryThatExists() tests
+    - [PASS] WHEN directory does not exist THEN throw
+    - [PASS] WHEN directory exists THEN return Directory
+    - [PASS] WHEN file (not directory) that exists THEN throw
+  - toString() tests
+    - [PASS] WHEN calling toString THEN return absolute normalized path
+  - touch() tests
+    - [PASS] WHEN file does not exist THEN create it
+    - [PASS] WHEN file exists THEN update last modified time
+    - [PASS] WHEN touching an existing file THEN does not modify its contents
+  - verifyDoesNotExist() additional tests
+    - [PASS] WHEN file does not exist THEN do nothing
+    - [PASS] WHEN file exists with failMsgDetails THEN exception contains details
+  - verifyExists() additional tests
+    - [PASS] WHEN file does not exist THEN throw exception
+    - [PASS] WHEN file does not exist with failMsgDetails THEN exception contains details

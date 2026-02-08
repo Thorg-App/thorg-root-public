@@ -1,0 +1,311 @@
+// Use modern partials
+@use 'variables' as v;
+@use 'mixins' as m;
+
+// Element Overrides
+h1 {
+  text-align: center;
+  font-weight: bold;
+}
+
+h2 {
+  font-weight: bold;
+}
+
+h3 {
+  font-weight: bold;
+}
+
+h4 {
+  font-weight: bold;
+  text-transform: none;
+  border-bottom: 2px solid gray;
+  padding-bottom: 3px;
+  display: inline-block;
+  font-size: 1em;
+  letter-spacing: 0.3px;
+}
+
+h5, h6 {
+  font-weight: bold;
+}
+
+summary {
+  font-size: 1.05em;
+}
+
+details {
+  // Hover effects for discoverability
+  &:hover {
+    border-color: v.$my-portal-border-color;
+
+    summary::marker {
+      color: v.$my-portal-border-color;
+    }
+  }
+
+  &[open] {
+    &.bordered-when-open {
+      @include m.bordered();
+    }
+
+    &.not-bordered {
+      border: none;
+      border-radius: 0;
+      padding: 0;
+    }
+
+    &.caution {
+      border: v.$my-border-caution;
+      padding: v.$my-padding;
+      margin-top: v.$my-margin-top;
+      margin-bottom: v.$my-margin-bottom;
+    }
+
+    &.preferred {
+      border: v.$my-border-preferred;
+      padding: v.$my-padding;
+      margin-top: v.$my-margin-top;
+      margin-bottom: v.$my-margin-bottom;
+    }
+  }
+
+  &.caution:not([open]) {
+    color: v.$my-color-caution;
+  }
+
+  &.preferred:not([open]) {
+    color: v.$my-color-preferred;
+  }
+}
+
+// Classes
+.like-h3 {
+  font-size: 1.5em;
+}
+
+// Text alignment
+.centered {
+  text-align: center;
+}
+
+.right {
+  text-align: right;
+}
+
+.left {
+  text-align: left;
+}
+
+.right-aligned {
+  text-align: right;
+}
+
+
+
+.llm-tag {
+  text-align: right;
+  font-size: 70%; // 70% of parent font size
+}
+
+// Text styling
+.italic {
+  font-style: italic;
+}
+
+.bold {
+  font-weight: bold;
+}
+
+.fancy {
+  font-family: Papyrus, fantasy;
+  font-weight: bold;
+  text-align: center;
+}
+
+.papyrus {
+  font-family: Papyrus, fantasy;
+}
+
+// Bordered elements
+.bordered-h1 {
+  @include m.bordered-heading(v.$my-h1-border);
+}
+
+.bordered-h2 {
+  @include m.bordered-heading(v.$my-h2-border);
+}
+
+.bordered-h3 {
+  @include m.bordered-heading(v.$my-h3-border);
+}
+
+.bordered-h4 {
+  @include m.bordered-heading(v.$my-h4-border);
+}
+
+.bordered-h5 {
+  @include m.bordered-heading(v.$my-h5-border);
+}
+
+.bordered {
+  @include m.bordered();
+}
+
+.bordered-tight {
+  border: v.$my-border;
+  padding: v.$my-padding-tight;
+  border-radius: v.$my-border-radius;
+}
+
+// Central thoughts
+.central-thought {
+  @include m.central-thought-base;
+  font-family: Papyrus, fantasy;
+  font-style: italic;
+}
+
+.central-thought-centered {
+  @extend .central-thought;
+  text-align: center;
+  font-style: normal;
+}
+
+.central-tech-thought {
+  @include m.central-thought-base;
+  font-style: italic;
+}
+
+.central-tech-thought-centered {
+  @extend .central-tech-thought;
+  text-align: center;
+}
+
+.song {
+  @extend .central-thought-centered;
+}
+
+// Quotes
+.centered-quote-fancy {
+  text-align: center;
+  font-family: Papyrus, fantasy;
+  font-style: italic;
+  margin-top: v.$my-margin-top;
+  margin-bottom: v.$my-margin-bottom;
+}
+
+// Font sizes
+.xxxsmall { font-size: 0.6em; }
+.xxsmall { font-size: 0.7em; }
+.xsmall { font-size: 0.8em; }
+.small { font-size: 0.9em; }
+.large { font-size: 1.1em; }
+.xlarge { font-size: 1.2em; }
+.xxlarge { font-size: 1.3em; }
+.xxxlarge { font-size: 1.4em; }
+
+.image-description{
+  @extend .right;
+  @extend .xxsmall
+}
+
+.image-description-content{
+  @extend .xlarge
+}
+
+// Special elements
+.glass-thought-sandbox-snapshot-collapsible {
+  @include m.bordered();
+}
+
+.highlight {
+  background-color: rgba(255, 255, 0, 0.3);
+}
+
+%color-base {
+  padding: 10px;
+  border-radius: 5px;
+}
+
+.color-caution {
+  @extend %color-base;
+  color: v.$my-color-caution;
+  border: v.$my-border-caution;
+  font-weight: bold;
+}
+
+.color-preferred {
+  @extend %color-base;
+  color: v.$my-color-preferred;
+  border: v.$my-border-preferred;
+}
+
+div.caution {
+  color: v.$my-color-caution;
+  border: v.$my-border-caution;
+  padding: v.$my-padding;
+  border-radius: v.$my-border-radius;
+}
+
+.video {
+  max-width: 400px;
+}
+
+.violation-of-rule {
+  border: v.$my-border-caution;
+  padding: v.$my-padding;
+  border-radius: v.$my-border-radius;
+}
+
+.bad {
+  border: v.$my-border-bad;
+  padding: v.$my-padding;
+  border-radius: v.$my-border-radius;
+}
+
+
+.good-example {
+  border: v.$my-border-good-example;
+  padding: v.$my-padding;
+  border-radius: v.$my-border-radius;
+}
+
+.good {
+  border: v.$my-border-good-example;
+  padding: v.$my-padding;
+  border-radius: v.$my-border-radius;
+}
+
+.command-definition{
+  @extend .xxlarge;
+  @extend .centered;
+
+  //border: v.$my-border-command-definition;
+  //padding: v.$my-padding;
+  //border-radius: v.$my-border-radius;
+}
+
+// Code blocks styling
+pre {
+  background-color: v.$my-code-background;
+  border: v.$my-code-border;
+  border-radius: v.$my-code-border-radius;
+  padding: 10px;
+  overflow-x: auto;
+
+  code {
+    background-color: transparent;
+    border: none;
+    padding: 0;
+  }
+}
+
+// Inline code (keyboard shortcuts and inline code)
+code {
+  background-color: v.$my-code-background;
+  border: v.$my-code-border;
+  border-radius: v.$my-code-border-radius;
+  padding: v.$my-code-padding;
+  font-family: monospace;
+  font-size: 0.9em;
+}

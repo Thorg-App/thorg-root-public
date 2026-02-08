@@ -1,0 +1,40 @@
+.container {
+  height: 100%;
+  width: 100%;
+}
+
+.miniMapPannable {
+  /* Show grab cursor to indicate the minimap can be dragged */
+  cursor: grab;
+  /* Smooth transitions for scale and shadow changes during hover/drag states */
+  transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+  /* Scale from center point for balanced visual feedback */
+  transform-origin: center center;
+  /* Optimize rendering by telling browser these properties will change */
+  will-change: transform, box-shadow;
+  /* Create new stacking context to isolate visual effects from parent elements */
+  isolation: isolate;
+  /* Force hardware acceleration for smoother transitions and prevent main view blinking */
+  transform: translateZ(0);
+}
+
+.miniMapPannable:hover {
+  /* Subtle scale increase on hover to indicate interactivity, maintains hardware acceleration */
+  transform: translateZ(0) scale(1.02);
+}
+
+.miniMapPannable:active {
+  /* Show grabbing cursor during mouse press to indicate active dragging */
+  cursor: grabbing;
+}
+
+.miniMapDragging {
+  /* Show grabbing cursor to indicate active drag operation */
+  cursor: grabbing;
+  /* Stronger scale increase during drag for clear visual feedback, maintains hardware acceleration */
+  transform: translateZ(0) scale(1.05);
+  /* Add depth shadow to create lifting effect during drag operation */
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  /* Faster transition for immediate responsive feedback when drag starts */
+  transition: transform 0.1s ease-out, box-shadow 0.1s ease-out;
+}

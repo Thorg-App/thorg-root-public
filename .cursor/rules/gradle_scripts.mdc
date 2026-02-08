@@ -1,0 +1,25 @@
+---
+description: Rules for writing robust gradle scripts for our build system.
+globs: *.gradle.kts
+---
+
+### Specify script import paths relative to `$THORG_ROOT`
+
+#### What
+For any file import, if that file lives inside the Thorg repository, format file paths like the following:
+```kts
+apply(from = "${THORG_ROOT}/source/libraries/kotlin-mp/gradle-includes/commonVersions.gradle.kts")
+```
+DO NOT USE paths relative to the current script, ex:
+```kts
+apply(from = "../../../gradle-includes/commonVersions.gradle.kts")
+```
+Also, DO NOT USE absolute paths in the current file system, ex:
+```kts
+apply(from = "/Users/jasha/dev/Thorg/thorg-root/source/libraries/kotlin-mp/gradle-includes/commonVersions.gradle.kts")
+```
+
+Always assume that `THORG_ROOT` corresponds to the path of the directory named `thorg-root`.
+
+#### Why
+We rely on a system of version control for multiple developers to contribute to the same repo. We expect each developer to set `THORG_ROOT` on their own machine, so that code checked in to version control may execute on all machines without making any other assumptions about other developers' file systems.

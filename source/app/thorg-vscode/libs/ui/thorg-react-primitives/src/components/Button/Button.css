@@ -1,0 +1,99 @@
+/* Button base styles */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  font-family: inherit;
+}
+
+.button:focus-visible {
+  outline: 2px solid #646cff;
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Primary variant */
+.button--primary {
+  background-color: #646cff;
+  color: #ffffff;
+  border-color: #646cff;
+}
+
+.button--primary:hover:not(:disabled) {
+  background-color: #535bf2;
+  border-color: #535bf2;
+}
+
+.button--primary:active:not(:disabled) {
+  background-color: #4347c9;
+  border-color: #4347c9;
+}
+
+/* Secondary variant */
+.button--secondary {
+  background-color: transparent;
+  color: #646cff;
+  border-color: #646cff;
+}
+
+.button--secondary:hover:not(:disabled) {
+  background-color: rgba(100, 108, 255, 0.1);
+}
+
+.button--secondary:active:not(:disabled) {
+  background-color: rgba(100, 108, 255, 0.2);
+}
+
+/* Ghost variant */
+.button--ghost {
+  background-color: transparent;
+  color: #a0a0a0;
+  border-color: transparent;
+}
+
+.button--ghost:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.button--ghost:active:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+/* Light mode adjustments */
+@media (prefers-color-scheme: light) {
+  .button--secondary {
+    color: #535bf2;
+    border-color: #535bf2;
+  }
+
+  .button--secondary:hover:not(:disabled) {
+    background-color: rgba(83, 91, 242, 0.1);
+  }
+
+  .button--ghost {
+    color: #666666;
+  }
+
+  .button--ghost:hover:not(:disabled) {
+    background-color: rgba(0, 0, 0, 0.05);
+    color: #333333;
+  }
+
+  .button--ghost:active:not(:disabled) {
+    background-color: rgba(0, 0, 0, 0.1);
+  }
+}

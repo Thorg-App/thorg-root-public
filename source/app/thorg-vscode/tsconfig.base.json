@@ -1,0 +1,61 @@
+{
+  "compilerOptions": {
+    // Common settings for all TypeScript projects in thorg-vscode
+    //
+    // Project-specific options that should NOT be in this base file:
+    // - composite
+    // - outDir
+    // - rootDir
+    // - jsx
+    // - baseUrl
+    // - paths
+    // - include, exclude, references (these are not compilerOptions)
+
+    /*
+     Why switch from Node16
+
+     While `Node16` *could* likely work because Webpack ultimately controls the final bundle format,
+     `"module": "CommonJS"` is often considered the safer, simpler, and more predictable setting for
+     the intermediate TypeScript compilation step in a standard VS Code extension build process that
+     targets a CommonJS final bundle. It minimizes potential complexities related to module resolution
+     and ensures consistency with other tools like direct `tsc` usage. */
+    "module": "CommonJS",
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "sourceMap": true,
+    /* https://www.typescriptlang.org/tsconfig/#strict */
+    "strict": true,
+    /* enable all strict type-checking options */
+    /* https://www.typescriptlang.org/tsconfig/#strictNullChecks */
+    "strictNullChecks": true,
+    "declaration": true,
+    "declarationMap": true,
+    "esModuleInterop": true,
+    /* https://www.typescriptlang.org/tsconfig/#noImplicitAny */
+    "noImplicitAny": true,
+    /* https://www.typescriptlang.org/tsconfig/#noUnusedLocals
+     *
+     * Once we are in a more settled state, it would be good to flip this on,
+     * but while we are rapidly moving code around this flag is going to get
+     * in the way (for example if you have outFactory passed in but aren't using it yet)
+     */
+    "noUnusedLocals": false,
+    /* https://www.typescriptlang.org/tsconfig/#noUnusedParameters
+     *
+     * We don't report errors on unused parameters as there could be cases of implementing
+     * an interface without having to need to use all parameters.
+     */
+    "noUnusedParameters": false,
+    /* https://www.typescriptlang.org/tsconfig/#noImplicitReturns
+
+       Report error when not all code paths in function return a value.
+       This is requirement for enabling:
+       [Favor Compile Time Checks](thorg://notes/hud565q06o13zcxd87c75u0) */
+    "noImplicitReturns": true,
+    /* https://www.typescriptlang.org/tsconfig/#noFallthroughCasesInSwitch */
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "moduleResolution": "node"
+  }
+}

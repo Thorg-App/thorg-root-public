@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<opml version="2.0">
+  <head>
+    <title>Stack Trace Visualization</title>
+  </head>
+  <body>
+    <outline text="main">
+      <outline text="runStackTraceParsingTestExample">
+        <outline text="msg-callA: InitialInput"/>
+      </outline>
+    </outline>
+    <outline text="main">
+      <outline text="runStackTraceParsingTestExample">
+        <outline text="callA">
+          <outline text="msg-callB: 1-st callB (InitialInput)"/>
+        </outline>
+      </outline>
+    </outline>
+    <outline text="main">
+      <outline text="runStackTraceParsingTestExample">
+        <outline text="callA">
+          <outline text="callB">
+            <outline text="msg-callC: 1st callC 1-st callB (InitialInput)"/>
+          </outline>
+        </outline>
+      </outline>
+    </outline>
+    <outline text="main">
+      <outline text="runStackTraceParsingTestExample">
+        <outline text="callA">
+          <outline text="callB">
+            <outline text="msg-callC: 2nd callC 1-st callB (InitialInput)"/>
+          </outline>
+        </outline>
+      </outline>
+    </outline>
+    <outline text="main">
+      <outline text="runStackTraceParsingTestExample">
+        <outline text="callA">
+          <outline text="msg-callB: 2nd callB (InitialInput)"/>
+        </outline>
+      </outline>
+    </outline>
+    <outline text="main">
+      <outline text="runStackTraceParsingTestExample">
+        <outline text="callA">
+          <outline text="callB">
+            <outline text="msg-callC: 1st callC 2nd callB (InitialInput)"/>
+          </outline>
+        </outline>
+      </outline>
+    </outline>
+    <outline text="main">
+      <outline text="runStackTraceParsingTestExample">
+        <outline text="callA">
+          <outline text="callB">
+            <outline text="msg-callC: 2nd callC 2nd callB (InitialInput)"/>
+          </outline>
+        </outline>
+      </outline>
+    </outline>
+  </body>
+</opml>

@@ -1,0 +1,3 @@
+- Folder structure for thorg server client.
+- Integration test location: ${THORG_VSCODE_ROOT:?}/thorg-core-ts/src/core/thorgClient
+  - `thorg-core-ts` has access to client setup for integ tests.

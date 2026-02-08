@@ -1,0 +1,25 @@
+{
+  "name": "@thorg/presentation",
+  "version": "0.0.1",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@thorg/core-data-only": "*",
+    "@thorg/core-shared": "*",
+    "thorg_thorg-react-flow": "file:../libs/ui/thorg-react-flow",
+    "thorg_thorg-react-primitives": "file:../libs/ui/thorg-react-primitives"
+  },
+  "peerDependencies": {
+    "react": "^18.2.0"
+  },
+  "devDependencies": {
+    "thorg_thorg-ui-test-tools": "file:../libs/ui/thorg-ui-test-tools"
+  }
+}

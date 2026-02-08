@@ -1,0 +1,162 @@
+---
+description: Guidelines for Kotlin Multiplatform development in Thorg.
+globs: *.kt
+---
+
+# Kotlin Multiplatform Best Practices
+
+This document outlines multiplatform-specific guidelines for Kotlin projects in Thorg. It complements the common Kotlin rules
+by addressing cross-platform development challenges.
+
+## Maximize Common Code
+
+**What:**  
+Prioritize implementation in `commonMain` source set. Use platform-specific code only when essential, employing the
+`expect/actual` pattern for required platform divergences.
+
+**Why:**  
+Maximizing common code reduces duplication, ensures consistent behavior, and simplifies maintenance. Platform-specific
+implementations should only exist when absolutely necessary.
+
+## Expect/Actual Implementation Rules
+
+### Prefer Functions Over Classes
+
+**What:**  
+Use `expect/actual` for functions and properties, but avoid for classes. For complex platform-specific implementations, use
+interfaces with dependency injection.
+
+**Anti-Pattern Example:**
+
+```kotlin
+// ❌ Avoid class expectations
+expect class DateFormatter() {
+  fun format(timestamp: Long): String
+}
+```
+
+**Preferred Pattern:**
+
+```kotlin
+// ✅ Use interface-based approach
+interface DateFormatter {
+  fun format(timestamp: Long): String
+}
+
+// commonMain expects factory function
+expect fun createDateFormatter(): DateFormatter
+
+// Platform-specific actual implementations
+// jvmMain/kotlin
+actual fun createDateFormatter(): DateFormatter = JvmDateFormatter()
+
+// iosMain/kotlin 
+actual fun createDateFormatter(): DateFormatter = NSDateFormatterWrapper()
+```
+
+**Why:**  
+Expect/actual classes have limitations in inheritance and initialization. Interface-based approaches offer better flexibility
+and testability.
+
+### Keep Expectations Minimal
+
+**What:**  
+Define only essential platform differences in `expect` declarations. Maintain shared logic in common code.
+
+**Example:**
+
+```kotlin
+// commonMain/kotlin
+expect fun getSystemTime(): Instant
+
+fun getFormattedSystemTime(): String {
+  val time = getSystemTime()
+  return ISO_FORMATTER.format(time)
+}
+```
+
+**Why:**  
+Minimizing expectations reduces platform-specific surface area while allowing shared business logic implementation.
+
+------
+
+## Source Set Organization
+
+**Structure:**
+
+```
+src/
+├── commonMain/          # Shared code
+│   ├── kotlin/          # Common business logic
+│   └── resources/       # Shared resources
+├── androidMain/         # Android-specific
+├── iosMain/             # iOS-specific
+├── jvmMain/             # JVM-specific
+└── commonTest/          # Shared test utilities
+└── jvmTest/             # JVM-specific tests
+```
+
+**Rules:**
+
+- Keep platform-specific resources in their respective source sets
+- Use `actual` implementations only in leaf source sets
+- Prefer platform-agnostic directory names over explicit platform names
+
+## Dependency Management
+
+**What:**  
+Isolate platform-specific dependencies using `expect/actual`. Use multiplatform libraries when available.
+
+**Why:**  
+Proper dependency management prevents platform contamination and ensures clean build configurations.
+
+## Concurrency Handling
+
+**What:**  
+Use coroutines in common code with platform-specific dispatchers.
+
+**Example:**
+
+```kotlin
+// commonMain/kotlin
+expect val ioDispatcher: CoroutineDispatcher
+
+suspend fun fetchData() = withContext(ioDispatcher) {
+  // Common network logic
+}
+
+// androidMain/kotlin
+actual val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+
+// iosMain/kotlin
+actual val ioDispatcher: CoroutineDispatcher = MainDispatcher()
+```
+
+**Why:**  
+Proper context management ensures optimal performance across different platform concurrency models.
+
+
+## Platform-Specific Optimization
+
+**What:**  
+Use `actual` implementations for performance-critical code while maintaining common interfaces.
+
+**Example:**
+
+```kotlin
+// commonMain/kotlin
+expect fun sha256Hash(input: String): String
+
+// jvmMain/kotlin
+actual fun sha256Hash(input: String): String {
+  // Use Java security implementations
+}
+
+// nativeMain/kotlin
+actual fun sha256Hash(input: String): String {
+  // Use platform-native crypto libraries
+}
+```
+
+**Why:**  
+Allows leveraging platform strengths while maintaining API consistency.

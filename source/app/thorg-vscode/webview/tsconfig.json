@@ -1,0 +1,21 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../dist/webview",
+    "jsx": "react-jsx",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "target": "ES2022",
+    "baseUrl": "..",
+    "paths": {
+      "@thorg/kotlin-core-shared": ["kotlin-libs/thorgCoreShared/kotlin/ThorgKotlinMP-thorgCoreShared"]
+    },
+    "skipLibCheck": true
+  },
+  "references": [
+    { "path": "../libs/core-shared/thorg-core-shared-ts" },
+    { "path": "../thorg-core-ts" },
+    { "path": "../thorg-presentation" },
+    { "path": "../thorg-vscode-shared-ts" }
+  ],
+  "include": ["./**/*.ts", "./**/*.tsx"]
+}

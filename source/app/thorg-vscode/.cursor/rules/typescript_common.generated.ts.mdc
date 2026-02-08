@@ -1,0 +1,1529 @@
+---
+description: Common rules for typescript files.
+globs: "*.ts"
+---
+
+### Typescript Common Cursor Rules
+
+Root hierarchy note.
+
+---
+
+### Unknown over Any
+
+### Prefer `unknown` over `any`
+
+**What:**
+When the type of a value is truly unknown or can be anything, prefer using the `unknown` type over `any`. Before you can perform operations on a value of type `unknown`, you must first perform type checking or type assertion to narrow its type. `any` effectively disables type checking for that value.
+
+**Example:**
+
+```typescript
+function processData(data: unknown): void {
+  if (typeof data === 'string') {
+    console.log(data.toUpperCase()); // OK: data is narrowed to string
+  } else if (typeof data === 'number') {
+    console.log(data.toFixed(2)); // OK: data is narrowed to number
+  } else if (data instanceof Date) {
+    console.log(data.toISOString()); // OK: data is narrowed to Date
+  } else {
+    console.log("Data is of an unknown type:", data);
+  }
+
+  // const unsafe: string = data; // Error: Type 'unknown' is not assignable to type 'string'.
+  // data.someMethod(); // Error: 'data' is of type 'unknown'.
+}
+
+function processWithAny(data: any): void {
+  console.log(data.toUpperCase()); // No compile-time error, but might fail at runtime if data is not a string.
+}
+```
+
+**Why:**
+`unknown` is a type-safe counterpart to `any`. It forces developers to explicitly handle the uncertainty of a type, leading to safer code by preventing operations on incompatible types. `any` should be a last resort, often used during migration from JavaScript or with poorly typed third-party libraries.
+
+---
+
+### Use String Enums
+
+### Use String Enums or String Literal Union Types
+
+**What:**
+Prefer string enums or union types of string literals over numeric enums. String-based approaches are generally more readable, provide better debugging information (numeric enums log as numbers), and avoid certain pitfalls associated with numeric enums (like accidental reverse mappings or numeric compatibility).
+
+**Example (String Enum):**
+```typescript
+export enum LogLevel {
+  Error = "ERROR",
+  Warning = "WARNING",
+  Info = "INFO",
+  Debug = "DEBUG"
+}
+
+function logMessage(level: LogLevel, message: string): void {
+  console.log(`[${level}]: ${message}`); // Logs "[ERROR]: Something went wrong"
+}
+logMessage(LogLevel.Error, "Something went wrong");
+```
+
+**Example (String Literal Union Type):**
+```typescript
+export type Status = "pending" | "processing" | "completed" | "failed";
+
+function updateStatus(newStatus: Status): void {
+  // ...
+}
+updateStatus("completed");
+// updateStatus("unknown"); // Error: Argument of type '"unknown"' is not assignable to parameter of type 'Status'.
+```
+
+**Why:**
+String enums and string literal unions are more explicit and less prone to accidental misuse than numeric enums. They serialize predictably to strings, which is beneficial for logging, APIs, and debugging.
+
+---
+
+### Asynchronous Programming with `async/await` and Promises
+
+**What:**
+Use `async/await` with Promises for asynchronous operations to write non-blocking, readable code. Always handle Promise rejections using `try/catch` blocks with `await` or `.catch()` handlers. For concurrent operations, use `Promise.all()` (fail-fast) or `Promise.allSettled()` (wait for all to complete). Avoid "fire-and-forget" promises; ensure every promise chain is handled.
+
+**Example:**
+
+```typescript
+async function fetchData(url: string): Promise<any> {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+  return await response.json();
+}
+
+async functionfetchAllUsersAndSettings(userIds: string[]): Promise<[User[], Settings[]]> {
+  const userPromises = userIds.map(id => fetchUserData(id));
+  const settingsPromises = userIds.map(id => fetchUserSettings(id));
+
+  // Execute in parallel
+  const [users, settings] = await Promise.all([
+    Promise.all(userPromises),
+    Promise.all(settingsPromises),
+  ]);
+  return [users, settings];
+}
+```
+
+**Why:**
+`async/await` improves the readability of asynchronous code, making it look more synchronous. Proper error handling prevents unhandled promise rejections, which can crash Node.js applications or lead to silent failures in the browser. `Promise.all/allSettled` allow for efficient concurrent execution.
+
+
+---
+
+### logging
+
+
+---
+
+### Dont Log and Throw
+
+Dont log and throw. Unless we are in the top level handling (close to `main`, or in global exception handler)
+
+### Do NOT log and throw deep in implementation
+```ts
+try {
+  //... 
+} catch (err) {
+  // ❌ Do not LOG and throw deep inside implementations
+  this.out.warnNoWaiting(
+    // ...
+  );
+  throw new ThorgServerStarterError({
+    // ...
+  });
+}
+```
+
+### INSTEAD FROM IMPLEMENTATION JUST THROW
+```ts
+try {
+  //... 
+} catch (err) {
+  // 👍 just add the context that you wanted to log into the exception, allowing 
+  // higher level exeption processing to properly log the error without creating 
+  // multiple logs for the same issue.
+  throw new ThorgServerStarterError({
+    // ... add context into exception
+  });
+}
+```
+
+---
+
+### Structured Logging
+
+**What:**
+Adopt structured logging by using the provided `Out` interface and the `Val` class (and its derivatives like `ValCaughtError`) to pass log attributes instead of embedding values directly into log message strings.
+
+**Example:**
+
+```typescript
+import { OutFactory, Val, ValType, ValCaughtError } from 'thorg-core-ts';
+
+class OrderProcessor {
+  private out: Out;
+
+  constructor(outFactory: OutFactory) {
+    this.out = outFactory.getOutForClass("OrderProcessor");
+  }
+
+  async processOrder(orderId: string): Promise<void> {
+    // Use specific ValType values, to be able to better post process data later on.
+    this.out.infoNoWaiting("processing_order_started", new Val(orderId, ValType.ORDER_ID));
+
+    // Simulated order processing logic...
+    if (Math.random() < 0.1) {
+      throw new ErrorWithVals("Simulated processing error", new Val(orderId, ValType.ORDER_ID));
+    }
+
+    this.out.infoNoWaiting("processing_order_completed", new Val(orderId, ValType.ORDER_ID));   
+  }
+}
+```
+
+**Why:**
+Structured logging produces consistent, machine-parseable logs. This improves the ability to query, analyze, and monitor application behavior, trace errors, and handle sensitive data securely by relying on `ValType` and `UserSpecificity` for appropriate handling or redaction.
+
+
+**!IMPORTANT-START!**
+DO NOT put values into `message` field of `out` functions, INSTEAD put values into `Val` along with the message, with specific `ValType` assigned to each value. Violating this rule can cause sensetive user information to be leaked into log processing.
+**!IMPORTANT-END!**
+
+---
+
+### Code Documentation
+
+![[t.doc.internal.tools.cursor.rules.typescript.common.code-documentation.import-when-using-code-links]]
+
+[[t.doc.internal.tools.cursor.rules.typescript.common.code-documentation.ts-doc]]
+
+---
+
+### Import When Using Code Links
+
+
+### Goal
+Enhance TypeScript code documentation reliability through explicit imports for linked classes.
+
+When a TypeScript comment uses a code link (`{@link ClassName}`), ensure the referenced `ClassName` is imported in the same file.
+
+### Why
+Maintaining accurate documentation is crucial. Explicitly importing linked classes guarantees that if `ClassName` is refactored (renamed, moved), the TypeScript compiler and language services can detect and update the documentation link, preventing stale or broken documentation.
+
+### How to Implement
+For any TypeScript file:
+
+1. **Identify Code Links:** Look for all instances of `{@link ClassName}` within TypeScript comments (`/** ... */`).
+2. **Check for Imports:** For each `ClassName` found in a code link, verify if there is a corresponding `import { ClassName } from '...';` statement at the top of the file.
+3. **Add Missing Imports:** If a referenced `ClassName` is not imported, add the necessary import statement. Determine the correct import path ('...') based on the project structure and where `ClassName` is defined.
+
+**Example:**
+
+**Before:**
+
+```ts
+/**
+ * This function interacts with {@link SomeClass} to process data.
+ */
+function process(data: any) {
+  // ... implementation ...
+}
+```
+
+**After:**
+
+```ts
+import { SomeClass } from 'path/to/some-class'; // Ensure the correct path is used
+
+/**
+ * This function interacts with {@link SomeClass} to process data.
+ */
+function process(data: any) {
+  // ... implementation ...
+}
+```
+
+### Benefits
+- **Prevent Stale Documentation:** Documentation links remain accurate after refactoring.
+- **Improved Code Understanding:** Explicit imports clarify dependencies.
+- **Enhanced Maintainability:** Easier to track and update references.
+
+---
+
+### Code Documentation with TSDoc
+
+**What:**
+Employ TSDoc comments (`/** ... */`) for comprehensive documentation.
+
+1.  **Public APIs:**
+    *   WHEN appropriate Document exported functions, classes, interfaces, types, and their members (properties, methods) .
+    *   Use standard TSDoc tags like `@param`, `@returns`, `@throws` to clarify parameters, return values, and potential errors.
+    *   Use `@remarks` for more detailed explanations or rationale that doesn't fit into the main description.
+    *   Provide `@example` snippets to illustrate usage, especially for complex functions or APIs.
+    *   Document interfaces and type aliases that define data structures, explaining the purpose of each property if not immediately obvious from its name.
+
+2.  **Clarity Beyond Naming:**
+    *   While self-documenting code through clear naming of variables, functions, and classes is paramount, **add TSDoc comments when the meaning, purpose, or nuance of a code element is not crystal clear from its name alone.**
+    *   This applies to properties within interfaces/types, function parameters, or even complex local variables if their role isn't immediately apparent.
+        *   Remember to first try to make the code clear without needing documentation.
+    *   **Goal:** Ensure that another developer (or your future self) can understand the intent without having to deeply analyze the implementation.
+
+3.  **Inline Comments ("Why" over "What"):**
+    *   For comments within function bodies or classes (`// ...` or `/* ... */`), prioritize explaining *WHY* a particular piece of code exists, *WHY* a specific approach was chosen, or *WHY* something might seem non-obvious.
+    *   Avoid comments that merely restate *WHAT* the code is doing if the code itself is clear (e.g., `// increment count` for `count++`).
+    *   Focus on providing context, trade-offs, or highlighting important assumptions.
+
+**Example:**
+
+```typescript
+
+export interface UserProfile {
+  /** The unique system-generated identifier for the user. */
+  readonly id: string;
+
+  /**
+   * The user's chosen display name.
+   * Can be null if the user has not set one or if it's pending moderation.
+   */
+  readonly displayName: string | null;
+
+  // ...
+}
+```
+
+**Why:**
+Comprehensive documentation, makes code significantly easier to understand, use, and maintain. It reduces ambiguity, aids onboarding for new team members, and helps prevent misunderstandings or misuse of APIs. "Why" comments provide crucial context that the code itself cannot express. 
+
+---
+
+### Mindful Usage of This
+
+
+### Mindful `this` Usage
+
+**What:**
+Be aware of how the `this` keyword behaves in JavaScript/TypeScript, especially its dynamic binding.
+- In class methods, `this` typically refers to the instance of the class.
+- In regular functions (not arrow functions), `this` is determined by how the function is called (e.g., `obj.method()` sets `this` to `obj`, but a standalone call `method()` might set `this` to `undefined` in strict mode or the global object).
+- **Arrow Functions:** Use arrow functions for callbacks or methods that need to capture the `this` value from their surrounding lexical scope (e.g., event handlers in classes, callbacks passed to functions like `setTimeout` or array methods).
+- **`bind`:** Alternatively, use `Function.prototype.bind(this)` or store `this` in a variable (`const self = this;`) in older code or specific scenarios, though arrow functions are generally preferred.
+
+**Example:**
+```typescript
+class UIElements {
+  private buttonText: string = "Click Me";
+
+  constructor(private container: HTMLElement) {
+    const button = document.createElement('button');
+
+    // Using an arrow function to preserve 'this' from UIElements
+    button.onclick = () => {
+      console.log(`Button clicked: ${this.buttonText}`); // 'this' refers to UIElements instance
+      this.container.innerHTML = `Clicked: ${this.buttonText}`;
+    };
+
+    // If using a regular function, 'this' would be the button element or undefined
+    // button.onclick = function() {
+    //   console.log(this.buttonText); // 'this' is not UIElements instance, buttonText is undefined
+    // };
+
+    this.container.appendChild(button);
+  }
+}
+```
+
+**Why:**
+Incorrect `this` binding is a common source of bugs in JavaScript/TypeScript. Understanding and correctly managing `this` context, often with arrow functions, ensures methods operate on the intended objects.
+
+---
+
+### class-utility-and-HOF-functions
+
+### Class Methods, Utility Functions, and Higher-Order Functions
+
+**What:**
+
+*   **Class Methods (OOP for Self-Defined Classes):**
+    *   For classes you define, methods that operate on the class's internal state or represent its core responsibilities should be part of the class itself. This aligns with Object-Oriented Programming principles of encapsulation and cohesion.
+
+*   **Pure Utility Functions (for Common Data Types):**
+    *   For operations on common, built-in data types (e.g., `string`, `number`, `Array`) or simple, widely-used data structures, prefer creating well-scoped, **pure** standalone utility functions. These functions should take the data they operate on as an argument.
+    *   Strive for these functions to be **free of side effects**.
+
+*   **Higher-Order Functions (HOFs):**
+    *   Use HOFs (functions that take other functions as arguments or return functions) judiciously to abstract behavior. Examples include built-in methods like `Array.prototype.map` or `Array.prototype.filter`, or custom HOFs for concerns like adding timeouts or retry logic.
+    *   Ensure their purpose is clear and they don't introduce undue complexity. Avoid side effects like direct console logging within generic HOFs; such concerns should be handled by the functions passed to the HOF or by the calling code.
+
+**Example (Class Method):**
+
+```typescript
+class UserAccount {
+  private balance: number;
+
+  constructor(initialBalance: number = 0) {
+    this.balance = initialBalance;
+  }
+
+  // Method directly related to UserAccount's state and responsibility
+  deposit(amount: number): void {
+    if (amount <= 0) {
+      throw new Error("Deposit amount must be positive.");
+    }
+    this.balance += amount;
+  }
+
+  getBalance(): number {
+    return this.balance;
+  }
+}
+
+const account = new UserAccount(100);
+account.deposit(50);
+```
+
+**Example (Utility Function):**
+
+```typescript
+export function capitalize(str: string): string {
+  if (!str) return "";
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+// some-component.ts
+import { capitalize } from '../utils/string-utils';
+const userName = "alice";
+const displayName = capitalize(userName); // "Alice"
+```
+
+**Example (Higher-Order Function - `withTimeout`):**
+
+```typescript
+/**
+ * A Higher-Order Function that adds a timeout to an asynchronous operation.
+ * @param fn The asynchronous function to execute.
+ * @param timeoutMs The timeout duration in milliseconds.
+ * @returns A new function that, when called, executes the original function
+ *          but rejects if it doesn't complete within the specified timeout.
+ */
+function withTimeout<A extends any[], R>(
+  fn: (...args: A) => Promise<R>,
+  timeoutMs: number
+): (...args: A) => Promise<R> {
+  return async (...args: A): Promise<R> => {
+    const operationPromise = fn(...args);
+    const timeoutPromise = new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error(`Operation timed out after ${timeoutMs}ms`)), timeoutMs)
+    );
+    return Promise.race([operationPromise, timeoutPromise]);
+  };
+}
+
+async function loadResource() {
+  const fetchWithTimeout = withTimeout(fetchData, 1000); // Apply 1-second timeout
+
+  try {
+    const resource = await fetchWithTimeout("http://example.com/api/data");
+    // Use your structured logger here:
+    // out.infoNoWaiting("Resource fetched", new Val(resource, ValType.USER_INFO_MESSAGE));
+  } catch (error: any) {
+    // Use your structured logger here:
+    // out.error("Failed to fetch resource (or timed out)", new ValCaughtError(error));
+  }
+}
+
+async function fetchData(url: string): Promise<{ data: string }> {
+  // network call...
+}
+```
+
+**Why:**
+Adhering to OOP principles for self-defined classes keeps related logic encapsulated and cohesive. Pure utility functions for common types promote DRY (Don't Repeat Yourself), reusability, and testability. Judicious use of HOFs enables powerful behavioral abstractions and composition, allowing for cleaner separation of concerns (e.g., separating timeout logic from the core operation). 
+
+---
+
+### Comparison of Objec
+
+
+### Use `===` and `!==` for Comparisons
+
+**What:**
+Use the strict equality (`===`) and strict inequality (`!==`) operators for comparisons. Avoid the abstract equality (`==`) and abstract inequality (`!=`) operators, as they perform type coercion, which can lead to unexpected results.
+
+**Example:**
+```typescript
+console.log(0 === false); // false (Correct and expected)
+console.log(0 == false);  // true (Due to type coercion, often unexpected)
+
+console.log('' === 0);    // false (Correct and expected)
+console.log('' == 0);     // true (Due to type coercion, often unexpected)
+
+console.log(null === undefined); // false (Correct and expected)
+console.log(null == undefined);  // true (One of the few 'accepted' coercions, but strict is still safer overall)
+
+const value: number | null = 0;
+if (value !== null) { // Safe check
+  // ...
+}
+```
+
+**Why:**
+Strict equality operators prevent bugs caused by implicit type coercion, making comparisons more predictable and code easier to reason about.
+
+
+---
+
+### Use Structured Val in Errors
+
+Use Exceptions that are structured with `Val`
+
+Refer to `ThorgBaseError` from `thorg-core-ts` which has 
+
+```ts
+  constructor(opts: ThorgErrorOptions) {
+```
+
+Where
+```ts
+export interface ThorgErrorOptions {
+  /** The primary error message. This is required. This should NOT contain values.
+   *  Values should go into the 'values' field. */
+  message: string;
+  
+  /** The underlying error that caused this error. (Optional) */
+  cause?: Error;
+  
+  /** Structured values associated with this error. */
+  values?: readonly Val[];
+}
+```
+
+---
+
+### Generic Usage
+
+
+### Effective Use of Generics
+
+**What:**
+Use generics to write reusable functions, classes, and interfaces that can work with a variety of types while maintaining type safety. Define type parameters to represent types that will be specified when the generic is used.
+
+
+**Example (Generic Interface):**
+```typescript
+interface Box<T> {
+  value: T;
+}
+
+const stringBox: Box<string> = { value: "hello" };
+const numberBox: Box<number> = { value: 42 };
+```
+
+**Example (Generic Class):**
+```typescript
+class DataStore<T> {
+  private data: T[] = [];
+
+  add(item: T): void {
+    this.data.push(item);
+  }
+
+  getAll(): T[] {
+    return [...this.data];
+  }
+}
+
+const userStore = new DataStore<User>(); // Assuming User interface exists
+userStore.add({ id: '1', name: 'Alice' });
+```
+
+**Why:**
+Generics enable the creation of flexible and reusable code components without sacrificing type safety. They allow you to define algorithms and data structures that operate on types specified by the consumer.
+
+
+---
+
+### Prioritize Asynchronous Operations and Non-Blocking Code
+
+**What:** Any long-running tasks (file I/O, network requests, complex computations) MUST be asynchronous (`async/await`) to avoid blocking the extension host. Use `vscode.Progress` API (or alike implementation) for long-running operations visible to the user.
+  *   **Why:** A blocked extension host leads to a frozen VSCode UI, providing a terrible user experience.
+
+
+
+---
+
+### Favor Clarity through Code over Documentation
+
+Favor clarity through code over the need of documentation.
+
+Make the fields and functions self descriptive to avoid having to add documentation. 
+
+When it comes to booleans strive to formulate their naming with prefixes (such as `has`,`should`) such that the boolean value answers the question. 
+
+#### Example (Needs improvement on boolean flag name)
+```ts
+export interface UserProfile {
+  /** The unique system-generated identifier for the user. */
+  readonly id: string;
+
+  // ❌ - instead of this naming that requires comment for clairy
+  /**
+   * User's preference for receiving marketing emails.
+   * If true, user has opted-in.
+   * 
+   */
+  readonly marketingOptIn: boolean;
+  // ...
+}
+```
+
+#### Example explicit flag naming
+```ts
+export interface UserProfile {
+  /** The unique system-generated identifier for the user. */
+  readonly id: string;
+
+  // 👍 - use naming that is self descriptive
+  /**
+   * User's preference for receiving marketing emails.
+   */
+  readonly hasOptedIntoMarketingEmails: boolean;
+  // ...
+}
+```
+
+---
+
+### Data Struct
+
+
+### Data Structures: Interfaces, Types, and Discriminated Unions
+
+**What:**
+- For defining the shape of objects (data models, API contracts), primarily use `interface` or `type` aliases. Prefer `interface` for defining shapes that might be extended or implemented by classes, and `type` for more general aliases, unions, intersections, or mapped types.
+- Ensure properties are `readonly` if the data structure is intended to be immutable (see "Favor Immutability" rule).
+- For representing a state that can be one of several distinct structures, use discriminated unions (see "Favor Compile-Time Exhaustiveness Checks").
+
+**Example:**
+
+```typescript
+// For a simple, immutable data model
+export interface Product {
+  readonly id: string;
+  readonly name: string;
+  readonly price: number;
+}
+
+// For a state that can be one of several things (Discriminated Union)
+export type ApiResponse<T> =
+  | { status: 'loading' }
+  | { status: 'success'; data: T }
+  | { status: 'error'; error: Error };
+
+function handleResponse(response: ApiResponse<Product[]>): void {
+  switch (response.status) {
+    case 'loading':
+      console.log("Loading products...");
+      break;
+    case 'success':
+      console.log("Products loaded:", response.data.map(p => p.name));
+      break;
+    case 'error':
+      console.error("Error loading products:", response.error.message);
+      break;
+  }
+}
+```
+
+**Why:**
+Clear and precise type definitions improve code readability and maintainability. `readonly` enforces immutability. Discriminated unions provide type safety for handling variant data structures.
+
+
+---
+
+### Manual Dependency Injection
+
+
+### Manual Dependency Injection
+
+**What:**
+Inject dependencies explicitly, primarily through constructors. Avoid global singletons or direct instantiation of dependencies within classes that use them. This makes dependencies transparent and facilitates testing by allowing mock implementations to be injected.
+
+**Example:**
+
+```typescript
+interface NotificationService {
+  sendNotification(message: string): void;
+}
+
+class EmailNotificationService implements NotificationService {
+  sendNotification(message: string): void {
+    console.log(`Sending email: ${message}`);
+  }
+}
+
+class UserService {
+  // Dependency is injected via constructor
+  constructor(private notificationService: NotificationService) {}
+
+  createUser(name: string): void {
+    // ... user creation logic ...
+    this.notificationService.sendNotification(`User ${name} created.`);
+  }
+}
+
+// Composition Root (e.g., in your extension's activation function or main setup)
+const emailService = new EmailNotificationService();
+const userService = new UserService(emailService); // Dependencies are "wired" up here
+userService.createUser("Alice");
+```
+
+**Why:**
+Explicit dependency injection improves code clarity by making class dependencies obvious from their constructors. It enhances testability by allowing easy substitution of mock dependencies during unit testing. It also promotes loose coupling between components.
+
+
+---
+
+### Security and Sanitization
+
+### Security and Sanitization
+
+**What:**
+Always sanitize external inputs (e.g., from user input, API responses, file contents) before using them, especially if they will be rendered in HTML (to prevent XSS) or used in database queries (to prevent SQL injection). Avoid logging sensitive data (passwords, API keys, PII) in plain text. Use your structured logging system (`Val`, `ValType`, `UserSpecificity`) to mark sensitive data appropriately so it can be redacted or handled by the logging infrastructure.
+
+Use specific `ValType` types for each `Val` so that we can process values with appropriate sensetivity.
+
+**Example (Conceptual - actual sanitization depends on context):**
+
+```typescript
+import { Out, Val, ValType, UserSpecificity } from 'path/to/logging';
+
+// Assume 'userInput' comes from an untrusted source
+function displayComment(userInput: string, out: Out): void {
+  // For HTML: Use appropriate framework or library for sanitization/escaping
+  // e.g., in browser DOM:
+  // const commentDiv = document.createElement('div');
+  // commentDiv.textContent = userInput; // .textContent sanitizes against XSS
+  // document.body.appendChild(commentDiv);
+
+  // For logging:
+  out.infoNoWaiting("User submitted comment", new Val(userInput, ValType.USER_COMMENT));
+  // If userInput could be sensitive and ValType.USER_COMMENT is not specific enough,
+  // create a more specific ValType or handle redaction based on UserSpecificity.
+}
+
+function logUserLogin(email: string, out: Out): void {
+    out.infoNoWaiting(
+        "user_login_attempt",
+        new Val(email, ValType.USER_EMAIL)
+        // DO NOT LOG PASSWORD:
+        // new Val(password, ValType.PASSWORD_FIELD) // Assuming a ValType.PASSWORD_FIELD exists and is redacted
+    );
+}
+```
+
+**Why:**
+Proper input sanitization and careful logging are crucial for preventing security vulnerabilities like XSS, data injection, and accidental exposure of sensitive information, thereby protecting users and the system.
+
+
+---
+
+### Concise and Readab
+
+
+### Write Concise and Readable Code using TypeScript/JavaScript Features
+
+**What:**
+Leverage modern TypeScript and JavaScript features to write code that is both concise and readable. This includes:
+- Optional Chaining (`?.`): For safe access to nested properties/methods.
+- Nullish Coalescing (`??`): For providing default values for `null` or `undefined`.
+- Object and Array Destructuring: For easily extracting values.
+- Spread Syntax (`...`): For creating copies or merging objects/arrays, and for passing multiple arguments.
+- Template Literals: For cleaner string interpolation.
+- Short-circuiting with `&&` and `||`: For conditional execution or default values (use `??` for defaults with `null`/`undefined` specifically).
+Strive for clarity; avoid overly complex one-liners that sacrifice readability for brevity.
+
+**Example:**
+```typescript
+interface UserProfile {
+  id: string;
+  name?: string;
+  address?: {
+    street?: string;
+    city?: string;
+  };
+  preferences?: {
+    theme: string;
+  }
+}
+
+function getUserInfo(profile: UserProfile | null): string {
+  const userId = profile?.id ?? "N/A";
+  const name = profile?.name ?? "Anonymous";
+  const street = profile?.address?.street ?? "Street not provided";
+
+  if (!profile) {
+    return `User ID: ${userId}, Name: ${name}`;
+  }
+
+  return `User ID: ${userId}, Name: ${name}, Street: ${street}`;
+}
+
+const user1: UserProfile = { id: "123", name: "Alice", address: { city: "Wonderland" }, preferences: { theme: "dark" } };
+const user2: UserProfile | null = null;
+
+console.log(getUserInfo(user1));
+console.log(getUserInfo(user2));
+```
+
+**Why:**
+Modern language features can significantly reduce boilerplate and make code more expressive. However, the primary goal is **readability and maintainability**, so these features should be used in a way that enhances, rather than detracts from, understanding.
+
+
+---
+
+### Import Export Best Practic
+
+
+### ES Modules and Import/Export Best Practices
+
+**What:**
+- **Use ES Modules:** Standardize on ES module syntax (`import` and `export`).
+- **Prefer Named Exports:** Favor named exports over default exports. Named exports improve discoverability (auto-imports are more reliable) and refactorability (renaming is safer). Use default exports sparingly, perhaps for a single main export from a module (like a React component).
+- **Organize Imports:** Keep imports organized. A common convention is to group them (e.g., external libraries, internal modules, type imports) and sort them alphabetically within groups. Linters/formatters like ESLint and Prettier can often automate this.
+- **Barrel Files (`index.ts`):** Use `index.ts` files (barrel files) judiciously to re-export modules from a directory, simplifying import paths for consumers. Avoid overly large barrel files or circular dependencies caused by them.
+
+**Example (Named Exports):**
+```typescript
+// utils.ts
+export function helperOne() { /* ... */ }
+export const PI = 3.14159;
+export interface UtilityOptions { /* ... */ }
+
+// main.ts
+import { helperOne, PI, UtilityOptions } from './utils';
+// NOT: import utils from './utils'; utils.helperOne();
+```
+
+**Example (Barrel File - `src/components/index.ts`):**
+```typescript
+// src/components/Button.ts
+export const Button = () => { /* ... */ };
+
+// src/components/Input.ts
+export const Input = () => { /* ... */ };
+
+// src/components/index.ts
+export * from './Button';
+export * from './Input';
+
+// Consuming file:
+// import { Button, Input } from '../components'; // Simpler import
+```
+
+**Why:**
+Consistent module usage improves code organization and maintainability. Named exports enhance clarity and tooling support. Organized imports make it easier to understand module dependencies.
+
+---
+
+### Favor Immutability
+
+
+**What:**
+Prefer immutable data structures and declarations.
+- Use `const` for all variable declarations by default; use `let` only when reassignment is necessary.
+- Use the `readonly` modifier for class properties, interface properties, and array/tuple types (`readonly string[]`, `readonly [number, string]`).
+- When updating objects or arrays, create new instances with the changes rather than mutating the original (e.g., using spread syntax for objects `{...obj, prop: newValue}` and arrays `[...arr, newItem]` or array methods like `map`, `filter`, `concat`).
+- For complex state management, consider libraries that enforce or facilitate immutability.
+
+**Example:**
+
+```typescript
+// Immutable variable declaration
+const howMany = 10;
+// howMany = 11; // Error: Cannot assign to 'howMany' because it is a constant.
+
+interface Config {
+  readonly host: string;
+  readonly port: number;
+  readonly features: readonly string[];
+}
+
+const initialConfig: Config = {
+  host: "localhost",
+  port: 3000,
+  features: ["featureA", "featureB"]
+};
+// initialConfig.host = "remotehost"; // Error: Cannot assign to 'host' because it is a read-only property.
+// initialConfig.features.push("featureC"); // Error: Property 'push' does not exist on type 'readonly string[]'.
+
+function addFeature(config: Config, newFeature: string): Config {
+  return {
+    ...config,
+    features: [...config.features, newFeature] // Create new array
+  };
+}
+
+const updatedConfig = addFeature(initialConfig, "featureC");
+```
+
+**Why:**
+Immutability reduces side effects, makes state changes predictable, simplifies debugging (as data doesn't change unexpectedly), and can improve performance in some rendering frameworks (e.g., React) by making change detection easier.
+
+
+---
+
+### Testing
+
+### Testing framework
+- thorg-vscode/thorg-core-ts, thorg-vscode/thorg-presentation: `vitest`
+- thorg-vscode/src: `vscode-test`
+
+### Mocking
+- Use `vitest` mocks, when mocking is required. (Use mocks sparingly).
+
+### Test appraoch
+- Use BDD style testing setup
+  - Setup GIVEN/WHEN/AND/THEN tests pushing the common setup to higher level of setup.
+
+---
+
+### Resource Management
+
+
+**What:**
+Ensure proper cleanup of resources that require explicit release (e.g., file handles, network connections, subscriptions, manual event listeners).
+- Use `try...finally` blocks to ensure cleanup code runs even if errors occur.
+- For asynchronous resources, the upcoming `using await` declaration with `Symbol.asyncDispose` (TypeScript 5.2+) will be the preferred method. For synchronous resources, `using` with `Symbol.dispose`.
+- For event listeners, always pair `addEventListener` with `removeEventListener` when the component/object is destroyed or the listener is no longer needed.
+- For `fetch` requests or other cancellable async operations, use `AbortController` to allow cancellation.
+
+**Example (`try...finally`):**
+
+```typescript
+import * as fs from 'fs/promises';
+
+async function readFileContent(filePath: string): Promise<string> {
+  let fileHandle;
+  try {
+    fileHandle = await fs.open(filePath, 'r');
+    const content = await fileHandle.readFile({ encoding: 'utf8' });
+    return content;
+  } finally {
+    // Ensure the file handle is closed even if an error occurs
+    await fileHandle?.close();
+  }
+}
+```
+
+**Example (Conceptual `using` - requires TS 5.2+):**
+```typescript
+// class MyResource implements Disposable { // or AsyncDisposable
+//   [Symbol.dispose]() { /* cleanup logic */ }
+// }
+// function processResource() {
+//   using resource = new MyResource();
+//   // ... use resource ...
+// } // resource[Symbol.dispose]() called automatically
+```
+
+**Why:**
+Proper resource management prevents leaks (e.g., memory leaks, file descriptor exhaustion) which can degrade application performance or lead to crashes.
+
+
+---
+
+### Layer Separation
+
+
+### Clean Architecture and Layer Separation
+
+**What:**
+Organize code into distinct, well-defined layers to enforce a clear separation of concerns and manage dependencies effectively. This promotes modularity, testability, and maintainability. Adhere to the following layered structure for the Thorg VSCode extension:
+
+1.  **`thorg-vscode/src` (VSCode Integration Layer):**
+    *   **Description:** The topmost layer, specific to the VSCode environment. This is the *only* layer permitted to interact directly with VSCode APIs (e.g., `vscode.window`, `vscode.commands`, `vscode.workspace`).
+    *   **Responsibilities:**
+        *   Extension activation and lifecycle management (`extension.ts`).
+        *   Registering VSCode commands, views (Webviews, TreeViews), and event listeners.
+        *   Orchestrating interactions between VSCode UI elements and the underlying application logic.
+        *   Instantiating and wiring components from `thorg-presentation` and services from `thorg-core-ts`.
+    *   **Key Question When Adding Code:** "Can this logic be made VSCode API agnostic and pushed down to `thorg-presentation` (if UI-related) or `thorg-core-ts` (if core logic)?"
+    *   **Dependencies:** Depends on `thorg-presentation` (for UI components) and `thorg-core-ts` (for core services and logic).
+
+2.  **`thorg-vscode/thorg-presentation/src` (Presentation Logic Layer):**
+    *   **Description:** Houses UI components and view-specific logic (e.g., React components, state management for UI). This layer *must be VSCode API agnostic*.
+    *   **Responsibilities:**
+        *   Defining and rendering UI elements.
+        *   Managing UI state and user interactions within the views.
+        *   Communicating with the `thorg-core-ts` layer to fetch data or trigger business logic, typically through well-defined interfaces or service calls.
+    *   **Key Question When Adding Code:** "Can this logic be made view-agnostic and pushed down to `thorg-core-ts`?"
+    *   **Dependencies:** Depends on `thorg-core-ts` (for data models, core services). Does *not* depend on `thorg-vscode/src`.
+
+3.  **`thorg-vscode/thorg-core-ts/src` (Core Business Logic Layer):**
+    *   **Description:** Contains core application logic, data models, and services that are view-agnostic and VSCode API agnostic. This layer houses TypeScript code that could not be implemented in Kotlin.
+    *   **Responsibilities:**
+        *   Defining core data structures and domain models (e.g., `Note.ts`).
+        *   Implementing business rules and application-specific logic (e.g., `ThorgServerClient.ts` for interacting with a backend, utility functions).
+        *   Providing services for data access, logging (`Out.ts`).
+    *   **Key Question When Adding Code:** "Why can this logic not be pushed to Kotlin?"
+    *   **Dependencies:** May depend on external Node.js/TypeScript libraries. Does *not* depend on `thorg-presentation` or `thorg-vscode/src`.
+
+**Dependency Flow:**
+The dependencies flow strictly in one direction: outer layers depend on inner layers.
+
+```mermaid
+graph TD
+    A["thorg-vscode/src (VSCode Integration)"] --> B["thorg-presentation (UI Components & Logic)"];
+    A --> C["thorg-core-ts (Core Logic & Services)"];
+    B --> C;
+
+    subgraph "VSCode Environment Specific"
+        A
+    end
+    subgraph "UI Framework Specific (VSCode Agnostic)"
+        B
+    end
+    subgraph "View Agnostic (TS)"
+        C
+    end
+
+    C --> ThorgServer["Thorg Server (Writen in kotlin)"]
+```
+
+*   `thorg-vscode/src` **depends on** `thorg-presentation` and `thorg-core-ts`.
+*   `thorg-presentation` **depends on** `thorg-core-ts`.
+*   `thorg-core-ts` has **no dependencies** on `thorg-presentation` or `thorg-vscode/src`.
+
+**Why:**
+This layered architecture:
+*   **Improves Modularity:** Changes in one layer (e.g., updating a React component in `thorg-presentation`) have a limited blast radius and are less likely to affect other layers (e.g., the core logic in `thorg-core-ts` or VSCode specific integrations).
+*   **Enhances Testability:** Each layer can be tested more easily in isolation. `thorg-core-ts` and `thorg-presentation` can be unit-tested without needing a VSCode environment.
+*   **Increases Reusability:** Logic in `thorg-core-ts` is inherently reusable across different presentation layers or even other TypeScript projects if needed. `thorg-presentation` components could potentially be reused if the UI framework is consistent.
+*   **Clarifies Responsibilities:** Each developer knows where specific types of code should reside and what dependencies are permissible. The "Questions to ask" reinforce this discipline.
+
+---
+
+### Leverage Utility 
+
+
+### Leverage Utility Types (where appropriate)
+
+**What:**
+Make effective use of TypeScript's built-in utility types to construct new types from existing ones in a DRY and type-safe manner. Common utility types include:
+- `Partial<T>`: Makes all properties of `T` optional.
+- `Required<T>`: Makes all properties of `T` required.
+- `Readonly<T>`: Makes all properties of `T` readonly.
+- `Pick<T, K>`: Constructs a type by picking a set of properties `K` from `T`.
+- `Omit<T, K>`: Constructs a type by picking all properties from `T` and then removing `K`.
+- `Record<K, T>`: Constructs an object type with keys of type `K` and values of type `T`.
+- `ReturnType<T>`: Extracts the return type of a function type `T`.
+- `Parameters<T>`: Extracts the parameter types of a function type `T` as a tuple.
+
+**Example:**
+
+```typescript
+interface User {
+  id: number;
+  name: string;
+  email: string;
+  age?: number;
+}
+
+// Make all properties optional for an update payload
+type UserUpdatePayload = Partial<User>;
+// const payload: UserUpdatePayload = { name: "New Name" };
+
+// Pick only id and name for a summary view
+type UserSummary = Pick<User, 'id' | 'name'>;
+// const summary: UserSummary = { id: 1, name: "Alice" };
+
+// Create a readonly version of User
+type ImmutableUser = Readonly<User>;
+
+function getUser(): User { /* ... */ return {id: 1, name: 'Bob', email: 'bob@example.com'}; }
+type UserCreatorFn = () => User;
+type UserReturnType = ReturnType<UserCreatorFn>; // Type is User
+```
+
+**Why:**
+Utility types help avoid manual repetition of type definitions, reduce errors, and make type transformations more expressive and maintainable.
+
+
+---
+
+### Accessibility (A11y) for UI
+
+**Rule: Design for Accessibility in Webviews**
+- **What:** If creating custom UI in Webviews, follow web accessibility best practices (ARIA attributes, keyboard navigation, color contrast, semantic HTML). Leverage VSCode theme variables for consistent styling.
+- **Why:** Makes the plugin usable by a wider range of users, including those with disabilities.
+
+
+
+---
+
+### Favor Explicit Abstractions over Primitive Types for Domain Concepts
+
+**Rule:** For domain-specific values (e.g., User IDs, email addresses) with inherent formats or constraints, prefer dedicated type-safe abstractions (like branded types or classes) over generic primitives (`string`, `number`).
+
+**Why:**
+*   **Type Safety:** Compile-time checks prevent misuse.
+*   **Clarity:** Self-documenting types (e.g., `UserId` vs `string`).
+*   **Encapsulation:** Group logic with data (especially with classes).
+*   **Reduced Errors:** Avoids accidental assignment of incompatible primitives.
+*   **Robustness:** Less reliance on comments for format/meaning.
+
+**How:**
+
+1.  **Branded Types:** Distinguish primitives at compile-time without runtime cost using `Branded<T, B>`.
+    ```typescript
+    import { Branded } from 'thorg-core-ts';
+
+    type EmailAddress = Branded<string, "EmailAddress">;
+
+    function createEmail(email: string): EmailAddress {
+      // Basic validation (e.g., check for '@')
+      if (!email.includes('@')) {
+        throw new Error("Invalid email format");
+      }
+      return email as EmailAddress; // Cast after validation
+    }
+    ```
+2.  **Classes:** For concepts with associated behavior (validation, formatting, operations).
+    ```typescript
+    class Timestamp {
+      private constructor(private readonly date: Date) {}
+      static fromISO(iso: string): Timestamp { /* validate */ return new Timestamp(new Date(iso)); }
+      toISOString(): string { return this.date.toISOString(); }
+    }
+    ```
+
+**Example:**
+
+```typescript
+// Instead of:
+// interface User { email: string; lastLogin: string; }
+
+// Prefer:
+interface User {
+  email: EmailAddress;
+  lastLogin: Timestamp; 
+}
+```
+
+**When to Apply:**
+Identifiers (IDs), formatted strings (emails, URLs, ISO dates), units of measure, monetary values, or any primitive carrying implicit domain-specific rules.
+
+**Choosing:**
+*   **Branded Types:** For lightweight, compile-time type distinction.
+*   **Classes:** For concepts requiring encapsulated behavior or complex validation.
+
+This approach enhances code robustness, self-documentation, and maintainability.
+
+
+---
+
+### Null Safety
+
+### Null Safety and Strict Checks
+
+**What:**
+Enable `strictNullChecks` in your `tsconfig.json`. Design your types to accurately reflect whether a value can be `null` or `undefined`.
+- Use union types (e.g., `string | null`) for values that can be absent.
+- Utilize optional chaining (`?.`) for safe access to properties or methods of potentially null/undefined objects.
+- Use the nullish coalescing operator (`??`) to provide default values for `null` or `undefined`.
+- Employ type guards (e.g., `if (value != null)`, `typeof value === 'string'`, `value instanceof MyClass`) to narrow down types within conditional blocks.
+- Avoid the non-null assertion operator (`!`) unless you are absolutely certain a value is not null/undefined and TypeScript's type checker cannot infer it; its overuse can hide bugs.
+
+**Example:**
+
+```typescript
+// tsconfig.json: "strictNullChecks": true
+
+interface User {
+  id: string;
+  name?: string; // Name is optional
+  profile?: {
+    avatarUrl: string | null; // avatarUrl can be explicitly null
+  };
+}
+
+function getUserDisplayName(user: User): string {
+  // Optional chaining and nullish coalescing
+  return user.name ?? `User ${user.id}`;
+}
+
+function getAvatar(user: User): string {
+  const avatar = user.profile?.avatarUrl ?? "default-avatar.png";
+  // if (user.profile && user.profile.avatarUrl) { // Type guard example
+  //   return user.profile.avatarUrl;
+  // }
+  // return "default-avatar.png";
+  return avatar;
+}
+```
+
+**Why:**
+`strictNullChecks` helps prevent runtime `TypeError`s (e.g., "Cannot read property 'foo' of undefined"). Explicitly handling potential null/undefined values makes code more robust and forces developers to consider edge cases.
+
+---
+
+### Consistent Error Handling
+
+
+### Consistent Error Handling
+
+**What:**
+Establish a consistent strategy for error handling.
+- **Custom Error Classes:** Create custom error classes extending the built-in `Error` class for different types of application-specific errors. This allows for more granular error catching and handling, accept `Val` type as input into custom errors.
+- **Error Propagation:** Decide whether functions should handle errors internally or propagate them to the caller. Generally, low-level functions might propagate errors, while higher-level functions (e.g., command handlers, API route handlers) catch and process them appropriately (e.g., log, show user message).
+- **Avoid Swallowing Errors:** Do not catch errors and then do nothing with them (e.g., `catch (e) {}`), as this hides problems. At a minimum, log the error.
+- **Don't log and throw**: Don't log and throw as that would pollute the logs, only log when you process the Error.
+
+**Example (Custom Error):**
+```typescript
+export class ValidationError extends Error {
+  constructor(message: string, public errorVal: Val) {
+    super(message);
+    this.name = "ValidationError";
+    // Ensure 'this' is correctly set for Error subclasses
+    Object.setPrototypeOf(this, ValidationError.prototype);
+  }
+}
+
+function saveData(data: InputData): void {
+  if (!data.name) {
+    throw new ValidationError("Name is required in input data", Val(data, ValType.INPUT_DATA, "data-without-the-name"));
+  }
+  // ... save data
+}
+
+try {
+  saveData({});
+} catch (error) {
+  if (error instanceof ValidationError) {
+    // handle validation error...
+  } else if (error instanceof Error) {
+    // Default handling of error...
+  } else {
+    // Default handling of unknown type thrown...
+  }
+}
+```
+
+**Why:**
+A consistent error handling strategy makes the application more robust and easier to debug. Custom error classes allow for more precise control flow based on the type of error encountered.
+
+
+---
+
+### Type Inference Vs Explicit 
+
+
+### Type Inference vs. Explicit Types
+
+**What:**
+- **Explicit Types for API Boundaries:** Always use explicit type annotations for function parameters, function return types, and publicly exported variables/constants. This serves as clear documentation and ensures the contract of your API is well-defined.
+- **Allow Type Inference Locally:** For variables and constants within function bodies where the type can be easily and unambiguously inferred by TypeScript from the assigned value, it's often acceptable and can make code less verbose to omit explicit type annotations.
+- **Complex Types:** If inference results in an overly complex or less readable type, or if you want to ensure a variable adheres to a specific, perhaps more abstract type (like an interface), provide an explicit type annotation.
+
+**Example:**
+```typescript
+// Explicit types for function signature (API boundary)
+export function greetUser(name: string, age: number): string {
+  // Type inference for local variable 'greeting' is fine and clear
+  const greeting = `Hello, ${name}! You are ${age} years old.`;
+  return greeting;
+}
+
+// Explicit type for exported constant if its type isn't immediately obvious or needs to be specific
+export const MAX_RETRIES: number = 3;
+
+function processItems<T>(items: T[]): T[] {
+  // 'processedItems' type is inferred as T[], which is clear
+  const processedItems = items.map(item => {
+    // ... process item ...
+    return item;
+  });
+
+  // If 'complexResult' had a very complicated inferred type, or we wanted to ensure
+  // it conforms to a specific interface, an explicit type would be better.
+  const complexResult = processedItems.reduce(/* ... */);
+  return complexResult;
+}
+```
+
+**Why:**
+Explicit types at API boundaries improve code clarity, maintainability, and help catch integration errors early. Judicious use of type inference locally reduces verbosity without sacrificing type safety where types are obvious.
+
+
+---
+
+### Favor Compile Time Checks
+
+### Favor Compile-Time Exhaustiveness Checks 
+
+<div class="central-tech-thought-centered important">
+
+For finite set of values: Ensure all cases are handled EXPLICITLY, WITHOUT fallback to **default case**.
+</div>
+
+#### Example with Discriminated Unions and Enums
+
+**What:**
+When dealing with a fixed set of possible shapes for an object (e.g., different event types, API response states), use discriminated (or tagged) unions. Similarly, when working with **enums** that represent a finite set of states or options, ensure `switch` statements cover all enum members.
+
+
+
+TypeScript can enforce exhaustiveness at compile time if the `switch` statement is used in a context where a value must be returned (e.g., assigned to a variable or returned from a function with a non-`void` return type) and the `noImplicitReturns` compiler option is enabled. In such scenarios, if a case is missed, TypeScript will report an error because not all code paths return a value.
+
+<div class="good-example">
+
+```typescript
+type Shape =
+  | { kind: "circle"; radius: number }
+  | { kind: "square"; sideLength: number }
+  | { kind: "rectangle"; width: number; height: number };
+  // | { kind: "triangle"; base: number; height: number }; // Try uncommenting this
+
+function getArea(shape: Shape): number { // Function expects a number to be returned
+  switch (shape.kind) {
+    case "circle":
+      return Math.PI * shape.radius ** 2;
+    case "square":
+      return shape.sideLength ** 2;
+    case "rectangle":
+      return shape.width * shape.height;
+    // 👍 - There is NO default case.
+    //  
+    // If "triangle" is added to Shape and noImplicitReturns is on,
+    // TypeScript will error at build time here because not all code paths return a value.
+  }
+}
+```
+</div class="good-example">
+
+
+<div class="violation-of-rule">
+
+```ts
+    // ❌ the following is a violation of this  rule as it implicitly allows fallback to default value
+    // and we do NOT know whether new states introduced will work with that branch.
+
+    if (currentStatus === 'idle' || currentStatus === 'stopped') {
+        // ...
+    }
+
+    // For any other relevant state (e.g., 'ready', 'starting'),    
+    // ...
+  }
+```
+</div class="violation-of-rule">
+
+**Why:**
+To provide **COMPILE-TIME** checking, and error out at compile time WHEN new values are introduced without being properly addressed. To prevent **default** case attempting to account for values that it very well might NOT be suitable for.
+
+---
+
+### Cross Language
+
+
+
+
+---
+
+### Principles
+
+Principles to abide by...
+
+
+---
+
+### Principle of Least Surprise (POLS)
+
+
+A system should behave in a way that **least surprises** the user or developer. 
+
+1. **Names = Intent**
+
+   * Descriptive nouns for data, verbs for commands; booleans start with `is/has/should/can`.
+   * No unexplained acronyms or abbreviations.
+
+2. **Single-Purpose Functions**
+
+   * Do exactly what the name says.
+   * Pure helpers return values only; side-effects live in clearly named wrappers/events.
+
+3. **Predictable Side-Effects & State**
+
+   * Keep I/O at boundaries.
+   * Safe, conservative defaults; explicit config keys (`TIMEOUT_MS`, `--dry-run`).
+   * No hidden global mutations.
+
+4. **Clear, Actionable Errors**
+
+   * Throw specific exceptions (`FileTooLargeError`) with recovery hints.
+   * Surface user-friendly messages at API/UI edges.
+
+5. **Familiar Interfaces**
+
+   * CLI: GNU-style flags (`-h/--help`).
+   * REST: `GET/POST/PUT/DELETE` semantics.
+   * UI labels/icons match platform norms; confirm destructive actions.
+
+> **Litmus: If a new user pauses thinking “Why did it do that?”, POLS is violated.**
+
+
+---
+
+### SOLID Principles
+
+
+**What:**  
+Adhere to the SOLID design principles to ensure your code is scalable, testable, and maintainable. These principles are:
+
+- **Single Responsibility:** Each class or function should have one clear purpose.
+  - SRP for Class: one reason to change.
+  - SRP for Function: do one thing, do it well, do it only.
+  - See: [[t.doc.internal.tools.cursor.rules.cross-language.principles.SOLID.SRP]] for more details.
+- **Open/Closed:** Design your classes to be extendable without modifying existing code.
+- **Liskov Substitution:** Subtypes should be replaceable for their base types.
+- **Interface Segregation:** Favor small, focused interfaces over large, general ones.
+- **Dependency Inversion:** Depend on abstractions rather than concrete implementations.
+
+**Example (Dependency Inversion):**
+
+```kotlin
+interface UserRepository
+
+class DatabaseUserRepository : UserRepository
+
+class UserService(private val repository: UserRepository) {
+    // Uses the repository abstraction
+}
+```
+
+**Why:**  
+These principles promote a modular architecture that simplifies testing, maintenance, and future expansion.
+
+
+---
+
+### SRP (Single Responsibility principle)
+
+
+### Single Responsibility Principle (SRP)
+
+SRP states that a class should have only one reason to change, meaning it should have only one job or responsibility. This principle helps in creating more maintainable and understandable code by ensuring that each class or module focuses on a single functionality. 
+
+#### Key Benefits:
+1. **Maintainability**: With SRP, classes are smaller and focused on a single task, making them easier to understand, modify, and extend.
+2. **Reusability**: Well-defined responsibilities promote code reuse, as each class encapsulates a distinct piece of functionality.
+3. **Testability**: Testing is simplified because classes have a single focus, reducing the complexity of unit tests.
+
+#### Example:
+Consider a class `Invoice` that handles both invoice calculations and printing.
+
+**Violation of SRP ❌:**
+```java
+public class Invoice {
+    public void calculateTotal() {
+        // Code to calculate total
+    }
+
+    public void printInvoice() {
+        // Code to print invoice
+    }
+}
+```
+
+**Adhering to SRP ✅:**
+```java
+public class Invoice {
+    public void calculateTotal() {
+        // Code to calculate total
+    }
+}
+
+public class InvoicePrinter {
+    public void printInvoice(Invoice invoice) {
+        // Code to print invoice
+    }
+}
+```
+
+In the second example, the `Invoice` class is only responsible for calculations, while the `InvoicePrinter` class handles printing. This separation of concerns makes each class more focused and adheres to the SRP.
+
+
+
+---
+
+### DRY Principle and Self-Documenting Code
+
+**What:**  
+Every piece of knowledge must have a single, unambiguous, authoritative representation within a system.
+
+**How**
+Avoid knowledge duplication by abstracting common logic into clearly named functions AND classes.
+
+Use self-documenting names and comments to make the intent of the code explicit.
+
+**Why:**  
+Adhering to the DRY principle simplifies maintenance and improves clarity by embedding intent directly in the code.
+
+ITs much harder to BUGs to hide in DRY code. AVOID: WET (Write everything twice). WET code has moss and hides BUGs.
+
+**Important**: DRY principle has **HIGH** importance as adhering to DRY principle leads to adhering to many other software best practices.
+
+### Focus on REMOVING knowledge duplication: Not All Code Duplication Is Knowledge Duplication
+####  Purpose:
+Clarify that DRY targets repeated *knowledge*—the same rule or business intent—not merely identical code fragments.
+
+#### Key Idea:
+- Similar code can encode different domain concepts; identical implementations don’t always share the same meaning.  
+- Only when two pieces of code represent the *same* business rule or intent should they be consolidated.
+
+#### Use Case:
+When you spot identical code, first ask “Is this the same knowledge or just a coincidence?”—refactor only shared intent, not every matching snippet.
+
+---
+
+### Dont Reinvent the Wheel
+
+Don't Re-Invent the Wheel. Instead: Stand on shoulders of Giants.
+
+If there is a library that is well maintained that does the functionality that we aim to do, propose its usage. 
+
+Also balance this guidance, we don't want to take massive dependencies for the sake of using only tiny portion of what they provide.
+
+---
+
+### security
+
+
+---
+
+### Security: Never Roll Your Own Security Implementations.
+
+!IMPORTANT!: When something security related DO NOT roll your own. INSTEAD: use battle tested libraries that are crypotgraphfically safe. 
+
+
+
+---
+
+### No to Classic Singletons
+
+NO to classical singletons. 
+
+If we want to a single instance of something it should be handled by top level wire up, it should NOT be created with classic `if (__instance=null) __instance = new Object` pattern.
+
+
+
+---
+

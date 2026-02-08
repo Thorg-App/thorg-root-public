@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thorg WYSIWYG Editor - Design Elements Showcase</title>
+  <style>
+/* ==========================================================================
+ * SHOWCASE PAGE STYLES (not part of editor styles)
+ * ========================================================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: #1a1d23;
+  color: #d8dee9;
+  line-height: 1.6;
+}
+
+.showcase-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.showcase-header {
+  text-align: center;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #3b4252;
+}
+
+.showcase-header h1 {
+  font-size: 2rem;
+  color: #eceff4;
+  margin: 0 0 0.5rem 0;
+  font-weight: 600;
+}
+
+.showcase-header p {
+  color: #9aa5b4;
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.showcase-nav {
+  background: #2e3440;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.showcase-nav h2 {
+  font-size: 1rem;
+  color: #88c0d0;
+  margin: 0 0 1rem 0;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.showcase-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.showcase-nav a {
+  color: #d8dee9;
+  text-decoration: none;
+  font-size: 0.9rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid transparent;
+  transition: color 150ms, border-color 150ms;
+}
+
+.showcase-nav a:hover {
+  color: #88c0d0;
+  border-bottom-color: #88c0d0;
+}
+
+.showcase-section {
+  margin-bottom: 3rem;
+}
+
+.showcase-section-title {
+  font-size: 1.5rem;
+  color: #88c0d0;
+  margin: 0 0 1rem 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #3b4252;
+}
+
+.showcase-subsection {
+  margin-bottom: 2rem;
+}
+
+.showcase-subsection-title {
+  font-size: 1.1rem;
+  color: #8fbcbb;
+  margin: 0 0 1rem 0;
+  font-weight: 500;
+}
+
+.showcase-example {
+  background: #2e3440;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.showcase-example-label {
+  font-size: 0.75rem;
+  color: #9aa5b4;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.75rem;
+}
+
+.showcase-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.showcase-item {
+  flex: 1;
+  min-width: 200px;
+}
+
+.showcase-item-label {
+  font-size: 0.7rem;
+  color: #6a7383;
+  margin-bottom: 0.5rem;
+}
+
+/* ==========================================================================
+ * EDITOR CSS VARIABLES (from editor-variables.css)
+ * ========================================================================== */
+
+:root {
+  /* Base Colors */
+  --thorg-editor-text-color: #d8dee9;
+  --thorg-editor-text-secondary: #8fbcbb;
+  --thorg-editor-text-muted: #9aa5b4;
+  --thorg-editor-background: #2e3440;
+  --thorg-editor-surface-dark: #3b4252;
+
+  /* Heading Colors */
+  --thorg-editor-heading-bright: #eceff4;
+  --thorg-editor-heading-secondary: #e5e9f0;
+
+  /* Link Colors */
+  --thorg-editor-link-color: #88c0d0;
+  --thorg-editor-link-hover-color: #8fbcbb;
+
+  /* State Colors */
+  --thorg-editor-loading-color: #4c566a;
+  --thorg-editor-error-color: #bf616a;
+  --thorg-editor-error-background: rgba(191, 97, 106, 0.1);
+
+  /* Transclusion Colors */
+  --thorg-editor-transclusion-border: #4c566a;
+  --thorg-editor-transclusion-background: rgba(46, 52, 64, 0.5);
+  --thorg-editor-transclusion-header-background: #3b4252;
+  --thorg-editor-transclusion-accent:           #5eb3d1;   /* Level 1: cyan */
+  --thorg-editor-transclusion-accent-secondary: #9b7ed9;   /* Level 2: purple */
+  --thorg-editor-transclusion-accent-tertiary:  #e0976b;   /* Level 3+: orange */
+  --thorg-editor-transclusion-card-bg: #2a2f3a;
+
+  /* Typography */
+  --thorg-editor-font-family: inherit;
+  --thorg-editor-font-size-small: 0.85em;
+
+  /* Spacing */
+  --thorg-editor-spacing-xs: 4px;
+  --thorg-editor-spacing-sm: 8px;
+  --thorg-editor-spacing-md: 12px;
+  --thorg-editor-content-padding: 1rem;
+
+  /* Borders */
+  --thorg-editor-border-radius: 3px;
+  --thorg-editor-border-width: 1px;
+
+  /* Transitions */
+  --thorg-editor-transition-duration: 150ms;
+
+  /* Table Controls */
+  --thorg-table-control-color: #88c0d0;
+  --thorg-table-control-hover-color: #8fbcbb;
+  --thorg-table-control-size: 20px;
+  --thorg-table-control-btn-size: 24px;
+  --thorg-table-control-border-radius: 6px;
+  --thorg-table-margin-right: 20px;
+
+  /* Table Content Styling */
+  --thorg-table-border-radius: 8px;
+  --thorg-table-outer-border-width: 2px;
+  --thorg-table-outer-border-color: #404040;
+  --thorg-table-border-color: #3a3a3a;
+  --thorg-table-cell-border-color: #2d2d2d;
+  --thorg-table-header-bg: #2a2a2a;
+  --thorg-table-header-color: #ccc;
+  --thorg-table-header-weight: 600;
+  --thorg-table-cell-color: #888;
+  --thorg-table-cell-padding-vertical: 0.875rem;
+  --thorg-table-cell-padding-horizontal: 1.25rem;
+  --thorg-table-row-hover-bg: #252525;
+  --thorg-table-font-size: 0.95rem;
+}
+
+/* ==========================================================================
+ * EDITOR PREVIEW CONTAINER (replaces .ProseMirror)
+ * ========================================================================== */
+
+.editor-preview {
+  background: var(--thorg-editor-background);
+  padding: var(--thorg-editor-content-padding);
+  border-radius: 8px;
+  color: var(--thorg-editor-text-color);
+}
+
+/* ==========================================================================
+ * TYPOGRAPHY STYLES (from editorContent.css)
+ * ========================================================================== */
+
+/* Headings */
+.editor-preview h1 {
+  font-size: 2em;
+  font-weight: 700;
+  color: var(--thorg-editor-heading-bright);
+  letter-spacing: -0.02em;
+  margin: 1.4em 0 0.6em;
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid var(--thorg-editor-surface-dark);
+}
+
+.editor-preview h2 {
+  font-size: 1.5em;
+  font-weight: 600;
+  color: var(--thorg-editor-heading-secondary);
+  margin: 1.3em 0 0.5em;
+  padding-bottom: 0.2em;
+  border-bottom: 1px solid color-mix(in srgb, var(--thorg-editor-surface-dark) 50%, transparent);
+}
+
+.editor-preview h3 {
+  font-size: 1.25em;
+  font-weight: 600;
+  color: var(--thorg-editor-text-color);
+  margin: 1.2em 0 0.4em;
+}
+
+.editor-preview h4 {
+  font-size: 1.1em;
+  font-weight: 600;
+  color: var(--thorg-editor-text-color);
+  margin: 1.1em 0 0.3em;
+}
+
+.editor-preview h5 {
+  font-size: 1em;
+  font-weight: 600;
+  color: var(--thorg-editor-text-muted);
+  margin: 1em 0 0.3em;
+}
+
+.editor-preview h6 {
+  font-size: 0.9em;
+  font-weight: 600;
+  color: var(--thorg-editor-text-muted);
+  margin: 1em 0 0.3em;
+}
+
+.editor-preview > :is(h1, h2, h3, h4, h5, h6):first-child {
+  margin-top: 0;
+}
+
+/* Paragraphs */
+.editor-preview p {
+  margin: 1em 0;
+}
+
+/* ==========================================================================
+ * BLOCKQUOTES (from editorContent.css)
+ * ========================================================================== */
+
+.editor-preview blockquote {
+  border-left: 3px solid var(--thorg-editor-transclusion-border);
+  padding-left: 1em;
+  margin-left: 0;
+  color: var(--thorg-editor-text-muted);
+}
+
+/* ==========================================================================
+ * HORIZONTAL RULES (from editorContent.css)
+ * ========================================================================== */
+
+.editor-preview hr {
+  border: none;
+  border-top: 1px solid var(--thorg-editor-surface-dark);
+  margin: 1.5em 0;
+}
+
+/* ==========================================================================
+ * LINKS - Standard Markdown (from editorContent.css)
+ * ========================================================================== */
+
+.editor-preview a:not(.wikiLink):not(.standardTransclusionSourcePill) {
+  color: var(--thorg-editor-link-color);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--thorg-editor-link-color) 30%, transparent);
+  transition: border-color var(--thorg-editor-transition-duration);
+}
+
+.editor-preview a:not(.wikiLink):not(.standardTransclusionSourcePill):hover {
+  border-bottom-color: var(--thorg-editor-link-color);
+}
+
+/* ==========================================================================
+ * LISTS (from editorContent.css)
+ * ========================================================================== */
+
+.editor-preview ul,
+.editor-preview ol {
+  padding-left: 1.5em;
+}
+
+.editor-preview li {
+  margin-bottom: 0.25em;
+}
+
+.editor-preview li > p {
+  margin: 0;
+}
+
+/* ==========================================================================
+ * INLINE CODE (from editorContent.css)
+ * ========================================================================== */
+
+.editor-preview :not(pre) > code {
+  background: var(--thorg-editor-surface-dark);
+  color: var(--thorg-editor-link-color);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  font-size: 0.9em;
+  border: 1px solid color-mix(in srgb, var(--thorg-editor-transclusion-border) 50%, transparent);
+}
+
+/* Code blocks */
+.editor-preview pre {
+  background: var(--thorg-editor-surface-dark);
+  padding: 1em;
+  border-radius: 4px;
+  overflow-x: auto;
+}
+
+.editor-preview pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  border-radius: 0;
+  font-size: 0.9em;
+  color: var(--thorg-editor-text-color);
+}
+
+/* ==========================================================================
+ * TABLES (from editorContent.css)
+ * ========================================================================== */
+
+.editor-preview table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: auto;
+  font-size: var(--thorg-table-font-size);
+  border: var(--thorg-table-outer-border-width) solid var(--thorg-table-outer-border-color);
+  border-radius: var(--thorg-table-border-radius);
+  box-shadow: none;
+  overflow: hidden;
+  margin-right: var(--thorg-table-margin-right);
+}
+
+.editor-preview th {
+  padding: var(--thorg-table-cell-padding-vertical) var(--thorg-table-cell-padding-horizontal);
+  text-align: left;
+  font-weight: var(--thorg-table-header-weight);
+  color: var(--thorg-table-header-color);
+  background: var(--thorg-table-header-bg);
+  border-bottom: 1px solid var(--thorg-table-border-color);
+}
+
+.editor-preview th:not(:last-child) {
+  border-right: 1px solid var(--thorg-table-border-color);
+}
+
+.editor-preview tr:first-child th:first-child {
+  border-top-left-radius: calc(var(--thorg-table-border-radius) - var(--thorg-table-outer-border-width));
+}
+
+.editor-preview tr:first-child th:last-child {
+  border-top-right-radius: calc(var(--thorg-table-border-radius) - var(--thorg-table-outer-border-width));
+}
+
+.editor-preview td {
+  padding: var(--thorg-table-cell-padding-vertical) var(--thorg-table-cell-padding-horizontal);
+  text-align: left;
+  color: var(--thorg-table-cell-color);
+  background: transparent;
+  border-bottom: 1px solid var(--thorg-table-cell-border-color);
+  transition: background 0.1s ease;
+}
+
+.editor-preview td:not(:last-child) {
+  border-right: 1px solid var(--thorg-table-cell-border-color);
+}
+
+.editor-preview tr:last-child td {
+  border-bottom: none;
+}
+
+.editor-preview tr:last-child td:first-child {
+  border-bottom-left-radius: calc(var(--thorg-table-border-radius) - var(--thorg-table-outer-border-width));
+}
+
+.editor-preview tr:last-child td:last-child {
+  border-bottom-right-radius: calc(var(--thorg-table-border-radius) - var(--thorg-table-outer-border-width));
+}
+
+.editor-preview tr:has(td):hover td {
+  background: var(--thorg-table-row-hover-bg);
+}
+
+/* ==========================================================================
+ * WIKI LINKS (from wikiLink.css)
+ * ========================================================================== */
+
+.wikiLink {
+  position: relative;
+  color: var(--thorg-editor-link-color);
+  cursor: pointer;
+  text-decoration: none;
+  border-radius: var(--thorg-editor-border-radius);
+  padding: 0 var(--thorg-editor-spacing-xs);
+  transition:
+    color var(--thorg-editor-transition-duration),
+    background-color var(--thorg-editor-transition-duration),
+    opacity var(--thorg-editor-transition-duration);
+}
+
+.wikiLink:hover {
+  color: var(--thorg-editor-link-hover-color);
+  text-decoration: underline;
+}
+
+/* Loading state */
+.wikiLink.loading {
+  opacity: 0.6;
+  color: var(--thorg-editor-loading-color);
+}
+
+/* Resolved state (default appearance) */
+.wikiLink.resolved {
+  /* Inherits base .wikiLink styles */
+}
+
+/* Broken state - note does not exist */
+.wikiLink.broken {
+  color: var(--thorg-editor-error-color);
+  text-decoration: underline;
+  text-decoration-style: dashed;
+}
+
+/* Error state - resolution failed */
+.wikiLink.error {
+  color: var(--thorg-editor-error-color);
+  background-color: var(--thorg-editor-error-background);
+}
+
+/* Multi-note icon */
+.wikiLinkMultiIcon {
+  margin-left: 2px;
+  vertical-align: middle;
+  color: inherit;
+}
+
+/* Multi-note dropdown selector */
+.wikiLinkSelector {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  background: var(--thorg-editor-background);
+  border: var(--thorg-editor-border-width) solid var(--thorg-editor-transclusion-border);
+  border-radius: var(--thorg-editor-border-radius);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  margin-top: var(--thorg-editor-spacing-xs);
+}
+
+.wikiLinkSelectorItem {
+  padding: var(--thorg-editor-spacing-xs) var(--thorg-editor-spacing-sm);
+  cursor: pointer;
+  color: var(--thorg-editor-text-color);
+  white-space: nowrap;
+  transition: background-color var(--thorg-editor-transition-duration);
+}
+
+.wikiLinkSelectorItem:hover {
+  background-color: var(--thorg-editor-transclusion-header-background);
+}
+
+/* ==========================================================================
+ * TRANSCLUSIONS (from standardTransclusion.css)
+ * ========================================================================== */
+
+/* Scoped accent variable for nesting tiers */
+.standardTransclusion {
+  --accent: var(--thorg-editor-transclusion-accent);
+}
+
+.standardTransclusion.level-2 {
+  --accent: var(--thorg-editor-transclusion-accent-secondary);
+}
+
+.standardTransclusion.level-3 {
+  --accent: var(--thorg-editor-transclusion-accent-tertiary);
+}
+
+/* Container */
+.standardTransclusion {
+  display: block;
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--thorg-editor-transclusion-card-bg) 40%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 15%, transparent),
+    0 4px 16px -4px rgba(0, 0, 0, 0.4);
+  margin: var(--thorg-editor-spacing-md) 0;
+  overflow: hidden;
+}
+
+/* Header */
+.standardTransclusionHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.standardTransclusionLineLeft {
+  height: 1px;
+  width: 20px;
+  flex-shrink: 0;
+  background: linear-gradient(90deg, transparent, var(--accent));
+}
+
+.standardTransclusionSourcePill {
+  font-size: 0.65rem;
+  color: var(--thorg-editor-text-secondary);
+  padding: 2px 8px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 3px;
+  font-family: monospace;
+  background: var(--thorg-editor-background);
+  cursor: pointer;
+  transition: color var(--thorg-editor-transition-duration);
+  text-decoration: none;
+}
+
+.standardTransclusionSourcePill:hover {
+  color: var(--thorg-editor-link-hover-color);
+}
+
+.standardTransclusionHeaderLine {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, var(--thorg-editor-transclusion-border), transparent);
+  opacity: 0.4;
+}
+
+/* Content area */
+.standardTransclusionContent {
+  /* Content inherits from container */
+}
+
+/* Status message (loading, error, loop, placeholder) */
+.standardTransclusionStatusMessage {
+  text-align: center;
+  padding: var(--thorg-editor-spacing-md);
+}
+
+/* Loading state */
+.standardTransclusion.loading .standardTransclusionContent {
+  color: var(--thorg-editor-loading-color);
+  font-style: italic;
+}
+
+/* Resolved state (default appearance) */
+.standardTransclusion.resolved {
+  /* Default appearance */
+}
+
+/* Loop detected message */
+.standardTransclusionLoopMessage {
+  color: var(--thorg-editor-error-color);
+  font-style: italic;
+}
+
+/* Not found / Error states */
+.standardTransclusion.notFound,
+.standardTransclusion.error {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--thorg-editor-error-color) 30%, transparent),
+    0 4px 16px -4px rgba(0, 0, 0, 0.4);
+}
+
+.standardTransclusionNotFound {
+  color: var(--thorg-editor-error-color);
+}
+
+.standardTransclusionError {
+  color: var(--thorg-editor-error-color);
+  background-color: var(--thorg-editor-error-background);
+  border-radius: var(--thorg-editor-border-radius);
+}
+
+/* Tab bar (multi-note) */
+.standardTransclusionTabBar {
+  display: flex;
+  margin-bottom: 8px;
+  gap: 4px;
+}
+
+.standardTransclusionTab {
+  padding: var(--thorg-editor-spacing-xs) var(--thorg-editor-spacing-sm);
+  cursor: pointer;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-size: var(--thorg-editor-font-size-small);
+  color: var(--thorg-editor-text-secondary);
+  transition: color var(--thorg-editor-transition-duration),
+              border-color var(--thorg-editor-transition-duration);
+}
+
+.standardTransclusionTab:hover {
+  color: var(--thorg-editor-link-hover-color);
+}
+
+.standardTransclusionTab.active {
+  color: var(--thorg-editor-link-color);
+  border-bottom-color: var(--thorg-editor-link-color);
+}
+
+.standardTransclusionTab.loopDetected {
+  color: var(--thorg-editor-text-secondary);
+  font-style: italic;
+}
+
+.standardTransclusionTab.loopDetected.active {
+  color: var(--thorg-editor-error-color);
+  border-bottom-color: var(--thorg-editor-error-color);
+}
+
+/* Placeholder (no resolver) */
+.standardTransclusionPlaceholder {
+  color: var(--thorg-editor-text-secondary);
+  font-style: italic;
+}
+
+/* Nested transclusions */
+.standardTransclusionContent .standardTransclusion {
+  margin: var(--thorg-editor-spacing-xs) 0;
+  padding: 8px 10px;
+}
+
+/* ==========================================================================
+ * MERMAID DIAGRAMS (from mermaidDiagram.css)
+ * ========================================================================== */
+
+.mermaidDiagram {
+  display: block;
+  position: relative;
+  border: var(--thorg-editor-border-width) solid var(--thorg-editor-transclusion-border);
+  border-radius: var(--thorg-editor-border-radius);
+  background-color: var(--thorg-editor-transclusion-background);
+  margin: var(--thorg-editor-spacing-md) 0;
+  overflow: hidden;
+}
+
+/* Toggle button */
+.mermaidDiagramToggle {
+  position: absolute;
+  top: var(--thorg-editor-spacing-xs);
+  right: var(--thorg-editor-spacing-xs);
+  z-index: 10;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: var(--thorg-editor-border-width) solid var(--thorg-editor-transclusion-border);
+  border-radius: var(--thorg-editor-border-radius);
+  background-color: var(--thorg-editor-transclusion-header-background);
+  color: var(--thorg-editor-text-color);
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--thorg-editor-transition-duration),
+              border-color var(--thorg-editor-transition-duration);
+}
+
+.mermaidDiagramToggle:hover {
+  background-color: var(--thorg-editor-background);
+  border-color: var(--thorg-editor-link-color);
+}
+
+/* Content area */
+.mermaidDiagramContent {
+  padding: var(--thorg-editor-spacing-md);
+  min-height: 80px;
+}
+
+/* SVG container */
+.mermaidDiagramSvg {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.mermaidDiagramSvg svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Loading state */
+.mermaidDiagramLoading {
+  color: var(--thorg-editor-loading-color);
+  font-style: italic;
+  text-align: center;
+  padding: var(--thorg-editor-spacing-md);
+}
+
+/* Error state */
+.mermaidDiagram.error {
+  border-color: var(--thorg-editor-error-color);
+}
+
+.mermaidDiagramError {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--thorg-editor-spacing-sm);
+  color: var(--thorg-editor-error-color);
+  background-color: var(--thorg-editor-error-background);
+  padding: var(--thorg-editor-spacing-md);
+  border-radius: var(--thorg-editor-border-radius);
+}
+
+.mermaidDiagramErrorIcon {
+  font-size: 1.2em;
+  flex-shrink: 0;
+}
+
+.mermaidDiagramErrorMessage {
+  font-family: monospace;
+  font-size: var(--thorg-editor-font-size-small);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Code editor mode */
+.mermaidDiagramCodeEditor {
+  display: flex;
+  flex-direction: row;
+  gap: var(--thorg-editor-spacing-sm);
+  padding: var(--thorg-editor-spacing-sm);
+  min-height: 200px;
+}
+
+.mermaidDiagramTextarea {
+  flex: 1;
+  min-width: 0;
+  padding: var(--thorg-editor-spacing-sm);
+  border: var(--thorg-editor-border-width) solid var(--thorg-editor-transclusion-border);
+  border-radius: var(--thorg-editor-border-radius);
+  background-color: var(--thorg-editor-background);
+  color: var(--thorg-editor-text-color);
+  font-family: monospace;
+  font-size: 14px;
+  line-height: 1.4;
+  min-height: 180px;
+  resize: vertical;
+}
+
+.mermaidDiagramTextarea:focus {
+  outline: none;
+  border-color: var(--thorg-editor-link-color);
+}
+
+.mermaidDiagramCodePreview {
+  flex: 1;
+  min-width: 0;
+  padding: var(--thorg-editor-spacing-sm);
+  border: var(--thorg-editor-border-width) dashed var(--thorg-editor-transclusion-border);
+  border-radius: var(--thorg-editor-border-radius);
+  background-color: var(--thorg-editor-transclusion-header-background);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Placeholder (static) */
+.mermaidDiagramPlaceholder {
+  color: var(--thorg-editor-text-secondary);
+  font-family: monospace;
+  font-size: var(--thorg-editor-font-size-small);
+  padding: var(--thorg-editor-spacing-sm);
+  background-color: var(--thorg-editor-transclusion-header-background);
+  border-radius: var(--thorg-editor-border-radius);
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+/* ==========================================================================
+ * HTML ELEMENTS (from htmlElements.css)
+ * ========================================================================== */
+
+/* Insert/Underline */
+.editor-preview ins,
+.editor-preview u {
+  text-decoration: underline;
+}
+
+/* Highlight */
+.editor-preview mark {
+  background-color: #ff0;
+  padding: 0.1em 0.2em;
+  border-radius: 0.2em;
+}
+
+/* Keyboard */
+.editor-preview kbd {
+  display: inline-block;
+  padding: 0.1em 0.4em;
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 0.85em;
+  line-height: 1.4;
+  color: #c9d1d9;
+  background-color: #21262d;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  box-shadow: inset 0 -1px 0 #30363d;
+  vertical-align: middle;
+}
+
+/* Subscript */
+.editor-preview sub {
+  vertical-align: sub;
+  font-size: 0.8em;
+}
+
+/* Superscript */
+.editor-preview sup {
+  vertical-align: super;
+  font-size: 0.8em;
+}
+
+/* ==========================================================================
+ * TABLE CONTROLS (from tableControls.css - visual only)
+ * ========================================================================== */
+
+.thorg-table-controls {
+  position: absolute;
+  pointer-events: none;
+  z-index: 100;
+}
+
+.thorg-table-add-row,
+.thorg-table-add-col {
+  position: absolute;
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--thorg-table-control-color) 15%, transparent);
+  cursor: pointer;
+  transition: background var(--thorg-editor-transition-duration);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.thorg-table-add-row:hover,
+.thorg-table-add-col:hover {
+  background: color-mix(in srgb, var(--thorg-table-control-color) 25%, transparent);
+}
+
+.thorg-table-add-row {
+  height: var(--thorg-table-control-size);
+  border-radius: 0 0 var(--thorg-table-control-border-radius) var(--thorg-table-control-border-radius);
+}
+
+.thorg-table-add-col {
+  width: var(--thorg-table-control-size);
+  border-radius: 0 var(--thorg-table-control-border-radius) var(--thorg-table-control-border-radius) 0;
+}
+
+.thorg-table-add-btn {
+  width: var(--thorg-table-control-btn-size);
+  height: var(--thorg-table-control-btn-size);
+  min-width: var(--thorg-table-control-btn-size);
+  min-height: var(--thorg-table-control-btn-size);
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--thorg-table-control-color) 50%, transparent);
+  background: var(--thorg-editor-transclusion-header-background);
+  color: var(--thorg-table-control-color);
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+  transition: background var(--thorg-editor-transition-duration),
+              color var(--thorg-editor-transition-duration),
+              border-color var(--thorg-editor-transition-duration);
+}
+
+.thorg-table-add-btn:hover {
+  background: var(--thorg-table-control-color);
+  color: var(--thorg-editor-background);
+  border-color: var(--thorg-table-control-color);
+}
+
+/* ==========================================================================
+ * IMAGES
+ * ========================================================================== */
+
+.editor-preview img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 1em 0;
+}
+
+  </style>
+</head>
+<body>
+  <div class="showcase-container">
+    <!-- ================================================================== -->
+    <!-- HEADER -->
+    <!-- ================================================================== -->
+    <header class="showcase-header">
+      <h1>Thorg WYSIWYG Design Elements</h1>
+      <p>Standalone style reference for designers - All editor styles without Milkdown dependencies</p>
+    </header>
+
+    <!-- ================================================================== -->
+    <!-- NAVIGATION -->
+    <!-- ================================================================== -->
+    <nav class="showcase-nav">
+      <h2>Quick Navigation</h2>
+      <ul>
+        <li><a href="#typography">Typography</a></li>
+        <li><a href="#wiki-links">Wiki Links</a></li>
+        <li><a href="#tables">Tables</a></li>
+        <li><a href="#transclusions">Transclusions</a></li>
+        <li><a href="#mermaid">Mermaid Diagrams</a></li>
+        <li><a href="#blockquotes">Blockquotes</a></li>
+        <li><a href="#lists">Lists</a></li>
+        <li><a href="#code">Code</a></li>
+        <li><a href="#links">Links</a></li>
+        <li><a href="#html-elements">HTML Elements</a></li>
+        <li><a href="#table-controls">Table Controls</a></li>
+        <li><a href="#combined-example"><strong>Combined Example</strong></a></li>
+        <li><a href="#dense-grid"><strong>Dense Grid</strong></a></li>
+        <li><a href="#key-trio"><strong>Key Trio</strong></a></li>
+      </ul>
+    </nav>
+
+    <!-- ================================================================== -->
+    <!-- MAIN EDITOR PREVIEW -->
+    <!-- ================================================================== -->
+    <main class="editor-preview">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TYPOGRAPHY -->
+      <!-- ================================================================ -->
+      <section id="typography" class="showcase-section">
+        <div class="showcase-section-title">Typography - Headings</div>
+        
+        <h1>Heading Level 1</h1>
+        <h2>Heading Level 2</h2>
+        <h3>Heading Level 3</h3>
+        <h4>Heading Level 4</h4>
+        <h5>Heading Level 5</h5>
+        <h6>Heading Level 6</h6>
+        
+        <p>Regular paragraph text with <strong>bold</strong>, <em>italic</em>, and <strong><em>bold italic</em></strong> formatting.</p>
+      </section>
+
+      <hr>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: WIKI LINKS -->
+      <!-- ================================================================ -->
+      <section id="wiki-links" class="showcase-section">
+        <div class="showcase-section-title">Wiki Links</div>
+        
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Link States</div>
+          <div class="showcase-example">
+            <div class="showcase-row">
+              <div class="showcase-item">
+                <div class="showcase-item-label">Resolved (default)</div>
+                <span class="wikiLink resolved">[[welcome]]</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Loading</div>
+                <span class="wikiLink loading">[[loading-note]]</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Broken (does not exist)</div>
+                <span class="wikiLink broken">[[does-not-exist]]</span> <span style="color: var(--thorg-editor-text-muted); font-size: 0.85em;">(create)</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Error (resolution failed)</div>
+                <span class="wikiLink error">[[error-note]]</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Multi-Note Selector (resolves to multiple vaults)</div>
+          <div class="showcase-example">
+            <div style="position: relative; display: inline-block;">
+              <span class="wikiLink resolved">[[shared-concept]]</span>
+              <span class="wikiLinkMultiIcon" title="Multiple notes found">&#9660;</span>
+              <!-- Dropdown selector example (shown statically) -->
+              <div class="wikiLinkSelector" style="position: relative; margin-top: 8px;">
+                <div class="wikiLinkSelectorItem">work-vault: Shared Concept (Work)</div>
+                <div class="wikiLinkSelectorItem">personal-vault: Shared Concept (Personal)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Aliased Wiki Link</div>
+          <div class="showcase-example">
+            <p>Check out <span class="wikiLink resolved">the features page</span> for more info.</p>
+          </div>
+        </div>
+      </section>
+
+      <hr>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TABLES -->
+      <!-- ================================================================ -->
+      <section id="tables" class="showcase-section">
+        <div class="showcase-section-title">Tables</div>
+        
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Basic Table with Various Content</div>
+          <div class="showcase-example">
+            <table>
+              <thead>
+                <tr>
+                  <th>Heading 1</th>
+                  <th>Heading 2</th>
+                  <th>Heading 3</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Plain text cell</td>
+                  <td>Cell with <span class="wikiLink resolved">[[wiki-link]]</span></td>
+                  <td>Cell with <code>inline code</code></td>
+                </tr>
+                <tr>
+                  <td>Another row</td>
+                  <td>Multiple links: <span class="wikiLink resolved">[[welcome]]</span> and <span class="wikiLink resolved">[[getting-started]]</span></td>
+                  <td><strong>Bold</strong> and <em>italic</em></td>
+                </tr>
+                <tr>
+                  <td>Final row</td>
+                  <td>With <span class="wikiLink broken">[[broken-link]]</span></td>
+                  <td>Regular content</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Table Row Hover Effect</div>
+          <div class="showcase-example">
+            <p style="font-size: 0.85em; color: var(--thorg-editor-text-muted); margin-bottom: 1em;">Hover over rows to see the highlight effect</p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Project Alpha</td>
+                  <td>Development</td>
+                  <td>Active</td>
+                </tr>
+                <tr>
+                  <td>Project Beta</td>
+                  <td>Research</td>
+                  <td>Planning</td>
+                </tr>
+                <tr>
+                  <td>Project Gamma</td>
+                  <td>Design</td>
+                  <td>Complete</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <hr>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TRANSCLUSIONS -->
+      <!-- ================================================================ -->
+      <section id="transclusions" class="showcase-section">
+        <div class="showcase-section-title">Transclusions (Embedded Notes)</div>
+        
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Level 1 - Single Vault (Cyan Accent)</div>
+          <div class="showcase-example">
+            <div class="standardTransclusion resolved">
+              <div class="standardTransclusionHeader">
+                <div class="standardTransclusionLineLeft"></div>
+                <a class="standardTransclusionSourcePill">tips-and-tricks</a>
+                <div class="standardTransclusionHeaderLine"></div>
+              </div>
+              <div class="standardTransclusionContent">
+                <h2>Pro Tips</h2>
+                <ul>
+                  <li>Use <code>[[note]]</code> for links</li>
+                  <li>Use <code>![[note]]</code> for embedding</li>
+                  <li><strong>Bold</strong> and <em>italic</em> work too!</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Level 2 - Nested (Purple Accent)</div>
+          <div class="showcase-example">
+            <div class="standardTransclusion resolved">
+              <div class="standardTransclusionHeader">
+                <div class="standardTransclusionLineLeft"></div>
+                <a class="standardTransclusionSourcePill">features</a>
+                <div class="standardTransclusionHeaderLine"></div>
+              </div>
+              <div class="standardTransclusionContent">
+                <h2>Features</h2>
+                <ul>
+                  <li>Wiki links: <span class="wikiLink resolved">[[welcome]]</span></li>
+                  <li>Transclusion in list:</li>
+                </ul>
+                <!-- Nested Level 2 -->
+                <div class="standardTransclusion level-2 resolved">
+                  <div class="standardTransclusionHeader">
+                    <div class="standardTransclusionLineLeft"></div>
+                    <a class="standardTransclusionSourcePill">tips-and-tricks</a>
+                    <div class="standardTransclusionHeaderLine"></div>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    <p>Nested content from tips-and-tricks...</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Level 3 - Deep Nested (Orange Accent)</div>
+          <div class="showcase-example">
+            <div class="standardTransclusion resolved">
+              <div class="standardTransclusionHeader">
+                <div class="standardTransclusionLineLeft"></div>
+                <a class="standardTransclusionSourcePill">deep-nest</a>
+                <div class="standardTransclusionHeaderLine"></div>
+              </div>
+              <div class="standardTransclusionContent">
+                <h2>Deep</h2>
+                <!-- Nested Level 2 -->
+                <div class="standardTransclusion level-2 resolved">
+                  <div class="standardTransclusionHeader">
+                    <div class="standardTransclusionLineLeft"></div>
+                    <a class="standardTransclusionSourcePill">features</a>
+                    <div class="standardTransclusionHeaderLine"></div>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    <p>Features content...</p>
+                    <!-- Nested Level 3 -->
+                    <div class="standardTransclusion level-3 resolved">
+                      <div class="standardTransclusionHeader">
+                        <div class="standardTransclusionLineLeft"></div>
+                        <a class="standardTransclusionSourcePill">tips-and-tricks</a>
+                        <div class="standardTransclusionHeaderLine"></div>
+                      </div>
+                      <div class="standardTransclusionContent">
+                        <p>Deeply nested tips content (level 3, orange accent)...</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Multi-Vault Tabs</div>
+          <div class="showcase-example">
+            <div class="standardTransclusion resolved">
+              <div class="standardTransclusionHeader">
+                <div class="standardTransclusionLineLeft"></div>
+                <a class="standardTransclusionSourcePill">shared-concept</a>
+                <div class="standardTransclusionHeaderLine"></div>
+              </div>
+              <!-- Tab bar for multi-vault -->
+              <div class="standardTransclusionTabBar">
+                <button class="standardTransclusionTab active">work-vault</button>
+                <button class="standardTransclusionTab">personal-vault</button>
+              </div>
+              <div class="standardTransclusionContent">
+                <h2>Shared Concept</h2>
+                <p>Work-related perspective on this concept.</p>
+                <p>See also: <span class="wikiLink resolved">[[features]]</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Loading State</div>
+          <div class="showcase-example">
+            <div class="standardTransclusion loading">
+              <div class="standardTransclusionHeader">
+                <div class="standardTransclusionLineLeft"></div>
+                <a class="standardTransclusionSourcePill">loading-note</a>
+                <div class="standardTransclusionHeaderLine"></div>
+              </div>
+              <div class="standardTransclusionContent">
+                <div class="standardTransclusionStatusMessage">Loading content...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Loop Detected Error</div>
+          <div class="showcase-example">
+            <div class="standardTransclusion resolved">
+              <div class="standardTransclusionHeader">
+                <div class="standardTransclusionLineLeft"></div>
+                <a class="standardTransclusionSourcePill">loop-test-a</a>
+                <div class="standardTransclusionHeaderLine"></div>
+              </div>
+              <div class="standardTransclusionContent">
+                <h2>Loop A</h2>
+                <p>This embeds B:</p>
+                <!-- Nested transclusion that shows loop -->
+                <div class="standardTransclusion level-2 resolved">
+                  <div class="standardTransclusionHeader">
+                    <div class="standardTransclusionLineLeft"></div>
+                    <a class="standardTransclusionSourcePill">loop-test-b</a>
+                    <div class="standardTransclusionHeaderLine"></div>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    <h2>Loop B</h2>
+                    <p>This embeds A (creates loop):</p>
+                    <div class="standardTransclusionLoopMessage">Loop detected: [[loop-test-a]] is already in the transclusion chain</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Not Found Error</div>
+          <div class="showcase-example">
+            <div class="standardTransclusion notFound">
+              <div class="standardTransclusionHeader">
+                <div class="standardTransclusionLineLeft"></div>
+                <a class="standardTransclusionSourcePill">missing-note</a>
+                <div class="standardTransclusionHeaderLine"></div>
+              </div>
+              <div class="standardTransclusionContent">
+                <div class="standardTransclusionNotFound">Note not found: [[missing-note]]</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Multi-Vault with Loop Tab</div>
+          <div class="showcase-example">
+            <div class="standardTransclusion resolved">
+              <div class="standardTransclusionHeader">
+                <div class="standardTransclusionLineLeft"></div>
+                <a class="standardTransclusionSourcePill">multi-with-loop</a>
+                <div class="standardTransclusionHeaderLine"></div>
+              </div>
+              <!-- Tab bar with loop indicator -->
+              <div class="standardTransclusionTabBar">
+                <button class="standardTransclusionTab loopDetected active">vault-a (loop)</button>
+                <button class="standardTransclusionTab">vault-b</button>
+              </div>
+              <div class="standardTransclusionContent">
+                <div class="standardTransclusionLoopMessage">Loop detected: [[multi-with-loop]] is already in the transclusion chain</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: MERMAID DIAGRAMS -->
+      <!-- ================================================================ -->
+      <section id="mermaid" class="showcase-section">
+        <div class="showcase-section-title">Mermaid Diagrams</div>
+        
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Rendered State (Diagram View)</div>
+          <div class="showcase-example">
+            <div class="mermaidDiagram rendered">
+              <button class="mermaidDiagramToggle" title="Toggle code view">&lt;/&gt;</button>
+              <div class="mermaidDiagramContent">
+                <div class="mermaidDiagramSvg">
+                  <!-- Placeholder SVG representing a flowchart -->
+                  <svg width="300" height="150" viewBox="0 0 300 150" style="background: transparent;">
+                    <!-- Start node -->
+                    <rect x="110" y="10" width="80" height="35" rx="5" fill="#3b4252" stroke="#88c0d0" stroke-width="2"/>
+                    <text x="150" y="33" text-anchor="middle" fill="#d8dee9" font-size="12">Start</text>
+                    <!-- Arrow down -->
+                    <line x1="150" y1="45" x2="150" y2="60" stroke="#88c0d0" stroke-width="2"/>
+                    <polygon points="145,55 155,55 150,65" fill="#88c0d0"/>
+                    <!-- Decision diamond -->
+                    <polygon points="150,70 200,95 150,120 100,95" fill="#3b4252" stroke="#88c0d0" stroke-width="2"/>
+                    <text x="150" y="100" text-anchor="middle" fill="#d8dee9" font-size="10">Working?</text>
+                    <!-- Yes branch -->
+                    <line x1="200" y1="95" x2="250" y2="95" stroke="#88c0d0" stroke-width="2"/>
+                    <rect x="250" y="80" width="45" height="30" rx="5" fill="#3b4252" stroke="#a3be8c" stroke-width="2"/>
+                    <text x="272" y="100" text-anchor="middle" fill="#a3be8c" font-size="10">Great!</text>
+                    <!-- No branch -->
+                    <line x1="100" y1="95" x2="50" y2="95" stroke="#88c0d0" stroke-width="2"/>
+                    <rect x="5" y="80" width="45" height="30" rx="5" fill="#3b4252" stroke="#ebcb8b" stroke-width="2"/>
+                    <text x="27" y="100" text-anchor="middle" fill="#ebcb8b" font-size="10">Debug</text>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Code Editing Mode</div>
+          <div class="showcase-example">
+            <div class="mermaidDiagram">
+              <button class="mermaidDiagramToggle" title="Toggle diagram view">&#128202;</button>
+              <div class="mermaidDiagramCodeEditor">
+                <textarea class="mermaidDiagramTextarea" readonly>graph TD
+    A[Start] --> B{Is it working?}
+    B -->|Yes| C[Great!]
+    B -->|No| D[Debug]
+    D --> B</textarea>
+                <div class="mermaidDiagramCodePreview">
+                  <div class="mermaidDiagramSvg">
+                    <svg width="200" height="100" viewBox="0 0 200 100" style="background: transparent;">
+                      <rect x="70" y="10" width="60" height="25" rx="3" fill="#3b4252" stroke="#88c0d0"/>
+                      <text x="100" y="27" text-anchor="middle" fill="#d8dee9" font-size="9">Preview</text>
+                      <line x1="100" y1="35" x2="100" y2="50" stroke="#88c0d0"/>
+                      <polygon points="70,55 130,55 100,85" fill="#3b4252" stroke="#88c0d0"/>
+                      <text x="100" y="72" text-anchor="middle" fill="#d8dee9" font-size="8">?</text>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Error State (Invalid Syntax)</div>
+          <div class="showcase-example">
+            <div class="mermaidDiagram error">
+              <button class="mermaidDiagramToggle" title="Toggle code view">&lt;/&gt;</button>
+              <div class="mermaidDiagramContent">
+                <div class="mermaidDiagramError">
+                  <span class="mermaidDiagramErrorIcon">&#9888;</span>
+                  <div class="mermaidDiagramErrorMessage">Parse error on line 1:
+this is invalid mermaid syntax
+^
+Expecting 'SEMI', 'NEWLINE', 'EOF', got 'ALPHA'</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Loading State</div>
+          <div class="showcase-example">
+            <div class="mermaidDiagram">
+              <button class="mermaidDiagramToggle" title="Toggle code view">&lt;/&gt;</button>
+              <div class="mermaidDiagramContent">
+                <div class="mermaidDiagramLoading">Rendering diagram...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Static Placeholder (no renderer)</div>
+          <div class="showcase-example">
+            <div class="mermaidDiagram">
+              <div class="mermaidDiagramContent">
+                <pre class="mermaidDiagramPlaceholder">graph LR
+    Input --> Process --> Output</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: BLOCKQUOTES -->
+      <!-- ================================================================ -->
+      <section id="blockquotes" class="showcase-section">
+        <div class="showcase-section-title">Blockquotes</div>
+        
+        <blockquote>
+          <p>This is a blockquote. It can contain <strong>bold</strong>, <em>italic</em>, and even <span class="wikiLink resolved">[[wiki-links]]</span>.</p>
+        </blockquote>
+
+        <blockquote>
+          <p>Multi-paragraph blockquote:</p>
+          <p>Second paragraph with <code>inline code</code> example.</p>
+        </blockquote>
+      </section>
+
+      <hr>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: LISTS -->
+      <!-- ================================================================ -->
+      <section id="lists" class="showcase-section">
+        <div class="showcase-section-title">Lists</div>
+        
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Unordered List</div>
+          <ul>
+            <li>First item</li>
+            <li>Second item with <span class="wikiLink resolved">[[wiki-link]]</span></li>
+            <li>Third item with <code>inline code</code></li>
+            <li>Nested list:
+              <ul>
+                <li>Nested item 1</li>
+                <li>Nested item 2</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Ordered List</div>
+          <ol>
+            <li>Read <span class="wikiLink resolved">[[welcome]]</span></li>
+            <li>Check <span class="wikiLink resolved">[[features]]</span></li>
+            <li>Explore <span class="wikiLink resolved">[[tips-and-tricks]]</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <hr>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: CODE -->
+      <!-- ================================================================ -->
+      <section id="code" class="showcase-section">
+        <div class="showcase-section-title">Code</div>
+        
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Inline Code</div>
+          <p>Use <code>[[note]]</code> for wiki links and <code>![[note]]</code> for transclusions.</p>
+          <p>Variable names like <code>isProgrammaticUpdate</code> and functions like <code>handleWikiLinkClick()</code>.</p>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Fenced Code Block</div>
+          <pre><code>function greet(name: string): string {
+  return `Hello, ${name}!`;
+}
+
+const result = greet('World');
+console.log(result); // Hello, World!</code></pre>
+        </div>
+      </section>
+
+      <hr>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: LINKS -->
+      <!-- ================================================================ -->
+      <section id="links" class="showcase-section">
+        <div class="showcase-section-title">Standard Markdown Links</div>
+        
+        <p>Visit <a href="https://example.com">Example.com</a> for more information.</p>
+        <p>Check out the <a href="https://milkdown.dev">Milkdown documentation</a> and <a href="https://prosemirror.net">ProseMirror guide</a>.</p>
+      </section>
+
+      <hr>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: HTML ELEMENTS -->
+      <!-- ================================================================ -->
+      <section id="html-elements" class="showcase-section">
+        <div class="showcase-section-title">HTML Inline Elements</div>
+        
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Images</div>
+          <div class="showcase-example">
+            <div class="showcase-example-label">HTML Image with Dimensions (300x200)</div>
+            <img src="http://glassthought.com/assets/images/thoughts-words-actions-habits-character-1.png" width="300" height="200" alt="Placeholder image with dimensions">
+          </div>
+          <div class="showcase-example">
+            <div class="showcase-example-label">HTML Image without Dimensions (natural size)</div>
+            <img src="http://glassthought.com/assets/images/thoughts-words-actions-habits-character-1.png" alt="Placeholder without dimensions" style="max-width: 400px;">
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Line Breaks</div>
+          <div class="showcase-example">
+            <p>Line one<br>Line two<br>Line three</p>
+            <p>First line<br><br>Third line (after empty line)</p>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Highlight Mark</div>
+          <div class="showcase-example">
+            <p>This is <mark>highlighted text</mark> in a paragraph.</p>
+            <p>Multiple highlights: <mark>first</mark> and <mark>second</mark> and <mark>third</mark>.</p>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Insert/Underline Mark</div>
+          <div class="showcase-example">
+            <p>This is <ins>inserted text</ins> (underlined).</p>
+            <p>Using u tag: <u>underlined text</u> (renders same as ins).</p>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Keyboard Mark</div>
+          <div class="showcase-example">
+            <p>Press <kbd>Ctrl</kbd>+<kbd>C</kbd> to copy, <kbd>Ctrl</kbd>+<kbd>V</kbd> to paste.</p>
+            <p>Use <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> to open command palette.</p>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Subscript (Chemical Formulas)</div>
+          <div class="showcase-example">
+            <p>Water: H<sub>2</sub>O</p>
+            <p>Carbon dioxide: CO<sub>2</sub></p>
+            <p>Sulfuric acid: H<sub>2</sub>SO<sub>4</sub></p>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Superscript (Exponents)</div>
+          <div class="showcase-example">
+            <p>10<sup>3</sup> = 1000</p>
+            <p>E = mc<sup>2</sup></p>
+            <p>x<sup>2</sup> + y<sup>2</sup> = z<sup>2</sup></p>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Combined Sub and Sup</div>
+          <div class="showcase-example">
+            <p>Isotope notation: <sup>14</sup>C (Carbon-14)</p>
+            <p>A<sub>i</sub><sup>2</sup> (indexed and squared)</p>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Combined Marks</div>
+          <div class="showcase-example">
+            <p><mark><ins>Highlighted and underlined</ins></mark></p>
+            <p><kbd><mark>Highlighted keyboard</mark></kbd></p>
+            <p><mark><strong>Bold inside mark</strong></mark></p>
+            <p><ins><em>Italic inside ins</em></ins></p>
+            <p><sub><strong>Bold subscript</strong></sub></p>
+          </div>
+        </div>
+      </section>
+
+      <hr>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TABLE CONTROLS -->
+      <!-- ================================================================ -->
+      <section id="table-controls" class="showcase-section">
+        <div class="showcase-section-title">Table Controls (Visual Reference)</div>
+        
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Add Row/Column Buttons</div>
+          <div class="showcase-example">
+            <p style="font-size: 0.85em; color: var(--thorg-editor-text-muted); margin-bottom: 1em;">These controls appear on hover in the live editor</p>
+            <div style="display: flex; gap: 2rem; align-items: flex-start;">
+              <!-- Add Row Control -->
+              <div>
+                <div class="showcase-item-label">Add Row (below table)</div>
+                <div class="thorg-table-add-row" style="position: relative; width: 150px;">
+                  <button class="thorg-table-add-btn">+</button>
+                </div>
+              </div>
+              <!-- Add Column Control -->
+              <div>
+                <div class="showcase-item-label">Add Column (right side)</div>
+                <div class="thorg-table-add-col" style="position: relative; height: 80px;">
+                  <button class="thorg-table-add-btn">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: HORIZONTAL RULE -->
+      <!-- ================================================================ -->
+      <section class="showcase-section">
+        <div class="showcase-section-title">Horizontal Rule</div>
+        <p>Text before the rule.</p>
+        <hr>
+        <p>Text after the rule.</p>
+      </section>
+
+      <hr>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: COMBINED EXAMPLE - REALISTIC DOCUMENT -->
+      <!-- ================================================================ -->
+      <section id="combined-example" class="showcase-section">
+        <div class="showcase-section-title">Combined Example: Realistic Document</div>
+        <p style="color: var(--thorg-editor-text-muted); margin-bottom: 1.5rem;">
+          This section shows how elements look together in a realistic document layout.
+        </p>
+
+        <!-- Simulated document container with tighter spacing -->
+        <div class="editor-preview" style="background: var(--thorg-editor-background); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--thorg-editor-transclusion-border);">
+
+          <h1>Project Documentation</h1>
+
+          <p>Welcome to the <strong>Thorg PKM</strong> system. This guide covers the essential concepts you need to get started. For detailed setup, see [[getting-started]] or check [[features|the full feature list]].</p>
+
+          <h2>Quick Reference Table</h2>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Element</th>
+                <th>Syntax</th>
+                <th>Example</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Wiki Link</td>
+                <td><code>[[note-name]]</code></td>
+                <td><a class="wikiLink resolved" href="#">[[welcome]]</a></td>
+              </tr>
+              <tr>
+                <td>Aliased Link</td>
+                <td><code>[[note|display]]</code></td>
+                <td><a class="wikiLink resolved" href="#">display text</a></td>
+              </tr>
+              <tr>
+                <td>Transclusion</td>
+                <td><code>![[note-name]]</code></td>
+                <td><em>embeds content</em></td>
+              </tr>
+              <tr>
+                <td>Keyboard</td>
+                <td><code>&lt;kbd&gt;</code></td>
+                <td><kbd>Ctrl</kbd>+<kbd>S</kbd></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h2>Chemistry Notes</h2>
+
+          <p>Common compounds include water (H<sub>2</sub>O), carbon dioxide (CO<sub>2</sub>), and sulfuric acid (H<sub>2</sub>SO<sub>4</sub>). The reaction rate is proportional to 10<sup>-3</sup> mol/L.</p>
+
+          <blockquote>
+            <p><strong>Note:</strong> Always use <mark>proper safety equipment</mark> when handling chemicals. Press <kbd>Esc</kbd> to cancel any operation.</p>
+          </blockquote>
+
+          <h3>Related Resources</h3>
+
+          <p>These links connect to related notes: <a class="wikiLink resolved" href="#">[[chemistry-basics]]</a>, <a class="wikiLink resolved" href="#">[[lab-safety]]</a>, and <a class="wikiLink broken" href="#">[[advanced-topics]]</a> <span style="color: var(--thorg-editor-error-color); font-size: 0.85em;">(create)</span>.</p>
+
+          <!-- Embedded transclusion -->
+          <div class="standardTransclusion resolved">
+            <div class="standardTransclusionHeader">
+              <div class="standardTransclusionLineLeft"></div>
+              <a class="standardTransclusionSourcePill" href="#">lab-safety</a>
+              <div class="standardTransclusionHeaderLine"></div>
+            </div>
+            <div class="standardTransclusionContent">
+              <h2>Lab Safety Guidelines</h2>
+              <ul>
+                <li>Always wear <ins>protective goggles</ins></li>
+                <li>Keep chemicals in <mark>labeled containers</mark></li>
+                <li>Know the location of <a class="wikiLink resolved" href="#">[[emergency-exits]]</a></li>
+              </ul>
+            </div>
+          </div>
+
+          <h2>Code Examples</h2>
+
+          <p>Use the <code>initialize()</code> function to set up the environment. The full implementation:</p>
+
+          <pre><code>function initialize(config) {
+  const settings = parseConfig(config);
+  return new ThorgInstance(settings);
+}</code></pre>
+
+          <p>For configuration options, see [[config-reference]] or the <a href="#">official documentation</a>.</p>
+
+          <hr>
+
+          <h2>Diagram Overview</h2>
+
+          <!-- Mermaid placeholder -->
+          <div class="mermaidDiagram rendered">
+            <button class="mermaidDiagramToggle" title="Toggle code view">✎</button>
+            <div class="mermaidDiagramContent">
+              <div class="mermaidDiagramSvg">
+                <svg width="280" height="120" viewBox="0 0 280 120">
+                  <rect x="10" y="10" width="80" height="40" rx="5" fill="#5eb3d1" opacity="0.3" stroke="#5eb3d1"/>
+                  <text x="50" y="35" text-anchor="middle" fill="#d8dee9" font-size="12">Input</text>
+                  <path d="M95 30 L125 30" stroke="#88c0d0" stroke-width="2" marker-end="url(#arrow)"/>
+                  <rect x="130" y="10" width="80" height="40" rx="5" fill="#9b7ed9" opacity="0.3" stroke="#9b7ed9"/>
+                  <text x="170" y="35" text-anchor="middle" fill="#d8dee9" font-size="12">Process</text>
+                  <path d="M215 30 L245 30" stroke="#88c0d0" stroke-width="2"/>
+                  <rect x="190" y="70" width="80" height="40" rx="5" fill="#e0976b" opacity="0.3" stroke="#e0976b"/>
+                  <text x="230" y="95" text-anchor="middle" fill="#d8dee9" font-size="12">Output</text>
+                  <path d="M170 55 L170 70 L190 90" stroke="#88c0d0" stroke-width="2" fill="none"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <h2>Task List</h2>
+
+          <ol>
+            <li>Review the <a class="wikiLink resolved" href="#">[[getting-started]]</a> guide</li>
+            <li>Configure your workspace settings
+              <ul>
+                <li>Set up <code>config.json</code></li>
+                <li>Enable wiki-link resolution</li>
+              </ul>
+            </li>
+            <li>Test with sample content from <a class="wikiLink resolved" href="#">[[examples]]</a></li>
+          </ol>
+
+        </div>
+      </section>
+
+      <hr>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: DENSE ELEMENT GRID -->
+      <!-- ================================================================ -->
+      <section id="dense-grid" class="showcase-section">
+        <div class="showcase-section-title">Dense Element Grid</div>
+        <p style="color: var(--thorg-editor-text-muted); margin-bottom: 1.5rem;">
+          Side-by-side comparison of element variations.
+        </p>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+
+          <!-- Wiki Link States -->
+          <div class="editor-preview" style="background: var(--thorg-editor-background); padding: 1rem; border-radius: 6px;">
+            <h3 style="margin-top: 0;">Wiki Link States</h3>
+            <p>
+              <a class="wikiLink resolved" href="#">[[resolved]]</a> ·
+              <a class="wikiLink loading" href="#">[[loading]]</a> ·
+              <a class="wikiLink broken" href="#">[[broken]]</a> ·
+              <a class="wikiLink error" href="#">[[error]]</a>
+            </p>
+            <p>With alias: <a class="wikiLink resolved" href="#">custom text</a></p>
+          </div>
+
+          <!-- Text Formatting -->
+          <div class="editor-preview" style="background: var(--thorg-editor-background); padding: 1rem; border-radius: 6px;">
+            <h3 style="margin-top: 0;">Text Formatting</h3>
+            <p>
+              <strong>bold</strong> · <em>italic</em> · <code>code</code> ·
+              <mark>highlight</mark> · <ins>underline</ins>
+            </p>
+            <p>
+              <kbd>Key</kbd> · H<sub>2</sub>O · x<sup>2</sup> · <a href="#">link</a>
+            </p>
+          </div>
+
+          <!-- Transclusion Levels -->
+          <div class="editor-preview" style="background: var(--thorg-editor-background); padding: 1rem; border-radius: 6px;">
+            <h3 style="margin-top: 0;">Transclusion Accent Tiers</h3>
+            <div class="standardTransclusion resolved" style="margin: 0.5rem 0; padding: 8px 10px;">
+              <div class="standardTransclusionHeader" style="margin-bottom: 6px;">
+                <div class="standardTransclusionLineLeft"></div>
+                <a class="standardTransclusionSourcePill" href="#">level-1</a>
+                <div class="standardTransclusionHeaderLine"></div>
+              </div>
+              <div class="standardTransclusionContent" style="font-size: 0.9em;">Level 1 (cyan)</div>
+            </div>
+            <div class="standardTransclusion level-2 resolved" style="margin: 0.5rem 0; padding: 8px 10px;">
+              <div class="standardTransclusionHeader" style="margin-bottom: 6px;">
+                <div class="standardTransclusionLineLeft"></div>
+                <a class="standardTransclusionSourcePill" href="#">level-2</a>
+                <div class="standardTransclusionHeaderLine"></div>
+              </div>
+              <div class="standardTransclusionContent" style="font-size: 0.9em;">Level 2 (purple)</div>
+            </div>
+            <div class="standardTransclusion level-3 resolved" style="margin: 0.5rem 0; padding: 8px 10px;">
+              <div class="standardTransclusionHeader" style="margin-bottom: 6px;">
+                <div class="standardTransclusionLineLeft"></div>
+                <a class="standardTransclusionSourcePill" href="#">level-3</a>
+                <div class="standardTransclusionHeaderLine"></div>
+              </div>
+              <div class="standardTransclusionContent" style="font-size: 0.9em;">Level 3+ (orange)</div>
+            </div>
+          </div>
+
+          <!-- Table Mini -->
+          <div class="editor-preview" style="background: var(--thorg-editor-background); padding: 1rem; border-radius: 6px;">
+            <h3 style="margin-top: 0;">Compact Table</h3>
+            <table>
+              <thead>
+                <tr><th>Key</th><th>Value</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>name</code></td><td>Thorg</td></tr>
+                <tr><td><code>version</code></td><td>2.0</td></tr>
+                <tr><td><code>link</code></td><td><a class="wikiLink resolved" href="#">[[docs]]</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mermaid States -->
+          <div class="editor-preview" style="background: var(--thorg-editor-background); padding: 1rem; border-radius: 6px;">
+            <h3 style="margin-top: 0;">Mermaid States</h3>
+            <div class="mermaidDiagram rendered" style="margin: 0.5rem 0;">
+              <div class="mermaidDiagramContent" style="padding: 8px; min-height: 40px;">
+                <div class="mermaidDiagramSvg" style="font-size: 0.85em; color: var(--thorg-editor-text-secondary);">✓ Rendered</div>
+              </div>
+            </div>
+            <div class="mermaidDiagram error" style="margin: 0.5rem 0;">
+              <div class="mermaidDiagramContent" style="padding: 8px; min-height: 40px;">
+                <div class="mermaidDiagramError" style="padding: 6px; font-size: 0.85em;">
+                  <span class="mermaidDiagramErrorIcon">⚠</span>
+                  <span>Syntax error</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Images Compact -->
+          <div class="editor-preview" style="background: var(--thorg-editor-background); padding: 1rem; border-radius: 6px;">
+            <h3 style="margin-top: 0;">Image Sizing</h3>
+            <p style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+              <img src="http://glassthought.com/assets/images/thoughts-words-actions-habits-character-1.png" width="60" height="40" alt="60x40" style="border-radius: 4px;">
+              <img src="http://glassthought.com/assets/images/thoughts-words-actions-habits-character-1.png" width="100" height="67" alt="100x67" style="border-radius: 4px;">
+              <img src="http://glassthought.com/assets/images/thoughts-words-actions-habits-character-1.png" width="140" height="93" alt="140x93" style="border-radius: 4px;">
+            </p>
+          </div>
+
+        </div>
+      </section>
+
+      <hr>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: KEY TRIO - Wiki Links + Transclusions + Tables -->
+      <!-- ================================================================ -->
+      <section id="key-trio" class="showcase-section">
+        <div class="showcase-section-title">Key Trio: Wiki Links + Transclusions + Tables</div>
+        <p style="color: var(--thorg-editor-text-muted); margin-bottom: 1.5rem;">
+          The three core PKM elements shown together in one view.
+        </p>
+
+        <div class="editor-preview" style="background: var(--thorg-editor-background); padding: 1.5rem; border-radius: 8px; border: 1px solid var(--thorg-editor-transclusion-border);">
+
+          <h2 style="margin-top: 0;">Meeting Notes</h2>
+
+          <p>Discussion with <a class="wikiLink resolved" href="#">[[team-alpha]]</a> about the <a class="wikiLink resolved" href="#">[[q1-roadmap]]</a>. Follow up on <a class="wikiLink broken" href="#">[[action-items]]</a> <span style="color: var(--thorg-editor-error-color); font-size: 0.85em;">(create)</span>.</p>
+
+          <!-- Table with wiki-links -->
+          <table>
+            <thead>
+              <tr>
+                <th>Topic</th>
+                <th>Owner</th>
+                <th>Status</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><a class="wikiLink resolved" href="#">[[auth-system]]</a></td>
+                <td>Alice</td>
+                <td><mark>In Progress</mark></td>
+                <td>See <a class="wikiLink resolved" href="#">[[auth-spec]]</a></td>
+              </tr>
+              <tr>
+                <td><a class="wikiLink resolved" href="#">[[api-design]]</a></td>
+                <td>Bob</td>
+                <td>Complete</td>
+                <td>Reviewed in <a class="wikiLink resolved" href="#">[[design-review]]</a></td>
+              </tr>
+              <tr>
+                <td><a class="wikiLink broken" href="#">[[mobile-app]]</a></td>
+                <td>TBD</td>
+                <td><span style="color: var(--thorg-editor-error-color);">Blocked</span></td>
+                <td>Waiting on <a class="wikiLink resolved" href="#">[[budget-approval]]</a></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>Key Decision</h3>
+
+          <!-- Transclusion -->
+          <div class="standardTransclusion resolved">
+            <div class="standardTransclusionHeader">
+              <div class="standardTransclusionLineLeft"></div>
+              <a class="standardTransclusionSourcePill" href="#">auth-spec</a>
+              <div class="standardTransclusionHeaderLine"></div>
+            </div>
+            <div class="standardTransclusionContent">
+              <h3 style="margin-top: 0;">Authentication Specification</h3>
+              <p>Use OAuth 2.0 with PKCE flow. Token refresh handled by <a class="wikiLink resolved" href="#">[[token-service]]</a>.</p>
+              <table>
+                <thead>
+                  <tr><th>Endpoint</th><th>Method</th><th>Auth</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>/login</code></td><td>POST</td><td>None</td></tr>
+                  <tr><td><code>/refresh</code></td><td>POST</td><td>Refresh Token</td></tr>
+                  <tr><td><code>/user</code></td><td>GET</td><td>Bearer</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <h3>Related Documents</h3>
+
+          <ul>
+            <li><a class="wikiLink resolved" href="#">[[team-alpha]]</a> - Team overview and contacts</li>
+            <li><a class="wikiLink resolved" href="#">[[q1-roadmap]]</a> - Quarterly planning document</li>
+            <li><a class="wikiLink resolved" href="#">[[architecture-decisions]]</a> - ADR index</li>
+          </ul>
+
+          <!-- Nested transclusion example -->
+          <div class="standardTransclusion level-2 resolved">
+            <div class="standardTransclusionHeader">
+              <div class="standardTransclusionLineLeft"></div>
+              <a class="standardTransclusionSourcePill" href="#">architecture-decisions</a>
+              <div class="standardTransclusionHeaderLine"></div>
+            </div>
+            <div class="standardTransclusionContent">
+              <p><strong>ADR-001:</strong> Use <a class="wikiLink resolved" href="#">[[postgres]]</a> for primary storage</p>
+              <p><strong>ADR-002:</strong> Implement <a class="wikiLink resolved" href="#">[[event-sourcing]]</a> for audit trail</p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+</body>
+</html>

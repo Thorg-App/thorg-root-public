@@ -1,0 +1,13 @@
+---
+description: Instructions for building the ThorgDev CLI project.
+---
+
+## Building the ThorgDev CLI
+
+Within the directory `[${THORG_KOTLIN_JVM_ROOT:?}/thorgDevCli]`, run the following Gradle command:
+
+```bash
+./gradlew build
+```
+
+

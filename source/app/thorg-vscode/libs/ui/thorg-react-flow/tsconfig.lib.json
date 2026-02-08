@@ -1,0 +1,28 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    // --- Crucial for Project References ---
+    "composite": true,
+    "outDir": "./dist",
+    "rootDir": "./src",
+
+    // --- React / JSX Specific ---
+    "jsx": "react-jsx",
+
+    // Override base lib to include DOM for React/Webview context
+    "lib": ["ES2022", "DOM"],
+    "baseUrl": ".",
+    "paths": {
+      "@thorg/core-data-only": ["../../core-shared/thorg-core-data-only-ts/dist/index"],
+      "@thorg/core-shared": ["../../core-shared/thorg-core-shared-ts/dist/index"],
+      "thorg_thorg-react-primitives": ["../thorg-react-primitives/dist/index"]
+    }
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "src/**/*.test.ts", "src/**/*.test.tsx"],
+  "references": [
+    { "path": "../../core-shared/thorg-core-data-only-ts" },
+    { "path": "../../core-shared/thorg-core-shared-ts" },
+    { "path": "../thorg-react-primitives/tsconfig.lib.json" }
+  ]
+}

@@ -1,0 +1,11 @@
+# Build artifacts (TypeScript compilation output)
+src/**/*.js
+src/**/*.js.map
+src/**/*.d.ts
+src/**/*.d.ts.map
+
+# Logs
+*.log
+
+# Node
+node_modules/

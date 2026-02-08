@@ -1,0 +1,24 @@
+next line is going to have 3 new lines that we want to keep
+
+
+
+pre-conflict-common-line-2
+<<<<<<< HEAD
+conflict-1-ours-line-1
+conflict-1-ours-line-2
+=======
+conflict-1-theirs-line-1
+conflict-1-theirs-line-2
+>>>>>>> commit-hash
+
+middle-common-line-1
+middle-common-line-2
+
+
+<<<<<<< HEAD
+conflict-2-ours-line-1
+conflict-2-ours-line-2
+=======
+conflict-2-theirs-line-1
+>>>>>>> commit-hash
+common-end

@@ -1,0 +1,620 @@
+---
+description: React rules for typescript files.
+globs: *.tsx
+---
+### React
+
+### React Specific Rules
+
+These rules are designed to guide React development, promoting maintainable, scalable, and performant applications. They build upon the general TypeScript principles already established, with a particular focus on component design and state management.
+
+### 1. Single Responsibility Principle (SRP) for React Components
+
+**What:**
+Each React component should have a single, well-defined responsibility and, ideally, only one reason to change. Decompose complex components into smaller, focused, and reusable child components. This applies to:
+    *   **Presentation:** A component might be solely responsible for rendering a piece of UI based on props.
+    *   **State Logic:** A component (or custom hook) might manage a specific piece of state and the logic to update it.
+    *   **User Interaction:** A component might handle specific user interactions for a UI element.
+    *   **Data Fetching/Orchestration:** Container components or custom hooks can be responsible for fetching data and passing it to presentational components, or orchestrating interactions between multiple child components.
+
+Avoid components that try to do too much (e.g., fetching data, managing complex local state for multiple unrelated features, handling all user interactions, and rendering a large, complex UI structure all in one file).
+
+**Why:**
+Adhering to SRP for components leads to:
+*   **Improved Maintainability:** Smaller, focused components are easier to understand, debug, modify, and refactor. Changes related to one responsibility are less likely to break others.
+*   **Enhanced Reusability:** Components with a single responsibility are more likely to be reusable in different parts of the application or even in other projects.
+*   **Better Testability:** It's simpler to write unit tests for components that do one thing well.
+*   **Clearer Component Hierarchy:** Promotes a more organized and understandable application structure.
+*   **Easier Collaboration:** Team members can work on different focused components with fewer conflicts.
+
+**Example (Decomposition):**
+
+**Violation of SRP (Too many responsibilities) ❌:**
+
+```tsx
+// UserProfilePage.tsx - Handles everything
+function UserProfilePage({ userId }: { userId: string }) {
+  const [user, setUser] = useState(null);
+  const [settings, setSettings] = useState({});
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    // 1. Data fetching for user
+    fetch(`/api/users/${userId}`)
+      .then(res => res.json())
+      .then(setUser)
+      .catch(setError)
+      .finally(() => setIsLoading(false));
+    // 2. Data fetching for settings (could be separate)
+    fetch(`/api/users/${userId}/settings`)
+      .then(res => res.json())
+      .then(setSettings);
+  }, [userId]);
+
+  const handleSettingChange = (settingName, value) => {
+    // 3. Settings update logic
+    setSettings(prev => ({ ...prev, [settingName]: value }));
+    // API call to save settings...
+  };
+
+  if (isLoading) return <Spinner />;
+  if (error) return <ErrorMessage message={error.message} />;
+  if (!user) return null;
+
+  return (
+    <div>
+      {/* 4. User details presentation */}
+      <h1>{user.name}</h1>
+      <p>{user.email}</p>
+      <img src={user.avatarUrl} alt={user.name} />
+
+      {/* 5. Settings form presentation and interaction */}
+      <h2>Settings</h2>
+      <form>
+        <label>Theme:
+          <select value={settings.theme} onChange={e => handleSettingChange('theme', e.target.value)}>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+        {/* ... more settings ... */}
+      </form>
+    </div>
+  );
+}
+```
+
+**Adhering to SRP (Responsibilities separated) ✅:**
+
+```tsx
+// hooks/useUserData.ts - Responsibility: Fetch user data
+function useUserData(userId: string) {
+  const [user, setUser] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+  useEffect(() => { /* ... fetch user data ... */ }, [userId]);
+  return { user, isLoading, error };
+}
+
+// hooks/useUserSettings.ts - Responsibility: Fetch and manage user settings
+function useUserSettings(userId: string) {
+  const [settings, setSettings] = useState({});
+  useEffect(() => { /* ... fetch settings ... */ }, [userId]);
+  const updateSetting = (name, value) => { /* ... update logic and API call ... */ };
+  return { settings, updateSetting };
+}
+
+// components/UserDetailsDisplay.tsx - Responsibility: Display user details
+function UserDetailsDisplay({ user }: { user: User }) {
+  return (
+    <div>
+      <h1>{user.name}</h1>
+      <p>{user.email}</p>
+      <img src={user.avatarUrl} alt={user.name} />
+    </div>
+  );
+}
+
+// components/UserSettingsForm.tsx - Responsibility: Display and handle settings form
+function UserSettingsForm({ settings, onSettingChange }: { settings: Settings, onSettingChange: (name, value) => void }) {
+  return (
+    <form>
+      <h2>Settings</h2>
+      <label>Theme:
+        <select value={settings.theme} onChange={e => onSettingChange('theme', e.target.value)}>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+      {/* ... more settings ... */}
+    </form>
+  );
+}
+
+// pages/UserProfilePage.tsx - Responsibility: Orchestrate child components and hooks
+function UserProfilePage({ userId }: { userId: string }) {
+  const { user, isLoading: userLoading, error: userError } = useUserData(userId);
+  const { settings, updateSetting } = useUserSettings(userId); // Assuming settings also have loading/error states handled within the hook
+
+  if (userLoading) return <Spinner />;
+  if (userError) return <ErrorMessage message={userError.message} />;
+  if (!user) return null;
+
+  return (
+    <div>
+      <UserDetailsDisplay user={user} />
+      {settings && <UserSettingsForm settings={settings} onSettingChange={updateSetting} />}
+    </div>
+  );
+}
+```
+
+---
+
+### 2. Component Composition and Reusability
+
+**What:**
+Favor composition over inheritance to build UIs. Create small, reusable components that can be combined to form more complex UIs. Design components to be configurable through props. Think of components as functions: they take props and return UI.
+
+**Why:**
+Leads to a flexible, scalable, and maintainable codebase. Reusable components reduce duplication (DRY), accelerate development, and are easier to test in isolation.
+
+**Example:**
+
+```tsx
+// Generic Button component
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'primary' | 'secondary' | 'danger';
+  size?: 'small' | 'medium' | 'large';
+}
+
+export function Button({ children, variant = 'primary', size = 'medium', className, ...props }: ButtonProps) {
+  const baseStyle = "font-bold py-2 px-4 rounded";
+  const variantStyle = {
+    primary: "bg-blue-500 hover:bg-blue-700 text-white",
+    secondary: "bg-gray-500 hover:bg-gray-700 text-white",
+    danger: "bg-red-500 hover:bg-red-700 text-white",
+  }[variant];
+  const sizeStyle = { /* ... styles for different sizes ... */ }[size];
+
+  return (
+    <button className={`${baseStyle} ${variantStyle} ${sizeStyle} ${className || ''}`} {...props}>
+      {children}
+    </button>
+  );
+}
+
+// Usage:
+// <Button onClick={handleSubmit}>Submit</Button>
+// <Button variant="danger" size="small" onClick={handleDelete}>Delete</Button>
+```
+
+---
+
+### 3. Props Best Practices
+
+**What:**
+*   **Explicit Prop Types:** Always define clear and explicit prop types using TypeScript interfaces or types. Mark props as `readonly` where appropriate (aligns with "Favor Immutability").
+*   **Immutability:** Treat props as immutable within the component. Do not try to modify them directly.
+*   **Pass Only Necessary Props:** Avoid passing down unnecessary props.
+*   **Prop Drilling:** For deeply nested data, avoid excessive prop drilling. Consider React Context, Zustand, or other state management solutions.
+*   **Destructure Props:** Destructure props at the beginning of your component for readability and easier access.
+*   **Boolean Props:** For boolean props, prefer explicit values (`<MyComponent isVisible={true} />`) over just the presence of the prop (`<MyComponent isVisible />`) if the prop's type is `boolean`. If the prop is truly optional and its presence implies true, type it as `boolean | undefined`.
+
+**Why:**
+Enhances type safety, component predictability, and maintainability. Prevents unintended side effects. Makes components easier to understand, use, and debug.
+
+**Example:**
+
+```tsx
+interface UserAvatarProps {
+  readonly user: {
+    readonly id: string;
+    readonly name: string;
+    readonly avatarUrl?: string;
+  };
+  readonly size?: 'small' | 'medium' | 'large';
+  readonly onClick?: (userId: string) => void;
+}
+
+export function UserAvatar({ user, size = 'medium', onClick }: UserAvatarProps) {
+  const { id, name, avatarUrl } = user; // Destructuring
+
+  const handleClick = () => {
+    onClick?.(id); // Optional chaining for callback
+  };
+
+  // Cannot do: user.name = "New Name"; // Props are readonly
+
+  return (
+    <div className={`avatar avatar-${size}`} onClick={handleClick}>
+      {avatarUrl ? <img src={avatarUrl} alt={name} /> : <DefaultAvatarIcon />}
+      <span>{name}</span>
+    </div>
+  );
+}
+```
+
+---
+
+### 4. State Management Strategy
+
+**What:**
+*   **Local State (`useState`, `useReducer`):** Use `useState` for simple, local component state. Employ `useReducer` for more complex state logic, especially when the next state depends on the previous state or when state updates are intricate.
+*   **Lifting State Up:** When multiple components need to share or manipulate the same state, lift the state up to their nearest common ancestor.
+*   **Global/Cross-Cutting State:**
+    *   **React Context:** Suitable for low-frequency updates and data that doesn't change often (e.g., theme, user authentication status). Be mindful of performance implications as consumers re-render when context value changes.
+    *   **State Management Libraries (Zustand, Jotai, Redux, etc.):** For more complex global state, frequent updates, or when needing more advanced features like middleware, selectors, and devtools. Choose based on project needs and team familiarity.
+*   **Derived State:** Avoid storing state that can be calculated from existing props or state. Compute it during rendering or use `useMemo` if the calculation is expensive.
+
+**Why:**
+A clear state management strategy is crucial for application predictability, maintainability, and performance. Choosing the right tool for the scope of the state (local vs. global) prevents unnecessary complexity or performance bottlenecks.
+
+**Example (Lifting State & `useReducer` for complex local state):**
+
+```tsx
+// Complex local state with useReducer
+interface CounterState { count: number; }
+type CounterAction = { type: 'increment' } | { type: 'decrement' } | { type: 'reset' };
+
+function counterReducer(state: CounterState, action: CounterAction): CounterState {
+  switch (action.type) {
+    case 'increment': return { count: state.count + 1 };
+    case 'decrement': return { count: state.count - 1 };
+    case 'reset': return { count: 0 };
+    default: throw new Error("Unknown action");
+  }
+}
+
+function Counter() {
+  const [state, dispatch] = useReducer(counterReducer, { count: 0 });
+  return (
+    <>
+      Count: {state.count}
+      <button onClick={() => dispatch({ type: 'increment' })}>+</button>
+      <button onClick={() => dispatch({ type: 'decrement' })}>-</button>
+      <button onClick={() => dispatch({ type: 'reset' })}>Reset</button>
+    </>
+  );
+}
+```
+
+---
+
+### 5. Effective Use of Hooks
+
+**What:**
+*   **Rules of Hooks:**
+    1.  Only call Hooks at the top level of your React functional components or custom Hooks.
+    2.  Only call Hooks from React functions (not regular JavaScript functions).
+*   **Custom Hooks (`useMyLogic`):** Extract component logic into reusable custom Hooks to share stateful logic between components. Custom Hooks should also follow SRP. Name them with the `use` prefix.
+*   **`useEffect` for Side Effects:**
+    *   Use for data fetching, subscriptions, manual DOM manipulations, logging, etc.
+    *   **Always provide a dependency array.** An empty array `[]` means the effect runs once after the initial render and cleans up on unmount. Dependencies `[var1, var2]` mean the effect re-runs if `var1` or `var2` change.
+    *   **Clean up effects:** Return a cleanup function from `useEffect` to prevent memory leaks (e.g., clear timers, unsubscribe).
+*   **`useLayoutEffect`:** Similar to `useEffect`, but fires synchronously after all DOM mutations. Use sparingly for tasks like measuring DOM elements.
+
+**Why:**
+Hooks enable powerful stateful logic reuse and separation of concerns without classes. Correct usage prevents bugs, ensures predictable behavior, and optimizes performance. Custom hooks are key to achieving SRP for logic.
+
+**Example (Custom Hook):**
+
+```tsx
+// hooks/useWindowWidth.ts
+import { useState, useEffect } from 'react';
+
+export function useWindowWidth(): number {
+  const [width, setWidth] = useState(window.innerWidth);
+
+  useEffect(() => {
+    const handleResize = () => setWidth(window.innerWidth);
+    window.addEventListener('resize', handleResize);
+    // Cleanup function
+    return () => window.removeEventListener('resize', handleResize);
+  }, []); // Empty dependency array: runs once on mount, cleans up on unmount
+
+  return width;
+}
+
+// Usage in a component:
+// function ResponsiveComponent() {
+//   const width = useWindowWidth();
+//   return <div>Window width is: {width}px</div>;
+// }
+```
+
+---
+
+### 6. Performance Optimization Strategies
+
+**What:**
+*   **`React.memo`:** For functional components, use `React.memo` as a higher-order component to memoize the component. React will skip rendering the component if its props have not changed. Provide a custom comparison function if shallow comparison is not sufficient.
+*   **`useCallback`:** Memoize callback functions passed to optimized child components (that use `React.memo` or `shouldComponentUpdate`). This prevents the child from re-rendering unnecessarily because the callback prop is a new function instance on every parent render.
+*   **`useMemo`:** Memoize the result of expensive calculations. The calculation will only re-run if one of its dependencies has changed.
+*   **Keys in Lists:** Always provide stable, unique `key` props when rendering lists of elements. Keys help React identify which items have changed, are added, or are removed, optimizing updates. Do not use array indices as keys if the list can be reordered or filtered.
+*   **Virtualization (Windowing):** For very long lists or tables, use libraries like `react-window` or `react-virtualized` to render only the visible items, significantly improving performance.
+*   **Lazy Loading Components:** Use `React.lazy` and `Suspense` to code-split your application and load components only when they are needed.
+
+**Why:**
+Optimizes rendering performance, leading to a smoother and more responsive user experience, especially in complex applications with frequent updates or large data sets.
+
+**Example (`React.memo` and `useCallback`):**
+
+```tsx
+interface ListItemProps {
+  readonly id: string;
+  readonly text: string;
+  readonly onRemove: (id: string) => void; // Callback prop
+}
+
+// ListItem.tsx - Optimized with React.memo
+const ListItem = React.memo(function ListItem({ id, text, onRemove }: ListItemProps) {
+  console.log(`Rendering ListItem: ${text}`);
+  return (
+    <li>
+      {text} <button onClick={() => onRemove(id)}>Remove</button>
+    </li>
+  );
+});
+
+// ParentList.tsx
+function ParentList({ items }: { items: Array<{id: string, text: string}> }) {
+  const [listItems, setListItems] = useState(items);
+
+  // Use useCallback to memoize onRemoveItem
+  // Without useCallback, a new function instance would be created on every ParentList render,
+  // causing ListItem to re-render even if its id and text haven't changed.
+  const handleRemoveItem = useCallback((itemId: string) => {
+    setListItems(currentItems => currentItems.filter(item => item.id !== itemId));
+  }, []); // No dependencies, so this function is memoized once
+
+  return (
+    <ul>
+      {listItems.map(item => (
+        <ListItem key={item.id} id={item.id} text={item.text} onRemove={handleRemoveItem} />
+      ))}
+    </ul>
+  );
+}
+```
+
+---
+
+### 7. Clear Conditional Rendering
+
+**What:**
+Employ clear and readable patterns for conditional rendering:
+*   **Ternary Operator (`condition ? <A /> : <B />`):** Good for simple if-else conditions directly in JSX.
+*   **Logical AND (`condition && <A />`):** Useful for rendering an element only if a condition is true.
+*   **`if/else` or `switch` Statements:** For more complex logic, perform it before the `return` statement, assigning JSX to variables.
+*   **Enum/Object Mapping:** For mapping states to components, an object lookup can be cleaner than multiple ternaries or `if/else if`.
+Avoid overly complex or deeply nested conditional logic directly within JSX. Extract to variables or helper functions if readability suffers.
+
+**Why:**
+Improves code readability and maintainability. Makes it easier to understand the different UI states a component can represent.
+
+**Example:**
+
+```tsx
+type Status = 'loading' | 'success' | 'error';
+
+interface DataLoaderProps<T> {
+  status: Status;
+  data?: T;
+  error?: Error;
+  renderData: (data: T) => React.ReactNode;
+}
+
+function DataLoader<T>({ status, data, error, renderData }: DataLoaderProps<T>) {
+  if (status === 'loading') {
+    return <Spinner />;
+  }
+
+  if (status === 'error' && error) {
+    return <ErrorMessage message={error.message} />;
+  }
+
+  if (status === 'success' && data) {
+    return <>{renderData(data)}</>; // Use fragment or direct return
+  }
+
+  return null; // Or some fallback UI for unexpected state
+}
+
+// Usage:
+// <DataLoader
+//   status={fetchStatus}
+//   data={userData}
+//   error={fetchError}
+//   renderData={(user) => <UserProfile user={user} />}
+// />
+```
+
+---
+
+### 8. Error Boundaries
+
+**What:**
+Use Error Boundaries to catch JavaScript errors in their child component tree, log these errors, and display a fallback UI. Error Boundaries are class components that define `static getDerivedStateFromError()` or `componentDidCatch()`. They do not catch errors in event handlers (use `try/catch`), async code, or errors in the error boundary itself.
+
+**Why:**
+Prevents a JavaScript error in one part of the UI from crashing the entire application. Improves application resilience and provides a better user experience by showing a graceful fallback.
+
+**Example:**
+
+```tsx
+// ErrorBoundary.tsx
+import React, { Component, ErrorInfo, ReactNode } from 'react';
+
+interface Props {
+  children: ReactNode;
+  fallbackUI?: ReactNode;
+}
+
+interface State {
+  hasError: boolean;
+  error?: Error;
+}
+
+class ErrorBoundary extends Component<Props, State> {
+  public state: State = {
+    hasError: false,
+  };
+
+  public static getDerivedStateFromError(error: Error): State {
+    return { hasError: true, error };
+  }
+
+  public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    // You can log the error to an error reporting service here
+    // e.g., out.error("Uncaught error in React component tree", new ValCaughtError(error), new Val(errorInfo.componentStack, "componentStack"));
+    console.error("Uncaught error:", error, errorInfo);
+  }
+
+  public render() {
+    if (this.state.hasError) {
+      return this.props.fallbackUI || <h1>Something went wrong.</h1>;
+    }
+    return this.props.children;
+  }
+}
+
+export default ErrorBoundary;
+
+// Usage in App.tsx or around specific features:
+// <ErrorBoundary fallbackUI={<CustomErrorFallback />}>
+//   <MyFeatureComponent />
+// </ErrorBoundary>
+```
+
+---
+
+### 9. Consistent File and Folder Structure
+
+**What:**
+Adopt a consistent and scalable file/folder structure for your React project. Common approaches include:
+*   **Feature-Based (or Domain-Based):** Group files related to a specific feature or domain together.
+    ```
+    src/
+    ├── features/
+    │   ├── UserProfile/
+    │   │   ├── components/
+    │   │   │   ├── UserProfileCard.tsx
+    │   │   │   └── UserSettingsForm.tsx
+    │   │   ├── hooks/
+    │   │   │   └── useUserProfile.ts
+    │   │   ├── UserProfilePage.tsx
+    │   │   └── index.ts  // Exports public API of the feature
+    │   └── ...
+    ```
+*   **Atomic Design Principles (Atoms, Molecules, Organisms, Templates, Pages):** Can be useful for larger design systems.
+*   **Colocation:** Keep closely related files together (e.g., `Component.tsx`, `Component.module.css`, `Component.test.tsx`, `Component.stories.tsx` in the same folder).
+*   **Shared Components/Hooks/Utils:** Have dedicated folders for globally shared entities.
+    ```
+    src/
+    ├── components/  // Globally reusable presentational components (Button, Input, Modal)
+    ├── hooks/       // Globally reusable custom hooks
+    ├── contexts/    // Shared React contexts
+    ├── utils/       // Utility functions
+    ├── services/    // API service integrations (aligns with Clean Architecture)
+    ```
+Use `index.ts` (barrel files) judiciously to simplify import paths, but be wary of circular dependencies or overly large barrels.
+
+**Why:**
+Improves project organization, navigability, and scalability. Makes it easier for team members to find code, understand relationships between files, and contribute effectively.
+
+---
+
+### 10. Accessibility (A11y) in React Components
+
+**What:** (Reinforces general A11y rule with React context)
+Ensure all React components are accessible by following WCAG guidelines:
+*   **Semantic HTML:** Use appropriate HTML5 elements (`<nav>`, `<button>`, `<article>`, `main`, etc.) for their intended purpose.
+*   **ARIA Attributes:** Use ARIA (Accessible Rich Internet Applications) attributes when semantic HTML is not sufficient to convey roles, states, and properties, especially for custom widgets.
+*   **Keyboard Navigation:** Ensure all interactive elements are focusable and operable via keyboard. Manage focus logically in dynamic UIs (e.g., modals, dropdowns).
+*   **Image `alt` Text:** Provide descriptive `alt` text for all images that convey information. For decorative images, use `alt=""`.
+*   **Form Labels:** Associate labels with form controls explicitly using `htmlFor` pointing to the control's `id`.
+*   **Color Contrast:** Ensure sufficient color contrast between text and background.
+*   **Testing:** Use tools like Axe, Lighthouse, and manual testing with screen readers (NVDA, VoiceOver, JAWS).
+
+**Why:**
+Makes your application usable by the widest possible audience, including people with disabilities. It's often a legal requirement and generally improves UX for all users.
+
+**Example:**
+
+```tsx
+interface SearchInputProps {
+  readonly label: string;
+  readonly value: string;
+  readonly onChange: (value: string) => void;
+}
+
+function SearchInput({ label, value, onChange }: SearchInputProps) {
+  const inputId = `search-input-${React.useId()}`; // Generate unique ID for accessibility
+
+  return (
+    <div>
+      <label htmlFor={inputId}>{label}</label>
+      <input
+        type="search"
+        id={inputId}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="Enter search term..."
+        aria-label={label} // Good for inputs without visible labels or for more context
+      />
+    </div>
+  );
+}
+```
+
+---
+
+### 11. Avoid Side Effects in Render Phase
+
+**What:**
+The render phase of a React component (the main body of a functional component or the `render` method of a class component) must be pure. This means it should not:
+*   Modify external variables or objects.
+*   Make API calls.
+*   Set up subscriptions.
+*   Directly manipulate the DOM outside of React's control.
+All side effects should be performed in `useEffect` (or `componentDidMount`/`componentDidUpdate`/`componentWillUnmount` for class components).
+
+**Why:**
+React may call the render phase multiple times for a single logical update (e.g., in Strict Mode, or due to concurrent rendering features). Side effects in the render phase can lead to unpredictable behavior, performance issues, inconsistent UI, and bugs that are hard to trace. Pure render functions make components easier to reason about and test.
+
+**Example:**
+
+```tsx
+// Bad: Side effect in render ❌
+function UserGreeting({ userId }: { userId: string }) {
+  // This API call will happen on every render, potentially multiple times.
+  // fetch(`/api/users/${userId}/log-view`); // Incorrect placement
+
+  return <h1>Hello, User {userId}!</h1>;
+}
+
+// Good: Side effect in useEffect ✅
+function UserGreetingWithLogging({ userId }: { userId: string }) {
+  useEffect(() => {
+    // API call moved to useEffect, runs after render and when userId changes.
+    const logView = async () => {
+      try {
+        // await fetch(`/api/users/${userId}/log-view`);
+        // out.infoNoWaiting("User view logged", new Val(userId, ValType.USER_ID));
+      } catch (error) {
+        // out.error("Failed to log user view", new ValCaughtError(error), new Val(userId, ValType.USER_ID));
+      }
+    };
+    logView();
+  }, [userId]); // Dependency array ensures it runs when userId changes
+
+  return <h1>Hello, User {userId}!</h1>;
+}
+```
+
+
+
+---
+

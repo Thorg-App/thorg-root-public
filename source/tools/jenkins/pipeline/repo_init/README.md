@@ -1,0 +1,1 @@
+While the other pipeline steps follow a similar pattern of using pre-sourced environment, the REPO initialization script is special as it doesn't have the same access to ready environment yet. Hence, it's split off into its directory. 

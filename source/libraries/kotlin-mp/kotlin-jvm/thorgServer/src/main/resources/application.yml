@@ -1,0 +1,47 @@
+micronaut:
+  application:
+    name: thorgServer
+  serde:
+    deserialization:
+      ignore-unknown: false
+  server:
+    # [Security-Only Allow traffic from Localhost](thorg://notes/45rfltfcclgyvn8p1l26025)
+    # @AnchorPoint("anchor_point.45rfltfcclgyvn8p1l26025")
+    #
+    # IMPORTANT: "host: 127.0.0.1" This is a security measure this must NOT be REMOVED.
+    host: 127.0.0.1
+
+    # [CORS (Cross-Origin Resource Sharing) configuration](thorg://notes/qr352uvl0oh1zitbuqzpa03)
+    # @AnchorPoint("anchor_point.qr352uvl0oh1zitbuqzpa03")
+    #
+    # http://127.0.0.1:8000 is for testing.
+    # "vscode-webview://.*" is for allowing VS Code webview to access the server.
+    cors:
+      enabled: true
+      configurations:
+        ui:
+          allowed-origins:
+            - http://127.0.0.1:8000
+          allowed-origins-regex:
+            - "vscode-webview://.*"
+          # Required for preflight OPTIONS requests to succeed
+          allowed-methods:
+            - GET
+            - POST
+            - OPTIONS
+          # Headers that can be sent in requests
+          allowed-headers:
+            - Content-Type
+            - Accept
+            - Cache-Control
+          # Needed for SSE - allows browser to access these response headers
+          expose-headers:
+            - Content-Type
+    netty:
+      # Short-circuit Netty event-loop shutdown
+      worker:
+        shutdown-quiet-period: 0ms
+        shutdown-timeout: 500ms
+      parent:
+        shutdown-quiet-period: 0ms
+        shutdown-timeout: 500ms

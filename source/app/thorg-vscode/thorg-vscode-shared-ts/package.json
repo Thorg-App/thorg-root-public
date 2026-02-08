@@ -1,0 +1,23 @@
+{
+  "name": "@thorg/vscode-shared",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Shared VSCode messaging infrastructure for Thorg",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@thorg/core-shared": "*"
+  },
+  "scripts": {
+    "clean": "rimraf dist tsconfig.tsbuildinfo",
+    "compile": "tsc -p .",
+    "watch": "tsc -p . --watch",
+    "test": "vitest run --config vitest.unittest.config.mts"
+  }
+}

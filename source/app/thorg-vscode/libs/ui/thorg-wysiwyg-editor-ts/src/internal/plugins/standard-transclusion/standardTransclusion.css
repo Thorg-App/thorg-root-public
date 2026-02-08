@@ -1,0 +1,332 @@
+/**
+ * Standard transclusion styles - Floating Card + Fade Triangle design.
+ *
+ * Base styles apply to all transclusions. State-specific styles (.loading,
+ * .resolved, .loopDetected, .notFound, .error) apply based on content state.
+ *
+ * Nesting depth is expressed via a scoped --accent CSS custom property,
+ * set per level class (level-2, level-3). All accent-dependent children
+ * reference var(--accent), so no per-level child overrides are needed (DRY).
+ *
+ * CSS variables from src/styling/editor-variables.css are used for theming.
+ */
+
+/* ==========================================================================
+ * Scoped Accent Variable (nesting depth tiers)
+ * ========================================================================== */
+
+.standardTransclusion {
+  --accent: var(--thorg-editor-transclusion-accent);
+}
+
+.standardTransclusion.level-2 {
+  --accent: var(--thorg-editor-transclusion-accent-secondary);
+  border-left-color: var(--thorg-editor-transclusion-accent-secondary);
+}
+
+.standardTransclusion.level-3 {
+  --accent: var(--thorg-editor-transclusion-accent-tertiary);
+  border-left-color: var(--thorg-editor-transclusion-accent-tertiary);
+}
+
+/* ==========================================================================
+ * Container Styles
+ * ========================================================================== */
+
+.standardTransclusion {
+  /* Display as block even though it's an inline node (for V1 simplicity) */
+  display: block;
+  position: relative;
+  border-top: var(--thorg-transclusion-border-top-width) solid var(--thorg-transclusion-border-top-color);
+  border-right: var(--thorg-transclusion-border-right-width) solid var(--thorg-transclusion-border-right-color);
+  border-bottom: var(--thorg-transclusion-border-bottom-width) solid var(--thorg-transclusion-border-bottom-color);
+  border-left: var(--thorg-transclusion-border-left-width) solid var(--thorg-transclusion-border-left-color);
+  border-radius: var(--thorg-transclusion-border-radius);
+  padding: var(--thorg-transclusion-padding);
+  background: var(--thorg-transclusion-background);
+  box-shadow: var(--thorg-transclusion-box-shadow);
+  margin: var(--thorg-editor-spacing-md) 0;
+  /* overflow: visible required — terminal mark diamonds straddle the border-left line,
+     which sits at the container's outer edge (outside the padding box). */
+  overflow: visible;
+}
+
+/* ==========================================================================
+ * Header Styles - Three-part decorative header
+ * ========================================================================== */
+
+.standardTransclusionHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+/** Gradient line leading into the source pill. */
+.standardTransclusionLineLeft {
+  display: var(--thorg-transclusion-header-line-display);
+  height: 1px;
+  width: 20px;
+  flex-shrink: 0;
+  background: linear-gradient(90deg, transparent, var(--accent));
+}
+
+/** Clickable source pill showing the note title. */
+.standardTransclusionSourcePill {
+  font-family: var(--thorg-transclusion-pill-font-family);
+  font-size: var(--thorg-transclusion-pill-font-size);
+  font-variant: var(--thorg-transclusion-pill-font-variant);
+  letter-spacing: var(--thorg-transclusion-pill-letter-spacing);
+  color: var(--thorg-transclusion-pill-color);
+  background: var(--thorg-transclusion-pill-background);
+  border: var(--thorg-transclusion-pill-border);
+  border-radius: var(--thorg-transclusion-pill-border-radius);
+  padding: var(--thorg-transclusion-pill-padding);
+  cursor: pointer;
+  transition: color var(--thorg-editor-transition-duration);
+}
+
+/* Override any theme/browser underline on the anchor element */
+a.standardTransclusionSourcePill,
+a.standardTransclusionSourcePill:link,
+a.standardTransclusionSourcePill:visited,
+a.standardTransclusionSourcePill:hover,
+a.standardTransclusionSourcePill:active {
+  text-decoration: none;
+}
+
+.standardTransclusionSourcePill:hover {
+  color: var(--thorg-transclusion-pill-hover-color);
+}
+
+/* Prefix pseudo-element (e.g., "source: " for Craft scholarly design) */
+.standardTransclusionSourcePill::before {
+  content: var(--thorg-transclusion-pill-prefix);
+  color: var(--thorg-transclusion-pill-prefix-color);
+}
+
+/** Fading line extending from the pill to the right edge. */
+.standardTransclusionHeaderLine {
+  display: var(--thorg-transclusion-header-line-display);
+  height: 1px;
+  flex: 1;
+  /* Uses legacy --thorg-editor-transclusion-border variable (retained for this gradient) */
+  background: linear-gradient(90deg, var(--thorg-editor-transclusion-border), transparent);
+  opacity: 0.4;
+}
+
+/* ==========================================================================
+ * Terminal Marks - Decorative diamonds at border endpoints (Craft scholarly)
+ * ========================================================================== */
+
+.standardTransclusion::before,
+.standardTransclusion::after {
+  content: "";
+  display: var(--thorg-transclusion-terminal-display);
+  position: absolute;
+  left: calc(-1 * var(--thorg-transclusion-terminal-size) / 2);
+  width: var(--thorg-transclusion-terminal-size);
+  height: var(--thorg-transclusion-terminal-size);
+  background: var(--thorg-transclusion-terminal-background);
+  border: var(--thorg-transclusion-terminal-border-width) solid var(--accent);
+  transform: rotate(45deg);
+}
+
+.standardTransclusion::before {
+  top: 0;
+}
+
+.standardTransclusion::after {
+  bottom: 0;
+}
+
+/* ==========================================================================
+ * Content Area Styles
+ * ========================================================================== */
+
+.standardTransclusionContent {
+  /* Container padding handles spacing; no additional padding needed */
+}
+
+/* Nested editor styling - remove extra padding from nested Milkdown */
+.standardTransclusionContent .milkdown {
+  padding: 0;
+}
+
+.standardTransclusionContent .editor {
+  padding: 0;
+}
+
+/* ==========================================================================
+ * State-Based Styles
+ * ========================================================================== */
+
+/**
+ * Common layout for all transclusion status messages (loading, error, not-found, loop, placeholder).
+ * Individual classes add state-specific overrides (color, background, etc.).
+ */
+.standardTransclusionStatusMessage {
+  text-align: center;
+  padding: var(--thorg-editor-spacing-md);
+}
+
+/**
+ * Loading state - while async content is being fetched.
+ */
+.standardTransclusion.loading .standardTransclusionContent {
+  color: var(--thorg-editor-loading-color);
+  font-style: italic;
+}
+
+/**
+ * Resolved state - content loaded successfully.
+ * Default appearance - inherits base styles.
+ */
+.standardTransclusion.resolved {
+  /* Default appearance */
+}
+
+/**
+ * Loop detected message - shown per-tab when transclusion would create infinite recursion.
+ * (Loop detection is per-tab, not a container-level state.)
+ */
+.standardTransclusionLoopMessage {
+  color: var(--thorg-editor-error-color);
+  font-style: italic;
+}
+
+/**
+ * Not found / Error states - box-shadow ring turns error color.
+ */
+.standardTransclusion.notFound,
+.standardTransclusion.error {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--thorg-editor-error-color) 30%, transparent),
+    0 4px 16px -4px rgba(0, 0, 0, 0.4);
+}
+
+.standardTransclusionNotFound {
+  color: var(--thorg-editor-error-color);
+}
+
+.standardTransclusionError {
+  color: var(--thorg-editor-error-color);
+  background-color: var(--thorg-editor-error-background);
+  border-radius: var(--thorg-editor-border-radius);
+}
+
+/* ==========================================================================
+ * Tab Bar Styles (multi-note transclusion)
+ * ========================================================================== */
+
+/**
+ * Tab bar between header and content for multi-note transclusions.
+ * Displays vault name tabs to switch between resolved notes.
+ */
+.standardTransclusionTabBar {
+  display: flex;
+  margin-bottom: 8px;
+  gap: 4px;
+}
+
+.standardTransclusionTab {
+  padding: var(--thorg-editor-spacing-xs) var(--thorg-editor-spacing-sm);
+  cursor: pointer;
+  background: none;
+  border: none;
+  /* Intentionally thicker than --thorg-editor-border-width (1px) for a visible active-tab underline indicator */
+  border-bottom: 2px solid transparent;
+  font-size: var(--thorg-editor-font-size-small);
+  color: var(--thorg-editor-text-secondary);
+  transition: color var(--thorg-editor-transition-duration),
+              border-color var(--thorg-editor-transition-duration);
+}
+
+.standardTransclusionTab:hover {
+  color: var(--thorg-editor-link-hover-color);
+}
+
+.standardTransclusionTab.active {
+  color: var(--thorg-editor-link-color);
+  border-bottom-color: var(--thorg-editor-link-color);
+}
+
+.standardTransclusionTab.loopDetected {
+  color: var(--thorg-editor-text-secondary);
+  font-style: italic;
+}
+
+.standardTransclusionTab.loopDetected.active {
+  color: var(--thorg-editor-error-color);
+  border-bottom-color: var(--thorg-editor-error-color);
+}
+
+/* ==========================================================================
+ * Static Placeholder Styles (when no resolver)
+ * ========================================================================== */
+
+.standardTransclusionPlaceholder {
+  color: var(--thorg-editor-text-secondary);
+  font-style: italic;
+}
+
+/* ==========================================================================
+ * Nested Transclusion Styles
+ * ========================================================================== */
+
+/* Nested transclusions use accent color tiers for hierarchy.
+   Reduce padding and margin to preserve horizontal real estate. */
+.standardTransclusionContent .standardTransclusion {
+  margin: var(--thorg-editor-spacing-xs) 0;
+  padding: 8px 10px;
+}
+
+/* ==========================================================================
+ * Table Cell Context
+ *
+ * When a transclusion is inside a table cell, we remove the "floating card"
+ * appearance and let the cell border define the visual boundary instead.
+ *
+ * WHAT WE REMOVE:
+ * - border-radius: Cell corners should be square to align with table grid
+ * - box-shadow: The shadow-based border effect conflicts with cell borders
+ * - margin: No extra spacing needed; cell provides the boundary
+ *
+ * WHAT WE KEEP:
+ * - Background color: Maintains visual distinction of transcluded content
+ * - Header with title badge: Shows the source note reference
+ * - padding: Small breathing room (8px 10px) for readability
+ *
+ * The flexbox layout that makes the transclusion fill the cell height is
+ * defined in editorContent.css (Table Cells Containing Transclusions section).
+ *
+ * E2E tests: e2e/transclusion-table-cell.spec.ts
+ * ========================================================================== */
+
+.ProseMirror td .standardTransclusion,
+.milkdown-theme-nord td .standardTransclusion {
+  border-radius: 0;
+  box-shadow: none;
+  margin: 0;
+  padding: 8px 10px;
+  /* Reset per-side borders for table context */
+  border-top: none;
+  border-right: none;
+  border-bottom: none;
+  border-left: none;
+}
+
+/* Hide terminal marks in table context */
+.ProseMirror td .standardTransclusion::before,
+.ProseMirror td .standardTransclusion::after,
+.milkdown-theme-nord td .standardTransclusion::before,
+.milkdown-theme-nord td .standardTransclusion::after {
+  display: none;
+}
+
+/* Nested transclusions within table cells - tighter spacing */
+.ProseMirror td .standardTransclusionContent .standardTransclusion,
+.milkdown-theme-nord td .standardTransclusionContent .standardTransclusion {
+  margin: 4px 0;
+  padding: 6px 8px;
+}

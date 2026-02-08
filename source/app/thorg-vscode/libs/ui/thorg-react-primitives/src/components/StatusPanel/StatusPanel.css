@@ -1,0 +1,16 @@
+/* StatusPanel: full-size centered panel for status/placeholder messages.
+   Uses centralized --thorg-* CSS variables set by useApplyThemeVariables. */
+.status-panel {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--thorg-core-bg);
+  color: var(--thorg-core-text-color);
+  font-family: var(--thorg-typo-font-family);
+}
+
+.status-panel--error {
+  color: var(--thorg-state-error-color);
+}

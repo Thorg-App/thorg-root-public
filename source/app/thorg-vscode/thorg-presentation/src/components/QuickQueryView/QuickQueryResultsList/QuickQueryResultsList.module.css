@@ -1,0 +1,13 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  /* max-height: 500px; */ /* Will be applied via inline style from theme */
+}
+
+.noResults {
+  composes: flexFill from "../../../styling/flexUtils.module.css";
+
+  text-align: center;
+  font-style: italic;
+}

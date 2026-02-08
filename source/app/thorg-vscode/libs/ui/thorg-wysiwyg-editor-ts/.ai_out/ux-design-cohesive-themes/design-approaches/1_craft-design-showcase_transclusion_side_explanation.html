@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Craft Design — Transclusion Side Border Explained</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+/* ==========================================================================
+ * PAGE SETUP
+ * ========================================================================== */
+:root {
+  --bg: #1a1b1e;
+  --bg-card: #222428;
+  --bg-code: #1e1f23;
+  --text: #d8dce3;
+  --text-heading: #f0f2f5;
+  --text-secondary: #9ca3af;
+  --text-tertiary: #6b7280;
+  --border: #2d2f35;
+  --border-rule: #3d4048;
+  --accent: #6b8cce;
+  --accent-dim: rgba(107, 140, 206, 0.15);
+  --reference: #b8a07a;
+  --font-heading: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", monospace;
+  --font-body: "Inter", -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.7;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 3rem 2rem;
+}
+
+h1 {
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--text-heading);
+  margin-bottom: 0.5rem;
+}
+
+.subtitle {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  margin-bottom: 3rem;
+}
+
+h2 {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-heading);
+  margin: 2.5rem 0 1rem;
+}
+
+h3 {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-heading);
+  margin: 1.75rem 0 0.75rem;
+}
+
+p {
+  margin-bottom: 1em;
+  color: var(--text);
+}
+
+/* ==========================================================================
+ * EXPLANATION SECTIONS
+ * ========================================================================== */
+
+.section {
+  margin-bottom: 3rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.section:last-child {
+  border-bottom: none;
+}
+
+/* ==========================================================================
+ * LIVE DIAGRAMS
+ * ========================================================================== */
+
+.diagram-container {
+  display: flex;
+  gap: 3rem;
+  align-items: flex-start;
+  margin: 1.5rem 0;
+}
+
+.diagram-container.centered {
+  justify-content: center;
+}
+
+.diagram-visual {
+  flex-shrink: 0;
+}
+
+.diagram-explanation {
+  flex: 1;
+}
+
+/* ==========================================================================
+ * ANATOMY DIAGRAM — Full transclusion with callouts
+ * ========================================================================== */
+
+.anatomy-container {
+  position: relative;
+  padding: 2.5rem 2rem 2.5rem 5rem;
+  margin: 2rem 0;
+}
+
+/* The transclusion block itself */
+.anatomy-transclusion {
+  position: relative;
+  border-left: 1px solid var(--border-rule);
+  padding: 1em 0 1em 1.5em;
+  min-height: 120px;
+}
+
+/* Terminal mark — top diamond */
+.anatomy-transclusion::before,
+.anatomy-transclusion::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  background: var(--bg);
+  border: 1px solid var(--border-rule);
+  transform: rotate(45deg);
+}
+
+.anatomy-transclusion::before {
+  top: -4px;
+}
+
+.anatomy-transclusion::after {
+  bottom: -4px;
+}
+
+/* Callout lines */
+.callout {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.callout-line {
+  width: 40px;
+  height: 1px;
+  background: var(--accent);
+  opacity: 0.4;
+}
+
+.callout-label {
+  background: var(--accent-dim);
+  padding: 2px 8px;
+  border-radius: 3px;
+  border: 1px solid rgba(107, 140, 206, 0.2);
+}
+
+/* ==========================================================================
+ * STEP-BY-STEP CONSTRUCTION
+ * ========================================================================== */
+
+.construction-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  margin: 1.5rem 0;
+}
+
+.construction-step {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+}
+
+.step-visual {
+  flex-shrink: 0;
+  width: 140px;
+  display: flex;
+  justify-content: center;
+}
+
+.step-info {
+  flex: 1;
+}
+
+.step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-dim);
+  border-radius: 50%;
+  margin-right: 8px;
+}
+
+.step-title {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--text-heading);
+  font-size: 0.95rem;
+  margin-bottom: 0.5rem;
+}
+
+/* ==========================================================================
+ * INDIVIDUAL DEMOS
+ * ========================================================================== */
+
+/* Demo: just the vertical line */
+.demo-border-only {
+  position: relative;
+  border-left: 1px solid var(--border-rule);
+  height: 120px;
+  margin-left: 40px;
+}
+
+/* Demo: border + top diamond */
+.demo-border-top-diamond {
+  position: relative;
+  border-left: 1px solid var(--border-rule);
+  height: 120px;
+  margin-left: 40px;
+}
+
+.demo-border-top-diamond::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 7px;
+  height: 7px;
+  background: var(--bg);
+  border: 1px solid var(--border-rule);
+  transform: rotate(45deg);
+}
+
+/* Demo: full border with both diamonds */
+.demo-border-full {
+  position: relative;
+  border-left: 1px solid var(--border-rule);
+  height: 120px;
+  margin-left: 40px;
+}
+
+.demo-border-full::before,
+.demo-border-full::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  background: var(--bg);
+  border: 1px solid var(--border-rule);
+  transform: rotate(45deg);
+}
+
+.demo-border-full::before { top: -4px; }
+.demo-border-full::after { bottom: -4px; }
+
+/* ==========================================================================
+ * ZOOMED DIAMOND DIAGRAM
+ * ========================================================================== */
+
+.zoom-container {
+  display: flex;
+  justify-content: center;
+  margin: 2rem 0;
+}
+
+.zoom-diamond-wrap {
+  position: relative;
+  width: 200px;
+  height: 200px;
+}
+
+/* Grid background */
+.zoom-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(107, 140, 206, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(107, 140, 206, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* The vertical border line (zoomed) */
+.zoom-border-line {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--border-rule);
+  transform: translateX(-50%);
+}
+
+/* The diamond (zoomed) */
+.zoom-diamond {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  background: var(--bg);
+  border: 2px solid var(--border-rule);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+/* Dimension annotations */
+.zoom-annotation {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--accent);
+}
+
+/* ==========================================================================
+ * CODE BLOCKS
+ * ========================================================================== */
+
+pre {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  background: var(--bg-code);
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+code:not(pre code) {
+  background: var(--bg-code);
+  padding: 0.15em 0.4em;
+  border-radius: 2px;
+  border: 1px solid var(--border);
+}
+
+.code-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+}
+
+/* Syntax highlighting helpers */
+.css-prop { color: #88c0d0; }
+.css-val { color: #a3be8c; }
+.css-comment { color: #636a78; font-style: italic; }
+.css-selector { color: #d08770; }
+.css-pseudo { color: #b48ead; }
+
+/* ==========================================================================
+ * COMPARISON TABLE
+ * ========================================================================== */
+
+.comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin: 1rem 0;
+}
+
+.comparison-table th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-heading);
+  padding: 0.6rem 1rem;
+  border-bottom: 2px solid var(--border-rule);
+  font-size: 0.85rem;
+}
+
+.comparison-table td {
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.comparison-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ==========================================================================
+ * INFO BOXES
+ * ========================================================================== */
+
+.info-box {
+  background: var(--accent-dim);
+  border-left: 3px solid var(--accent);
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+  border-radius: 0 4px 4px 0;
+  font-size: 0.9rem;
+}
+
+.info-box strong {
+  color: var(--text-heading);
+}
+
+/* ==========================================================================
+ * SIDE-BY-SIDE COMPARISON
+ * ========================================================================== */
+
+.side-by-side {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin: 1.5rem 0;
+}
+
+.side-label {
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+}
+
+.side-demo {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1.5rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 160px;
+}
+
+/* ==========================================================================
+ * NESTING LEVELS
+ * ========================================================================== */
+
+.nesting-demo {
+  position: relative;
+  padding: 1em 0 1em 1.5em;
+}
+
+.nesting-demo.level-1 {
+  border-left: 1px solid #88c0d0;
+}
+
+.nesting-demo.level-1::before,
+.nesting-demo.level-1::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  background: var(--bg-card);
+  border: 1px solid #88c0d0;
+  transform: rotate(45deg);
+}
+.nesting-demo.level-1::before { top: -4px; }
+.nesting-demo.level-1::after { bottom: -4px; }
+
+.nesting-demo.level-2 {
+  border-left: 1px solid #b48ead;
+  margin-left: 1em;
+}
+
+.nesting-demo.level-2::before,
+.nesting-demo.level-2::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  background: var(--bg-card);
+  border: 1px solid #b48ead;
+  transform: rotate(45deg);
+}
+.nesting-demo.level-2::before { top: -4px; }
+.nesting-demo.level-2::after { bottom: -4px; }
+
+.nesting-demo.level-3 {
+  border-left: 1px solid #d08770;
+  margin-left: 1em;
+}
+
+.nesting-demo.level-3::before,
+.nesting-demo.level-3::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  background: var(--bg-card);
+  border: 1px solid #d08770;
+  transform: rotate(45deg);
+}
+.nesting-demo.level-3::before { top: -4px; }
+.nesting-demo.level-3::after { bottom: -4px; }
+
+.nesting-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- ================================================================
+         TITLE
+         ================================================================ -->
+    <h1>Transclusion Side Border: How It Works</h1>
+    <p class="subtitle">
+      A detailed breakdown of the Craft design's transclusion left border,
+      terminal marks (diamonds), and how these are composed from pure CSS
+      on a single DOM element.
+    </p>
+
+    <!-- ================================================================
+         SECTION 1: THE BIG PICTURE
+         ================================================================ -->
+    <div class="section">
+      <h2>1. What You See</h2>
+
+      <p>The transclusion "side" consists of <strong>three visual parts</strong>,
+         all produced by a single <code>&lt;div class="standardTransclusion"&gt;</code> element
+         using only CSS &mdash; no extra DOM elements are involved.</p>
+
+      <div class="anatomy-container">
+        <!-- Live demo of the side -->
+        <div class="anatomy-transclusion">
+          <!-- Callout: top diamond -->
+          <div class="callout" style="top: -8px; left: -160px;">
+            <span class="callout-label">::before</span>
+            <span class="callout-line"></span>
+          </div>
+          <!-- Callout: left border -->
+          <div class="callout" style="top: 50%; left: -160px; transform: translateY(-50%);">
+            <span class="callout-label">border-left</span>
+            <span class="callout-line"></span>
+          </div>
+          <!-- Callout: bottom diamond -->
+          <div class="callout" style="bottom: -8px; left: -160px;">
+            <span class="callout-label">::after</span>
+            <span class="callout-line"></span>
+          </div>
+          <!-- Inner content placeholder -->
+          <div style="color: var(--text-tertiary); font-size: 0.85rem; font-style: italic;">
+            transclusion content area
+          </div>
+        </div>
+      </div>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Visual Part</th>
+            <th>CSS Mechanism</th>
+            <th>Element</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Vertical line</td>
+            <td><code>border-left</code> property</td>
+            <td><code>.standardTransclusion</code> (the container itself)</td>
+          </tr>
+          <tr>
+            <td>Top diamond</td>
+            <td><code>::before</code> pseudo-element</td>
+            <td>Generated content on <code>.standardTransclusion</code></td>
+          </tr>
+          <tr>
+            <td>Bottom diamond</td>
+            <td><code>::after</code> pseudo-element</td>
+            <td>Generated content on <code>.standardTransclusion</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="info-box">
+        <strong>Key insight:</strong> No additional DOM elements are created for the side border.
+        The entire visual is produced by the CSS <code>border-left</code> property plus the two
+        pseudo-elements (<code>::before</code> and <code>::after</code>) on the same
+        <code>.standardTransclusion</code> div.
+      </div>
+    </div>
+
+    <!-- ================================================================
+         SECTION 2: STEP-BY-STEP CONSTRUCTION
+         ================================================================ -->
+    <div class="section">
+      <h2>2. Step-by-Step Construction</h2>
+
+      <p>Here's how the three parts layer together to form the complete side decoration.</p>
+
+      <div class="construction-steps">
+
+        <!-- Step 1: Border -->
+        <div class="construction-step">
+          <div class="step-visual">
+            <div class="demo-border-only"></div>
+          </div>
+          <div class="step-info">
+            <div class="step-title"><span class="step-number">1</span> The Vertical Line</div>
+            <p>A simple CSS <code>border-left</code> on the container div.
+               This is the backbone of the transclusion side.</p>
+            <pre><span class="css-selector">.standardTransclusion</span> {
+  <span class="css-prop">border-left</span>: <span class="css-val">1px solid #3d4048</span>;
+  <span class="css-prop">padding</span>: <span class="css-val">1em 0 1em 1.5em</span>;
+  <span class="css-prop">position</span>: <span class="css-val">relative</span>; <span class="css-comment">/* needed for pseudo-element positioning */</span>
+}</pre>
+          </div>
+        </div>
+
+        <!-- Step 2: Top diamond -->
+        <div class="construction-step">
+          <div class="step-visual">
+            <div class="demo-border-top-diamond"></div>
+          </div>
+          <div class="step-info">
+            <div class="step-title"><span class="step-number">2</span> Top Terminal Mark (Diamond)</div>
+            <p>A <code>::before</code> pseudo-element creates a small square, then <code>rotate(45deg)</code>
+               turns it into a diamond. It's positioned at the very start of the border.</p>
+            <pre><span class="css-selector">.standardTransclusion</span><span class="css-pseudo">::before</span> {
+  <span class="css-prop">content</span>: <span class="css-val">""</span>;
+  <span class="css-prop">position</span>: <span class="css-val">absolute</span>;
+  <span class="css-prop">left</span>: <span class="css-val">-4px</span>;       <span class="css-comment">/* center on the 1px border */</span>
+  <span class="css-prop">top</span>: <span class="css-val">-4px</span>;        <span class="css-comment">/* top edge of container */</span>
+  <span class="css-prop">width</span>: <span class="css-val">7px</span>;
+  <span class="css-prop">height</span>: <span class="css-val">7px</span>;
+  <span class="css-prop">background</span>: <span class="css-val">#1a1b1e</span>;  <span class="css-comment">/* page bg — creates "cutout" look */</span>
+  <span class="css-prop">border</span>: <span class="css-val">1px solid #3d4048</span>;
+  <span class="css-prop">transform</span>: <span class="css-val">rotate(45deg)</span>;
+}</pre>
+          </div>
+        </div>
+
+        <!-- Step 3: Both diamonds -->
+        <div class="construction-step">
+          <div class="step-visual">
+            <div class="demo-border-full"></div>
+          </div>
+          <div class="step-info">
+            <div class="step-title"><span class="step-number">3</span> Bottom Terminal Mark (Diamond)</div>
+            <p>The <code>::after</code> pseudo-element is identical but placed at the bottom.
+               Together they "bookend" the vertical line.</p>
+            <pre><span class="css-selector">.standardTransclusion</span><span class="css-pseudo">::after</span> {
+  <span class="css-comment">/* identical to ::before, except: */</span>
+  <span class="css-prop">top</span>: <span class="css-val">unset</span>;
+  <span class="css-prop">bottom</span>: <span class="css-val">-4px</span>;     <span class="css-comment">/* bottom edge of container */</span>
+}</pre>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ================================================================
+         SECTION 3: THE DIAMOND UP CLOSE
+         ================================================================ -->
+    <div class="section">
+      <h2>3. Diamond Anatomy (Zoomed In)</h2>
+
+      <p>Each terminal mark is a <strong>7&times;7px square rotated 45&deg;</strong>.
+         The background matches the page color, creating a visual "cutout" effect
+         where the diamond appears to interrupt the vertical border line.</p>
+
+      <div class="zoom-container">
+        <div class="zoom-diamond-wrap">
+          <div class="zoom-grid"></div>
+          <div class="zoom-border-line"></div>
+          <div class="zoom-diamond"></div>
+          <!-- Size annotation -->
+          <div class="zoom-annotation" style="left: calc(50% + 30px); top: 50%; transform: translateY(-50%);">
+            7px &times; 7px
+          </div>
+          <!-- Rotation annotation -->
+          <div class="zoom-annotation" style="left: calc(50% + 30px); top: calc(50% + 20px);">
+            rotate(45deg)
+          </div>
+          <!-- Background annotation -->
+          <div class="zoom-annotation" style="right: calc(50% + 30px); top: calc(50% - 10px); text-align: right;">
+            bg = page color
+          </div>
+        </div>
+      </div>
+
+      <h3>How the "Cutout" Illusion Works</h3>
+      <p>The diamond's <code>background</code> is set to the same color as the page background.
+         Because the diamond is positioned on top of the border line (partially overlapping it),
+         the matching background <em>visually erases</em> a small segment of the line.
+         The diamond's own <code>border</code> then draws the diamond outline, making it appear
+         as if the line terminates into the diamond shape.</p>
+
+      <div class="info-box">
+        <strong>Why this works:</strong> The diamond uses <code>position: absolute</code>
+        and is placed at <code>left: -4px</code>. Since the border-left is at x=0 and the
+        diamond is 7px wide, centering at -4px means the border line passes through the
+        exact middle of the diamond. The page-colored fill hides the line behind it.
+      </div>
+    </div>
+
+    <!-- ================================================================
+         SECTION 4: CSS VARIABLES
+         ================================================================ -->
+    <div class="section">
+      <h2>4. CSS Variables (Themeable)</h2>
+
+      <p>In the actual codebase, every visual property is controlled by CSS custom properties.
+         This allows the theme system to switch between designs without changing DOM structure.</p>
+
+      <pre><span class="css-comment">/* editor-variables.css — fallback defaults */</span>
+<span class="css-selector">:root</span> {
+  <span class="css-comment">/* Per-side border control */</span>
+  <span class="css-prop">--thorg-transclusion-border-left-width</span>: <span class="css-val">1px</span>;
+  <span class="css-prop">--thorg-transclusion-border-left-color</span>: <span class="css-val">#4c566a</span>;
+
+  <span class="css-comment">/* Terminal marks (diamonds) */</span>
+  <span class="css-prop">--thorg-transclusion-terminal-display</span>: <span class="css-val">none</span>;   <span class="css-comment">/* hidden by default! */</span>
+  <span class="css-prop">--thorg-transclusion-terminal-size</span>:    <span class="css-val">7px</span>;
+  <span class="css-prop">--thorg-transclusion-terminal-background</span>: <span class="css-val">#2e3440</span>;
+  <span class="css-prop">--thorg-transclusion-terminal-border-width</span>: <span class="css-val">1px</span>;
+}</pre>
+
+      <pre><span class="css-comment">/* standardTransclusion.css — consuming the variables */</span>
+<span class="css-selector">.standardTransclusion</span><span class="css-pseudo">::before</span>,
+<span class="css-selector">.standardTransclusion</span><span class="css-pseudo">::after</span> {
+  <span class="css-prop">display</span>: <span class="css-val">var(--thorg-transclusion-terminal-display)</span>;
+  <span class="css-prop">width</span>:   <span class="css-val">var(--thorg-transclusion-terminal-size)</span>;
+  <span class="css-prop">height</span>:  <span class="css-val">var(--thorg-transclusion-terminal-size)</span>;
+  <span class="css-prop">background</span>: <span class="css-val">var(--thorg-transclusion-terminal-background)</span>;
+  <span class="css-prop">border</span>: <span class="css-val">var(--thorg-transclusion-terminal-border-width) solid var(--accent)</span>;
+  <span class="css-prop">left</span>: <span class="css-val">calc(-1 * var(--thorg-transclusion-terminal-size) / 2)</span>;
+  <span class="css-prop">transform</span>: <span class="css-val">rotate(45deg)</span>;
+}</pre>
+
+      <div class="info-box">
+        <strong>Note:</strong> Terminal marks are <code>display: none</code> by default.
+        The Craft theme activates them by setting
+        <code>--thorg-transclusion-terminal-display: block</code>.
+        Other themes (e.g., the default "floating card" look) hide them entirely.
+      </div>
+    </div>
+
+    <!-- ================================================================
+         SECTION 5: NESTING DEPTH
+         ================================================================ -->
+    <div class="section">
+      <h2>5. Nesting Levels &mdash; Color Differentiation</h2>
+
+      <p>When transclusions are nested inside each other, the accent color changes
+         to help the reader distinguish depth. The <code>--accent</code> variable
+         is overridden per nesting class.</p>
+
+      <div class="side-by-side">
+        <div>
+          <div class="side-label">Live Demo</div>
+          <div class="side-demo" style="flex-direction: column; align-items: flex-start; gap: 0;">
+            <div class="nesting-demo level-1" style="min-height: 180px;">
+              <div class="nesting-label">Level 1 &mdash; Cyan</div>
+              <div class="nesting-demo level-2" style="min-height: 100px; margin-top: 0.75em;">
+                <div class="nesting-label">Level 2 &mdash; Purple</div>
+                <div class="nesting-demo level-3" style="min-height: 40px; margin-top: 0.75em;">
+                  <div class="nesting-label">Level 3 &mdash; Orange</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="side-label">CSS</div>
+          <pre style="margin: 0;"><span class="css-selector">.standardTransclusion</span> {
+  <span class="css-prop">--accent</span>: <span class="css-val">#88c0d0</span>; <span class="css-comment">/* cyan */</span>
+}
+
+<span class="css-selector">.standardTransclusion.level-2</span> {
+  <span class="css-prop">--accent</span>: <span class="css-val">#b48ead</span>; <span class="css-comment">/* purple */</span>
+}
+
+<span class="css-selector">.standardTransclusion.level-3</span> {
+  <span class="css-prop">--accent</span>: <span class="css-val">#d08770</span>; <span class="css-comment">/* orange */</span>
+}
+
+<span class="css-comment">/* border-left-color and diamond
+   border-color both reference
+   var(--accent) */</span></pre>
+        </div>
+      </div>
+
+      <p>The <code>level-2</code> / <code>level-3</code> classes are determined at render time
+         by <code>getNestingLevelClass()</code> which counts ancestor transclusion nodes
+         in the ProseMirror document tree.</p>
+    </div>
+
+    <!-- ================================================================
+         SECTION 6: DOM STRUCTURE
+         ================================================================ -->
+    <div class="section">
+      <h2>6. Complete DOM Structure</h2>
+
+      <p>For reference, here is the full HTML structure of a transclusion block
+         as rendered by <code>StandardTransclusionView.tsx</code>
+         (the React NodeView component):</p>
+
+      <pre><span class="css-comment">&lt;!-- Outer container: carries border-left, ::before, ::after --&gt;</span>
+&lt;div class="<span class="css-selector">standardTransclusion resolved</span>"&gt;
+
+  <span class="css-comment">&lt;!-- Header row --&gt;</span>
+  &lt;div class="<span class="css-selector">standardTransclusionHeader</span>"&gt;
+    &lt;div class="<span class="css-selector">standardTransclusionLineLeft</span>" /&gt;
+    &lt;a class="<span class="css-selector">standardTransclusionSourcePill</span>"&gt;
+      note-title
+    &lt;/a&gt;
+    &lt;div class="<span class="css-selector">standardTransclusionHeaderLine</span>" /&gt;
+  &lt;/div&gt;
+
+  <span class="css-comment">&lt;!-- Content area --&gt;</span>
+  &lt;div class="<span class="css-selector">standardTransclusionContent</span>"&gt;
+    <span class="css-comment">&lt;!-- Nested ProseMirror editor or status message --&gt;</span>
+  &lt;/div&gt;
+
+&lt;/div&gt;</pre>
+
+      <p>The side decoration (border + diamonds) is <strong>entirely on the outer
+         <code>.standardTransclusion</code> div</strong>. The inner elements
+         (<code>Header</code>, <code>SourcePill</code>, <code>Content</code>)
+         have no role in the side border whatsoever.</p>
+    </div>
+
+    <!-- ================================================================
+         SECTION 7: SUMMARY
+         ================================================================ -->
+    <div class="section">
+      <h2>7. Summary</h2>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Question</th>
+            <th>Answer</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Is the side a separate DOM element?</td>
+            <td><strong>No.</strong> It's a CSS <code>border-left</code> on the container div.</td>
+          </tr>
+          <tr>
+            <td>Are the diamonds separate DOM elements?</td>
+            <td><strong>No.</strong> They are <code>::before</code> and <code>::after</code> pseudo-elements.</td>
+          </tr>
+          <tr>
+            <td>How are diamonds shaped?</td>
+            <td>A 7&times;7px box rotated 45&deg; via <code>transform: rotate(45deg)</code>.</td>
+          </tr>
+          <tr>
+            <td>How does the "cutout" work?</td>
+            <td>Diamond background = page background, visually erasing the border behind it.</td>
+          </tr>
+          <tr>
+            <td>Can themes hide the diamonds?</td>
+            <td><strong>Yes.</strong> <code>--thorg-transclusion-terminal-display: none</code> hides them.</td>
+          </tr>
+          <tr>
+            <td>How is nesting depth shown?</td>
+            <td>A CSS variable <code>--accent</code> changes color per <code>.level-N</code> class.</td>
+          </tr>
+          <tr>
+            <td>Are there any border elements for top/right/bottom?</td>
+            <td>Each side is independently controlled via per-side CSS variables. Craft uses only <code>border-left</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</body>
+</html>

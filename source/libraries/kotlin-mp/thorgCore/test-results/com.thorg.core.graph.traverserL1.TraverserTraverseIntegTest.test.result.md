@@ -1,0 +1,216 @@
+---
+spec: "com.thorg.core.graph.traverserL1.TraverserTraverseIntegTest"
+status: PASSED
+total: 149
+passed: 149
+failed: 0
+skipped: 0
+---
+
+- traverse API
+  - [Test case against visitation marking preventing embed traversal](thorg://notes/spgue8056etqaz6r2l1a2pb)
+    - Cross-relationship visitation behavior
+      - [PASS] Embed2 should be reachable via both embed and wiki-link paths
+    - Deep embed traversal validation
+      - [PASS] Embed1A should be reachable via direct embed path
+      - [PASS] Embed2A should be reachable via direct embed path despite wiki link cycle
+    - [PASS] should have expected number of nodes
+    - [PASS] should include all expected nodes
+  - [Test case: Basic Multi-Origin](thorg://notes/6lmyv6ie8rs9fus76ddzadd)
+    - Cross-origin stopping validation
+      - [PASS] Node X should only be explored from Origin A (A->X->B recorded but B not explored further)
+    - Multiple arrival paths from different origins
+      - [PASS] Node Y should have paths from both origins
+      - Node Z should be reachable
+        - [PASS] Node Z arrival paths should match expected traversal (shorter path only)
+        - [PASS] Node Z last step should be a wiki link from Y
+        - [PASS] Node Z should be reachable
+        - [PASS] Node Z should have 1 arrival path (anti-duplicate filtering keeps shorter path)
+    - Origin node behavior
+      - [PASS] Origin A should have empty arrival path (starting point)
+      - [PASS] Origin B should have both empty path (origin) and A->X->B path
+    - Origin-specific exploration
+      - [PASS] Node W should only be reachable from Origin B
+    - [PASS] should have expected number of nodes
+    - [PASS] should include all expected nodes
+  - [Test case: Hierarchy with Ancestors](thorg://notes/97pf31tzfjgszgjyfrjcevu)
+    - Test inclusion of children
+      - Child1
+        - [PASS] Child1 arrival path should be as expected
+        - [PASS] Child1 should be present in result
+        - [PASS] Child1 should have a single arrival path
+      - Child2
+        - [PASS] Child2 arrival path should be as expected
+        - [PASS] Child2 should be present in result
+        - [PASS] Child2 should have a single arrival path
+    - [PASS] should have expected number of nodes
+    - [PASS] should include all ancestors with hierarchyUpForOrigins = MAX_VALUE
+    - [PASS] should include origin node
+    - should mark ancestors with HIERARCHY_UP in arrival steps
+      - [PASS] grandparent arrival
+      - [PASS] parent arrival
+  - [Test case: Large Test Graph-1 with Node Presence/Absence](thorg://notes/u4jtjklmjx4uug1x3z5q05g)
+    - BD_NotShown nodes should be excluded
+      - [PASS] should exclude BD_NotShown nodes from Child level
+      - [PASS] should exclude BD_NotShown nodes from LinkedFromEmbed level
+      - [PASS] should exclude BD_NotShown nodes from LinksToCentral level
+      - [PASS] should exclude BD_NotShown nodes from Parent level
+    - Cycle handling validation
+      - [PASS] should handle circular link ChildNote1 -> CentralNote without issues
+    - Expected nodes should be present
+      - [PASS] should include backlink source nodes
+      - [PASS] should include core hierarchy nodes
+      - [PASS] should include embed chain nodes
+  - [Test case: allow-different-journey-depths-per-origin](thorg://notes/ij8zrbjbrbz5ixaigj8lcqi)
+    - Origin1 depth=1 behavior
+      - [PASS] A1 should have arrival path from Origin1
+      - [PASS] Origin1 should reach A1 but not A1_1
+    - Origin2 depth=2 behavior
+      - [PASS] B1_1 should have arrival path from Origin2 via B1
+      - [PASS] Origin2 should reach both B1 and B1_1
+    - [PASS] should exclude A1_1 due to Origin1's depth=1 limit
+    - [PASS] should have expected number of nodes
+    - [PASS] should include all expected nodes
+  - [Test case: backlink-having-right-link-type](thorg://notes/c5jblvrsdmpvevr7clrv6l3)
+    - LinksToOrigin node behavior
+      - [PASS] LinksToOrigin arrival path should be marked as incoming wiki link type
+      - [PASS] LinksToOrigin arrival path should come from origin
+      - [PASS] LinksToOrigin should be present in result
+      - [PASS] LinksToOrigin should have single arrival path from origin
+    - Origin node behavior
+      - [PASS] Origin should be present in result
+      - [PASS] Origin should have empty step arrival path (as origin)
+    - [PASS] should have expected number of nodes
+    - [PASS] should include linksToOrigin node
+    - [PASS] should include origin node
+  - [Test case: cross-relationship-stopping](thorg://notes/r4uhx1g6xqertl1ylhq4hnu)
+    - Cross-relationship stopping validation
+      - [PASS] Node B should have exactly 1 arrival path (cross-relationship stopping)
+      - [PASS] Node C should have exactly 1 arrival path
+    - Node A arrival paths
+      - [PASS] Node A arrival paths should contain direct links and backlinks
+      - [PASS] Node A should be present
+      - [PASS] Node A should have 4 arrival paths (direct embed, direct wiki-link, and backlinks)
+    - [PASS] should have expected number of nodes
+    - [PASS] should include all expected nodes
+  - [Test case: multi-vault-parent](thorg://notes/njjiqjd31zptuesksklxa67)
+    - Multi-vault parent hierarchy validation
+      - [PASS] should maintain distinct parent identities despite same names
+      - [PASS] should successfully collect parent nodes with same name from different vaults
+      - [PASS] should traverse hierarchy upward to find all parents
+    - Origin node behavior
+      - [PASS] Origin should be present in result
+      - [PASS] Origin should have empty arrival path (as origin)
+    - Parent instances arrival paths
+      - [PASS] Both parent instances should have arrival paths from the same origin
+      - [PASS] ParentV1 should be present in result
+      - [PASS] ParentV1 should have single arrival path from origin
+      - [PASS] ParentV2 should be present in result
+      - [PASS] ParentV2 should have single arrival path from origin
+    - [PASS] should have expected number of nodes
+    - [PASS] should include ancestor node
+    - [PASS] should include both parent instances from different vaults
+    - [PASS] should include origin node
+  - [Test case: multi-vault-wiki-link](thorg://notes/52j879z7e3nbziloxhzo84v)
+    - Multi-vault collection validation
+      - [PASS] should maintain distinct node identities despite same names
+      - [PASS] should successfully collect nodes with same name from different vaults
+    - NodeB instances arrival paths
+      - [PASS] Both NodeB instances should have arrival paths from the same origin
+      - [PASS] NodeB-V1 should be present in result
+      - [PASS] NodeB-V1 should have single arrival path from origin
+      - [PASS] NodeB-V2 should be present in result
+      - [PASS] NodeB-V2 should have single arrival path from origin
+    - Origin node behavior
+      - [PASS] Origin should be present in result
+      - [PASS] Origin should have empty arrival path (as origin)
+    - [PASS] should have expected number of nodes
+    - [PASS] should include both NodeB instances from different vaults
+    - [PASS] should include origin node
+  - [Test case: stub-as-parent](thorg://notes/yqfjojzdf2so72iqz80ys0k)
+    - Ancestor node validation
+      - [PASS] Ancestor should be present in result
+      - [PASS] Ancestor should have correct arrival path via stub parent
+      - [PASS] Ancestor should not be a stub
+    - Origin node validation
+      - [PASS] Origin should be present in result
+      - [PASS] Origin should have empty arrival path (as origin)
+      - [PASS] Origin should not be a stub
+    - Stub parent node validation
+      - [PASS] Stub parent should be marked as stub
+      - [PASS] Stub parent should be reachable from origin via hierarchy up
+      - [PASS] Stub parent should have correct arrival path from origin
+    - [PASS] should have expected number of nodes
+    - [PASS] should include ancestor node
+    - [PASS] should include origin node
+    - [PASS] should include stub parent in the result
+  - [embed test case](thorg://notes/51wxyi2igs5z2fax6kvyhft)
+    - [PASS] should find correct number of embedded nodes
+    - [PASS] should include linked notes from embeds
+    - [PASS] should traverse first level embed correctly
+    - [PASS] should traverse nested embeds correctly
+  - [exclusion due to depth of traversal](thorg://notes/g0ye4tftohtbpk3dgdtusj8)
+    - Depth configuration validation
+      - [PASS] embed=2 should include both levels of embed chain
+      - [PASS] hierarchyDown=1 should include Child but exclude GrandChild1_NS
+      - [PASS] hierarchyUp=1 should include Parent but exclude GrandParent_NS
+      - [PASS] unnamedWikiLink=1 should include first-level targets but exclude second-level
+    - Nodes beyond depth limits should be excluded
+      - [PASS] should exclude backlink sources beyond depth limits
+      - [PASS] should exclude hierarchy nodes beyond depth limits
+      - [PASS] should exclude wiki link targets beyond depth limits
+    - Nodes within depth limits should be included
+      - [PASS] should include backlink sources within depth
+      - [PASS] should include core hierarchy nodes within depth
+      - [PASS] should include embed chain nodes
+      - [PASS] should include wiki link targets within depth
+    - [PASS] should have expected number of nodes (excluding depth-limited nodes)
+  - [multi-origin-anti-duplicate-paths](thorg://notes/uf5dcvitm60vyxa4fru5kum)
+    - different links test case
+      - DestNode should preserve multiple different wiki links
+        - [PASS] DestNode paths should both come from same origin and embed but different links
+        - [PASS] DestNode should be present
+        - [PASS] DestNode should have 2 arrival paths (different EvaluatedNoteLinks)
+        - [PASS] DestNode should have two identical link type paths from same source
+      - Embed1 should have single arrival path
+        - [PASS] Embed1 should be present
+        - [PASS] Embed1 should be reached via embed from origin
+        - [PASS] Embed1 should have 1 arrival path (from origin)
+      - [PASS] should have expected number of nodes
+      - [PASS] should include all expected nodes
+    - longer path test case
+      - DestNode should have only the shorter path
+        - [PASS] DestNode path should come from OriginB via Embed2
+        - [PASS] DestNode should be present
+        - [PASS] DestNode should be reached via the shorter path from OriginB
+        - [PASS] DestNode should have only 1 arrival path (shorter from OriginB)
+      - Embed2 should still have multiple arrival paths
+        - [PASS] Embed2 should be present
+        - [PASS] Embed2 should have 2 arrival paths (from both origins)
+        - [PASS] Embed2 should have paths from both origins
+      - [PASS] should have expected number of nodes
+      - [PASS] should include all expected nodes
+    - same path length test case
+      - DestNode should have only one path when paths are same length
+        - [PASS] DestNode path should come from first origin via Embed2
+        - [PASS] DestNode should be present
+        - [PASS] DestNode should be reached via path from first origin
+        - [PASS] DestNode should have only 1 arrival path (first origin to reach Embed2)
+      - Embed2 should still have multiple arrival paths
+        - [PASS] Embed2 should be present
+        - [PASS] Embed2 should have 2 arrival paths (from both origins)
+        - [PASS] Embed2 should have direct embed paths from both origins
+      - [PASS] should have expected number of nodes
+      - [PASS] should include all expected nodes
+  - [origin-self-referencing](thorg://notes/f8leg0dmv6r7yt5sp89z3z8)
+    - Node A arrival path
+      - [PASS] Node A arrival path should be direct wiki link from origin
+      - [PASS] Node A should be present in result
+      - [PASS] Node A should have a single arrival path from origin
+    - Origin node behavior with self-reference
+      - [PASS] Origin arrival paths should include both origin path and self-reference path
+      - [PASS] Origin should be present in result
+      - [PASS] Origin should have 3 arrival paths: empty (as origin) and self-reference (link and created backlink)
+    - [PASS] should have expected number of nodes
+    - [PASS] should include node A
+    - [PASS] should include origin node

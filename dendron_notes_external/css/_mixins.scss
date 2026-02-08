@@ -1,0 +1,27 @@
+// Use variables module
+@use 'variables' as v;
+
+// Mixins
+@mixin bordered-base {
+  border-radius: v.$my-border-radius;
+  padding: v.$my-padding;
+  margin-top: v.$my-margin-top;
+  margin-bottom: v.$my-margin-bottom;
+}
+
+@mixin bordered {
+  @include bordered-base;
+  border: v.$my-border;
+}
+
+@mixin bordered-heading($border) {
+  @include bordered-base;
+  border: $border;
+}
+
+@mixin central-thought-base {
+  font-weight: bold;
+  font-size: v.$my-central-thought-font-size;
+  margin-top: v.$my-margin-top;
+  margin-bottom: v.$my-margin-bottom;
+} 

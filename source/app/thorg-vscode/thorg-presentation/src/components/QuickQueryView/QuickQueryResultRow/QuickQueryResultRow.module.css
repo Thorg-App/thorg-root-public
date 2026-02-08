@@ -1,0 +1,13 @@
+.row {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+}
+
+/* .row:hover:not(.highlighted) {
+  filter: brightness(0.95);
+} */
+
+.highlighted {
+  /* Font weight removed as it was negatively impacting child components */
+}

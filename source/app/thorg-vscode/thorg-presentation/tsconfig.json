@@ -1,0 +1,33 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    // --- Crucial for Project References ---
+    "composite": true,
+    "outDir": "./dist",
+    "rootDir": "./src",
+
+    // --- React / JSX Specific ---
+    "jsx": "react-jsx", // Use modern JSX transform
+
+    // Override base lib to include DOM for React/Webview context
+    "lib": ["ES2022", "DOM"],
+    "baseUrl": ".", // Required for paths to work (helps IntelliJ resolve imports)
+    "paths": {
+      "thorg-test-tools-ts": ["../thorg-test-tools-ts/dist/index"],
+      "thorg-test-tools-ts/*": ["../thorg-test-tools-ts/dist/*"],
+      "thorg_thorg-react-flow": ["../libs/ui/thorg-react-flow/dist/index"],
+      "thorg_thorg-react-flow/*": ["../libs/ui/thorg-react-flow/dist/*"],
+      "thorg_thorg-react-primitives": ["../libs/ui/thorg-react-primitives/dist/index"],
+      "thorg_thorg-react-primitives/*": ["../libs/ui/thorg-react-primitives/dist/*"]
+    }
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "src/**/*.test.ts", "src/**/*.test.tsx", "src/**/*.stories.tsx"],
+  "references": [
+    { "path": "../libs/core-shared/thorg-core-shared-ts" },
+    { "path": "../libs/ui/thorg-react-flow/tsconfig.lib.json" },
+    { "path": "../libs/ui/thorg-react-primitives/tsconfig.lib.json" },
+    { "path": "../thorg-core-ts" },
+    { "path": "../thorg-test-tools-ts" }
+  ]
+}

@@ -1,0 +1,77 @@
+---
+spec: "com.thorg.core.orchestration.config.SearchBoostConfigTest"
+status: PASSED
+total: 42
+passed: 42
+failed: 0
+skipped: 0
+---
+
+- SearchBoostConfig
+  - copyWithOverrides
+    - GIVEN complete override (all fields set)
+      - [PASS] THEN all fields have override values
+    - GIVEN empty override (all fields null)
+      - [PASS] THEN all values match base config
+      - [PASS] THEN returns new instance with same values
+    - GIVEN null override
+      - [PASS] THEN returns same instance
+    - GIVEN partial override with multiple fields
+      - [PASS] THEN non-overridden fields keep base values
+      - [PASS] THEN overridden fields have override values
+    - GIVEN partial override with single field
+      - [PASS] THEN non-overridden fields keep base values
+      - [PASS] THEN overridden field has override value
+  - copyWithOverrides completeness (reflection-based)
+    - GIVEN override with only 'contentBoost' set
+      - [PASS] THEN other fields retain base config values
+      - [PASS] THEN the 'contentBoost' field is overridden
+    - GIVEN override with only 'contentExactBoost' set
+      - [PASS] THEN other fields retain base config values
+      - [PASS] THEN the 'contentExactBoost' field is overridden
+    - GIVEN override with only 'descriptionBoost' set
+      - [PASS] THEN other fields retain base config values
+      - [PASS] THEN the 'descriptionBoost' field is overridden
+    - GIVEN override with only 'descriptionExactBoost' set
+      - [PASS] THEN other fields retain base config values
+      - [PASS] THEN the 'descriptionExactBoost' field is overridden
+    - GIVEN override with only 'noteIdBoost' set
+      - [PASS] THEN other fields retain base config values
+      - [PASS] THEN the 'noteIdBoost' field is overridden
+    - GIVEN override with only 'noteNameForLookupBoost' set
+      - [PASS] THEN other fields retain base config values
+      - [PASS] THEN the 'noteNameForLookupBoost' field is overridden
+    - GIVEN override with only 'noteNameForSearchBoost' set
+      - [PASS] THEN other fields retain base config values
+      - [PASS] THEN the 'noteNameForSearchBoost' field is overridden
+    - GIVEN override with only 'osUpdatedMillisBoost' set
+      - [PASS] THEN other fields retain base config values
+      - [PASS] THEN the 'osUpdatedMillisBoost' field is overridden
+    - GIVEN override with only 'titleBoost' set
+      - [PASS] THEN other fields retain base config values
+      - [PASS] THEN the 'titleBoost' field is overridden
+    - GIVEN override with only 'titleExactBoost' set
+      - [PASS] THEN other fields retain base config values
+      - [PASS] THEN the 'titleExactBoost' field is overridden
+    - GIVEN override with only 'updatedMillisBoost' set
+      - [PASS] THEN other fields retain base config values
+      - [PASS] THEN the 'updatedMillisBoost' field is overridden
+    - GIVEN override with only 'vaultNameForSearchBoost' set
+      - [PASS] THEN other fields retain base config values
+      - [PASS] THEN the 'vaultNameForSearchBoost' field is overridden
+    - GIVEN override with only 'visitedMillisBoost' set
+      - [PASS] THEN other fields retain base config values
+      - [PASS] THEN the 'visitedMillisBoost' field is overridden
+    - [PASS] THEN SearchBoostConfigOverride has same properties as SearchBoostConfig (excluding derived)
+  - legacy factory method
+    - [PASS] THEN returns config with legacy exact boost values
+  - standard factory method
+    - [PASS] THEN returns config with default values
+  - titleWithAncestorsBoost derived values
+    - GIVEN custom content and title boosts
+      - [PASS] THEN titleWithAncestorsBoost is calculated from custom values
+      - [PASS] THEN titleWithAncestorsExactBoost is calculated from custom values
+    - GIVEN default config
+      - [PASS] THEN titleWithAncestorsBoost is average of contentBoost and titleBoost
+      - [PASS] THEN titleWithAncestorsBoost is between contentBoost and titleBoost
+      - [PASS] THEN titleWithAncestorsExactBoost is average of contentExactBoost and titleExactBoost

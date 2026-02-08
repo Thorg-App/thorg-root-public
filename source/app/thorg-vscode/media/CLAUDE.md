@@ -1,0 +1,1 @@
+Media folder that MUST be packaged in the VSIX.

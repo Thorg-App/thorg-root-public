@@ -1,0 +1,80 @@
+/**
+ * Table Controls Styling
+ *
+ * Styles for the hover-triggered add row/column controls.
+ * Uses CSS variables from editor-variables.css for theming.
+ */
+
+.thorg-table-controls {
+  position: absolute;
+  pointer-events: none;
+  z-index: 100;
+}
+
+.thorg-table-add-row,
+.thorg-table-add-col {
+  position: absolute;
+  pointer-events: auto;
+  display: none;
+  background: color-mix(in srgb, var(--thorg-table-control-color) 15%, transparent);
+  cursor: pointer;
+  transition: background var(--thorg-editor-transition-duration);
+}
+
+.thorg-table-add-row:hover,
+.thorg-table-add-col:hover {
+  background: color-mix(in srgb, var(--thorg-table-control-color) 25%, transparent);
+}
+
+.thorg-table-add-row.visible,
+.thorg-table-add-col.visible {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Row control: horizontal bar at bottom */
+.thorg-table-add-row {
+  height: var(--thorg-table-control-size);
+  border-radius: 0 0 var(--thorg-table-control-border-radius) var(--thorg-table-control-border-radius);
+}
+
+/* Column control: vertical bar at right */
+.thorg-table-add-col {
+  width: var(--thorg-table-control-size);
+  border-radius: 0 var(--thorg-table-control-border-radius) var(--thorg-table-control-border-radius) 0;
+}
+
+/* Plus button styling */
+.thorg-table-add-btn {
+  width: var(--thorg-table-control-btn-size);
+  height: var(--thorg-table-control-btn-size);
+  min-width: var(--thorg-table-control-btn-size);
+  min-height: var(--thorg-table-control-btn-size);
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--thorg-table-control-color) 50%, transparent);
+  background: var(--thorg-editor-surface-dark);
+  color: var(--thorg-table-control-color);
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+  transition: background var(--thorg-editor-transition-duration),
+              color var(--thorg-editor-transition-duration),
+              border-color var(--thorg-editor-transition-duration);
+}
+
+.thorg-table-add-btn:hover {
+  background: var(--thorg-table-control-color);
+  color: var(--thorg-editor-background);
+  border-color: var(--thorg-table-control-color);
+}
+
+.thorg-table-add-btn:active {
+  background: var(--thorg-table-control-hover-color);
+  border-color: var(--thorg-table-control-hover-color);
+}

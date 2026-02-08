@@ -1,0 +1,629 @@
+---
+description: "Common Rules for robust Kotlin development in Thorg."
+priority: high
+important: true
+globs: "*.kt"
+---
+### Common Kotlin Development Best Practices
+
+This file, and it's content are **IMPORTANT**, it is what we deem to be the bar for a good code development. Hence, prioritize following the practices outlined in this file. (Also if you see conflicts flag them to the team).
+
+Also note some rules within this file will state they are important, treat those sections with extra importance. (For example DRY principle).
+
+This applies to Kotlin development in Thorg kotlin multiplatform as well as JVM specific development.
+
+
+
+
+---
+
+### Structured Logging using Out and Val
+
+**What:**  
+Adopt structured logging by using the `Out` interface and the structured `Val` type to pass values instead of embedding them directly into log messages.
+
+**Example:**
+
+```kotlin
+import com.asgard.core.out.OutFactory
+
+class OrderProcessor(outFactory: OutFactory) {
+    private val out = outFactory.getOutForClass(OrderProcessor::class)
+    
+    suspend fun processOrder(orderId: String) {
+        // Log the order processing event with a structured value.
+        out.info("processing_order", Val(orderId, ValType.ORDER_ID))
+
+        try {
+            // Simulated order processing logic...
+        } catch (e: Exception) {
+            // Log error with structured exception details.
+            out.error(e, Val(orderId, ValType.ORDER_ID))
+        }
+    }
+}
+```
+
+**Why:**  
+Structured logging produces consistent, parseable logs that improve the ability to analyze events and handle sensitive data securely.
+
+---
+
+### Scope Functions and Contextual Operations
+
+**What:**  
+Leverage Kotlin’s scope functions (`let`, `apply`, `run`, `also`, and `with`) to reduce boilerplate and improve code readability. Use them judiciously to encapsulate repetitive operations and enhance clarity.
+
+**Example:**
+
+```kotlin
+// Transform object with `let`
+user?.let { 
+    sendEmail(it.email) 
+}
+
+// Initialize objects with `apply`
+val dialog = Dialog().apply {
+    setTitle("Warning")
+    setMessage("Confirm action?")
+}
+```
+
+**Why:**  
+Scope functions allow you to chain operations in a clear and concise manner, reducing redundancy while keeping logic encapsulated.
+
+---
+
+### Asynchronous Programming with Coroutines
+
+**What:**  
+Use Kotlin coroutines for asynchronous operations to achieve non-blocking, concise concurrency. Follow structured concurrency principles by using `coroutineScope` or `supervisorScope` to manage child coroutines, and avoid using `GlobalScope` by injecting a proper `CoroutineScope`. Always handle exceptions appropriately.
+
+**Example:**
+
+```kotlin
+suspend fun fetchData() {
+    try {
+        coroutineScope {
+            // Launch child coroutines here
+        }
+    } catch (e: Exception) {
+        // Handle exceptions (including cancellations)
+    }
+}
+```
+
+**Parallel Execution Sub-Example:**
+
+When you want to execute multiple tasks in parallel, consider using a `ParallelExecutor` interface (that already exists) to run tasks concurrently:
+
+```kotlin
+interface ParallelExecutor {
+    /**
+     * Run given tasks in parallel and return their results.
+     */
+    suspend fun <T> runInParallel(
+        tasks: List<suspend () -> T>,
+        dispatcher: CoroutineDispatcher,
+        timeout: Duration,
+    ): List<T>
+
+    companion object {
+        fun standard(): ParallelExecutor = DefaultParallelExecutor.standard()
+    }
+}
+```
+
+**Why:**  
+Coroutines offer a lightweight, non-blocking approach to concurrency, which is also supported across platforms in kotlin multiplatform projects.
+
+
+---
+
+### Favor Compile Time Checking over Runtime Checks
+
+#### Example of Compile-Time Check: with `when` Expressions
+
+**What:** Avoid using `else` branches in `when` expressions that operate on types where exhaustiveness can be checked by the compiler, such as sealed classes, sealed interfaces, or enums. Instead, explicitly list all known branches.
+
+**Example:**
+
+```kotlin
+// Assume SomeLibraryElement is a sealed class or interface
+sealed interface SomeLibraryElement
+object X : SomeLibraryElement
+object Y : SomeLibraryElement
+
+sealed interface ThorgElement
+object ThorgX : ThorgElement
+object ThorgY : ThorgElement
+
+// ❌ DO NOT: Use a fallback 'else' that prevents compile-time checks.
+fun SomeLibraryElement.toThorgElementBad(): ThorgElement =
+  when (this) {
+    is X -> ThorgX
+    is Y -> ThorgY
+    // If a 'Z' type is added to SomeLibraryElement, this 'else'
+    // masks the omission at compile time, potentially causing runtime issues.
+    else -> throw IllegalArgumentException("Unknown type: $this") // Or some default
+  }
+
+// ✅ DO: Cover all existing branches explicitly.
+fun SomeLibraryElement.toThorgElementGood(): ThorgElement =
+  when (this) {
+    is X -> ThorgX
+    is Y -> ThorgY
+    // If a 'Z' type is added to SomeLibraryElement, the compiler
+    // will immediately report an error, requiring the new case to be handled.
+  }
+```
+
+**Why:** Relying on the compiler's exhaustiveness checks for sealed types and enums guarantees that if the set of possible subtypes or constants changes (e.g., a new type `Z` is added), the code will fail at compile time. This forces developers to explicitly address all possibilities, preventing potential runtime errors caused by unhandled cases and making the code more robust against future changes.
+
+---
+
+### Clean Architecture and Layer Separation
+
+**What:**  
+Organize your code into distinct layers (such as UI, Domain, and Data) to enforce a clear separation of concerns. Avoid bidirectional dependencies between layers (for instance, the Domain layer should not depend on the UI).
+
+**Example Diagram:**
+
+```mermaid
+graph LR
+    UI[UI Layer]
+    Domain[Domain Layer]
+    Data[Data Layer]
+    UI --> Domain
+    Domain --> Data
+```
+
+**Why:**  
+A well-defined architecture improves scalability, maintainability, and testability by isolating different parts of the system.
+
+---
+
+### Code Documentation
+
+### KDoc comments
+**What:**  
+Use KDoc to document public APIs. Include tags like `@param`, `@return`, and `@throws` to clarify the purpose and usage of functions. 
+
+Providing examples and detailed explanations for complex logic.
+
+Put this public API documentation at **Interface** level. 
+
+**Example:**
+
+```kotlin
+/** ... */
+interface PasswordChecker{
+    /**
+    * Checks whether user's password is considered strong.
+    *
+    * @param password The raw password input.
+    * @return `true` if the password meets security criteria; false otherwise.
+    */
+    fun isPasswordStrong(password: String): Boolean 
+}
+```
+
+**Why:**  
+Comprehensive documentation enhances clarity, reduces onboarding time for new developers, and eases future maintenance.
+
+### Inline comments
+#### AVOID: WHAT comments for inline comments ❌
+
+Here is an example of what to avoid: do NOT restate what is obvious through comment. 
+```kotlin
+class OutgoingLinksIndexImpl(
+  outFactory: OutFactory, // Inject OutFactory
+) : OutgoingLinksIndex { 
+```
+
+#### Favor: WHY comments for inline comments 👍
+Aim for the WHAT to be obvious through code (Example through usage of [[t.doc.internal.tools.cursor.rules.cross-language.principles.SOLID.SRP]] functions that are very focused and have clear names).
+
+While the WHAT should be obvious through code, the WHY is not always clear.
+
+Hence, WHEN the WHY you are doing something is NOT clear from code add it through comments. Before the addition of inline comment check whether you can communicate it through code. 
+
+##### Example: ❌ DO NOT write un-abstracted code and put comments of WHAT it does ❌
+```kotlin
+    import java.io.File
+
+    fun XXX() {
+        // Create the file object
+        val file = File(filePath)
+
+        // Write bytes manually using OutputStreamWriter and BufferedWriter
+        val outputStream = FileOutputStream(file) // overwrite mode by default
+        val writer = BufferedWriter(OutputStreamWriter(outputStream, Charsets.UTF_8))
+
+        try {
+            writer.write(content)
+            writer.flush()
+        } finally {
+            writer.close() // ensure file handle is closed even if an exception happens
+        }
+    }       
+```
+
+##### Example: 👍 DO create SOLID abstractions and use WHY comments where appropriate 👍
+```kotlin
+    import com.asgard.core.file.File 
+
+    fun XXX() {
+        // <ANSWER: Why are doing this? (The WHAT you are doing is clear through code)> 
+        File(filePath).writeText(content)
+    } 
+```
+
+h
+
+---
+
+### Favor Immutability
+
+**What:**  
+Prefer immutable declarations by using `val` instead of `var`. For collections, use immutable types (such as `List` and `Set`) over their mutable counterparts, and create copies with functions like `toList()` or `toSet()` when needed. 
+
+**Example:**
+
+```kotlin
+// Immutable variable declaration
+val count = 10
+
+// Immutable collection from a mutable one
+val mutableList = mutableListOf(1, 2, 3)
+val immutableList = mutableList.toList()
+
+// Favor usage of val within data classes for immutability
+data class Config(val host: String, val port: Int)
+```
+
+**Why:**  
+Enforcing immutability reduces unexpected state changes, minimizes bugs, and simplifies debugging by ensuring that once data is set it cannot be altered unexpectedly.
+
+---
+
+### Resource Management (Closing Resources Properly)
+
+
+**What:**  
+Ensure proper cleanup of resources (like files, streams, or database connections) by using Kotlin’s built-in resource management functions such as `use` on types that implement `Closeable` or `AutoCloseable`.
+
+**Example:**
+
+```kotlin
+FileInputStream("data.txt").use { stream ->
+    // Read from stream; automatically closed after this block
+}
+```
+
+**Why:**  
+This approach guarantees that resources are released even if an exception occurs, preventing resource leaks.
+
+---
+
+---
+
+### Manual Dependency Injection
+
+**What:**  
+Inject dependencies explicitly through constructors instead of relying on an IOC container. This makes dependencies transparent and facilitates testing.
+
+**Example:**
+
+```kotlin
+// A service class that requires an OutFactory logger dependency.
+class UserService(outFactory: OutFactory) {
+    private val out = outFactory.getOutForClass(UserService::class)
+    
+    suspend fun processUser(user: User) {
+        // Log the user's name using structured logging.
+        out.info("Processing user", Val(user.name, ValType.FILE_NAME, description = "User's name"))
+        // Additional processing...
+    }
+}
+```
+
+**Why:**  
+Explicit dependency injection improves code clarity and testability by making dependencies clear and manageable.
+
+---
+
+### Null Safety
+
+
+**What:**  
+Leverage Kotlin’s nullable types to enforce null safety. Prefer non-null types over nullable ones and explicitly handle cases where a value might be null. Use operators like the elvis operator (`?:`) and functions such as `require` or `check` to guard against nulls.
+
+**Example:**
+
+```kotlin
+// Safe null handling with the elvis operator
+val length: Int = nullableString?.length ?: 0
+
+// Using precondition checks to enforce non-null values
+fun processUser(user: User?) {
+    require(user != null) { "User must not be null" }
+    // Proceed safely...
+}
+```
+
+**Why:**  
+This approach prevents `NullPointerException`s and forces developers to consider and handle nullable cases explicitly, reducing runtime crashes.
+
+
+---
+
+### Extension and Higher-Order Functions
+
+**What:**  
+Extend functionality only when it is applicable to all instances of a type. Avoid creating extensions that modify internal state unless it’s explicitly clear (e.g., in Builder classes). Where possible, define extensions in dedicated, type-specific files (e.g., `StringExtensions.kt`) rather than globally.
+
+**Example:**
+
+```kotlin
+data class Student(val name: String, val grade: Double)
+
+// Extension function for List<Student> to calculate the average grade.
+fun List<Student>.averageGrade(): Double =
+    if (isNotEmpty()) sumOf { it.grade } / size else 0.0
+```
+
+**Why:**  
+Extensions improve code readability and modularity by logically grouping operations with types they apply to, reducing boilerplate without cluttering the global namespace.
+
+---
+
+### Security and Sanitization
+
+**What:**  
+Always sanitize inputs and avoid logging sensitive data (such as passwords or tokens). Use structured logging to ensure sensitive values are redacted or handled appropriately.
+
+**Example:**
+
+```kotlin
+out.info(
+    "user_login",
+    Val(user.email, ValType.EMAIL)
+    // Avoid logging sensitive fields:
+    // DO NOT LOG PASSWORD : ~~Val(user.password, ValType.PASSWORD)~~
+)
+```
+
+**Why:**  
+Proper sanitization and careful logging help prevent data leaks and maintain compliance with security standards.
+
+
+---
+
+### Use Data and Sealed Classes
+
+**What:**  
+Utilize `data class` for simple models and `sealed class` (or `sealed interface` in multiplatform projects) for controlled hierarchies. 
+
+Ensure that properties in data classes are declared with `val` to maintain immutability.
+
+**Example:**
+
+```kotlin
+// A simple immutable model
+data class User(val id: Int, val name: String)
+
+// A controlled hierarchy with sealed classes
+sealed class NetworkResult {
+    data class Success(val data: String) : NetworkResult()
+    data class Failure(val error: Throwable) : NetworkResult()
+}
+
+// For multiplatform, consider using sealed interfaces
+sealed interface UIState
+data class Loading(val message: String) : UIState
+data class Content(val data: List<String>) : UIState
+```
+
+**Why:**  
+Data classes provide built-in implementations for common methods (like `toString()`, `equals()`, etc.), and sealed hierarchies allow exhaustive handling with `when` expressions, ensuring all cases are considered.
+
+
+---
+
+### Cross Language
+
+
+
+
+---
+
+### Principles
+
+Principles to abide by...
+
+
+---
+
+### Principle of Least Surprise (POLS)
+
+
+A system should behave in a way that **least surprises** the user or developer. 
+
+1. **Names = Intent**
+
+   * Descriptive nouns for data, verbs for commands; booleans start with `is/has/should/can`.
+   * No unexplained acronyms or abbreviations.
+
+2. **Single-Purpose Functions**
+
+   * Do exactly what the name says.
+   * Pure helpers return values only; side-effects live in clearly named wrappers/events.
+
+3. **Predictable Side-Effects & State**
+
+   * Keep I/O at boundaries.
+   * Safe, conservative defaults; explicit config keys (`TIMEOUT_MS`, `--dry-run`).
+   * No hidden global mutations.
+
+4. **Clear, Actionable Errors**
+
+   * Throw specific exceptions (`FileTooLargeError`) with recovery hints.
+   * Surface user-friendly messages at API/UI edges.
+
+5. **Familiar Interfaces**
+
+   * CLI: GNU-style flags (`-h/--help`).
+   * REST: `GET/POST/PUT/DELETE` semantics.
+   * UI labels/icons match platform norms; confirm destructive actions.
+
+> **Litmus: If a new user pauses thinking “Why did it do that?”, POLS is violated.**
+
+
+---
+
+### SOLID Principles
+
+
+**What:**  
+Adhere to the SOLID design principles to ensure your code is scalable, testable, and maintainable. These principles are:
+
+- **Single Responsibility:** Each class or function should have one clear purpose.
+  - SRP for Class: one reason to change.
+  - SRP for Function: do one thing, do it well, do it only.
+  - See: [[t.doc.internal.tools.cursor.rules.cross-language.principles.SOLID.SRP]] for more details.
+- **Open/Closed:** Design your classes to be extendable without modifying existing code.
+- **Liskov Substitution:** Subtypes should be replaceable for their base types.
+- **Interface Segregation:** Favor small, focused interfaces over large, general ones.
+- **Dependency Inversion:** Depend on abstractions rather than concrete implementations.
+
+**Example (Dependency Inversion):**
+
+```kotlin
+interface UserRepository
+
+class DatabaseUserRepository : UserRepository
+
+class UserService(private val repository: UserRepository) {
+    // Uses the repository abstraction
+}
+```
+
+**Why:**  
+These principles promote a modular architecture that simplifies testing, maintenance, and future expansion.
+
+
+---
+
+### SRP (Single Responsibility principle)
+
+
+### Single Responsibility Principle (SRP)
+
+SRP states that a class should have only one reason to change, meaning it should have only one job or responsibility. This principle helps in creating more maintainable and understandable code by ensuring that each class or module focuses on a single functionality. 
+
+#### Key Benefits:
+1. **Maintainability**: With SRP, classes are smaller and focused on a single task, making them easier to understand, modify, and extend.
+2. **Reusability**: Well-defined responsibilities promote code reuse, as each class encapsulates a distinct piece of functionality.
+3. **Testability**: Testing is simplified because classes have a single focus, reducing the complexity of unit tests.
+
+#### Example:
+Consider a class `Invoice` that handles both invoice calculations and printing.
+
+**Violation of SRP ❌:**
+```java
+public class Invoice {
+    public void calculateTotal() {
+        // Code to calculate total
+    }
+
+    public void printInvoice() {
+        // Code to print invoice
+    }
+}
+```
+
+**Adhering to SRP ✅:**
+```java
+public class Invoice {
+    public void calculateTotal() {
+        // Code to calculate total
+    }
+}
+
+public class InvoicePrinter {
+    public void printInvoice(Invoice invoice) {
+        // Code to print invoice
+    }
+}
+```
+
+In the second example, the `Invoice` class is only responsible for calculations, while the `InvoicePrinter` class handles printing. This separation of concerns makes each class more focused and adheres to the SRP.
+
+
+
+---
+
+### DRY Principle and Self-Documenting Code
+
+**What:**  
+Every piece of knowledge must have a single, unambiguous, authoritative representation within a system.
+
+**How**
+Avoid knowledge duplication by abstracting common logic into clearly named functions AND classes.
+
+Use self-documenting names and comments to make the intent of the code explicit.
+
+**Why:**  
+Adhering to the DRY principle simplifies maintenance and improves clarity by embedding intent directly in the code.
+
+ITs much harder to BUGs to hide in DRY code. AVOID: WET (Write everything twice). WET code has moss and hides BUGs.
+
+**Important**: DRY principle has **HIGH** importance as adhering to DRY principle leads to adhering to many other software best practices.
+
+### Focus on REMOVING knowledge duplication: Not All Code Duplication Is Knowledge Duplication
+####  Purpose:
+Clarify that DRY targets repeated *knowledge*—the same rule or business intent—not merely identical code fragments.
+
+#### Key Idea:
+- Similar code can encode different domain concepts; identical implementations don’t always share the same meaning.  
+- Only when two pieces of code represent the *same* business rule or intent should they be consolidated.
+
+#### Use Case:
+When you spot identical code, first ask “Is this the same knowledge or just a coincidence?”—refactor only shared intent, not every matching snippet.
+
+---
+
+### Dont Reinvent the Wheel
+
+Don't Re-Invent the Wheel. Instead: Stand on shoulders of Giants.
+
+If there is a library that is well maintained that does the functionality that we aim to do, propose its usage. 
+
+Also balance this guidance, we don't want to take massive dependencies for the sake of using only tiny portion of what they provide.
+
+---
+
+### security
+
+
+---
+
+### Security: Never Roll Your Own Security Implementations.
+
+!IMPORTANT!: When something security related DO NOT roll your own. INSTEAD: use battle tested libraries that are crypotgraphfically safe. 
+
+
+
+---
+
+### No to Classic Singletons
+
+NO to classical singletons. 
+
+If we want to a single instance of something it should be handled by top level wire up, it should NOT be created with classic `if (__instance=null) __instance = new Object` pattern.
+
+
+
+---
+

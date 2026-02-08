@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thorg WYSIWYG - Structure Design Direction</title>
+  <style>
+/* ==========================================================================
+ * STRUCTURE DESIGN SYSTEM
+ * Philosophy: Documentation-First, Visible Structure, Clear Containers
+ * Inspired by: Notion, GitBook, Stripe Documentation
+ * ========================================================================== */
+
+/* ==========================================================================
+ * CSS CUSTOM PROPERTIES (Design Tokens)
+ * ========================================================================== */
+
+:root {
+  /* Base Colors - Cool grays with high contrast */
+  --struct-bg-primary: #0f1114;
+  --struct-bg-surface: #1a1d21;
+  --struct-bg-elevated: #22262c;
+  --struct-bg-interactive: #2d333b;
+
+  --struct-text-primary: #ecf0f5;
+  --struct-text-secondary: #8b949e;
+  --struct-text-tertiary: #5c6570;
+
+  --struct-border-default: #30363d;
+  --struct-border-emphasis: #444d56;
+  --struct-border-muted: #21262d;
+
+  /* Semantic Accent Colors */
+  /* Link accent: Blue - navigation/connections */
+  --struct-accent-link: #58a6ff;
+  --struct-accent-link-hover: #79b8ff;
+  --struct-accent-link-muted: #1f4068;
+
+  /* Embed accent: Purple - transcluded/embedded content */
+  --struct-accent-embed: #a371f7;
+  --struct-accent-embed-secondary: #8957e5;
+  --struct-accent-embed-tertiary: #6e40c9;
+  --struct-accent-embed-muted: #2d1f4a;
+
+  /* Data accent: Green - tables, structured data */
+  --struct-accent-data: #56d364;
+  --struct-accent-data-muted: #1f3d2a;
+
+  /* State colors */
+  --struct-state-error: #f85149;
+  --struct-state-error-bg: #4d1f1f;
+  --struct-state-warning: #d29922;
+  --struct-state-warning-bg: #3d2f15;
+  --struct-state-loading: #484f58;
+
+  /* Typography Scale */
+  --struct-font-base: 0.9375rem;     /* 15px - body text */
+  --struct-font-sm: 0.8125rem;       /* 13px - metadata */
+  --struct-font-xs: 0.6875rem;       /* 11px - badges, pills */
+
+  /* Headings: 1.25 ratio (major third) */
+  --struct-font-h6: 0.9375rem;       /* 15px */
+  --struct-font-h5: 1rem;            /* 16px */
+  --struct-font-h4: 1.125rem;        /* 18px */
+  --struct-font-h3: 1.25rem;         /* 20px */
+  --struct-font-h2: 1.5rem;          /* 24px */
+  --struct-font-h1: 1.875rem;        /* 30px */
+
+  /* Line heights */
+  --struct-leading-tight: 1.3;
+  --struct-leading-normal: 1.6;
+  --struct-leading-relaxed: 1.75;
+
+  /* Font stacks */
+  --struct-font-prose: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --struct-font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+
+  /* Animation */
+  --struct-transition-fast: 120ms ease;
+  --struct-transition-normal: 150ms ease;
+}
+
+/* ==========================================================================
+ * RESET & BASE
+ * ========================================================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--struct-font-prose);
+  font-size: var(--struct-font-base);
+  line-height: var(--struct-leading-normal);
+  background-color: var(--struct-bg-primary);
+  color: var(--struct-text-primary);
+}
+
+/* ==========================================================================
+ * SHOWCASE CONTAINER (Page Layout)
+ * ========================================================================== */
+
+.showcase-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.showcase-header {
+  text-align: center;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--struct-border-default);
+}
+
+.showcase-header h1 {
+  font-size: 2rem;
+  color: var(--struct-text-primary);
+  margin: 0 0 0.5rem 0;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.showcase-header .subtitle {
+  color: var(--struct-text-secondary);
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.showcase-header .design-philosophy {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: var(--struct-bg-elevated);
+  border-radius: 6px;
+  border-left: 3px solid var(--struct-accent-embed);
+  text-align: left;
+  font-size: var(--struct-font-sm);
+  color: var(--struct-text-secondary);
+}
+
+/* Navigation */
+.showcase-nav {
+  background: var(--struct-bg-surface);
+  border: 1px solid var(--struct-border-default);
+  border-radius: 6px;
+  padding: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.showcase-nav h2 {
+  font-size: var(--struct-font-sm);
+  color: var(--struct-accent-link);
+  margin: 0 0 0.75rem 0;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+.showcase-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.showcase-nav a {
+  color: var(--struct-text-secondary);
+  text-decoration: none;
+  font-size: var(--struct-font-sm);
+  padding: 0.25rem 0;
+  border-bottom: 1px solid transparent;
+  transition: color var(--struct-transition-fast), border-color var(--struct-transition-fast);
+}
+
+.showcase-nav a:hover {
+  color: var(--struct-accent-link);
+  border-bottom-color: var(--struct-accent-link);
+}
+
+/* Sections */
+.showcase-section {
+  margin-bottom: 3rem;
+}
+
+.showcase-section-title {
+  font-size: var(--struct-font-h2);
+  color: var(--struct-text-primary);
+  margin: 0 0 1rem 0;
+  padding-bottom: 0.3em;
+  border-bottom: 2px solid var(--struct-accent-data);
+  font-weight: 600;
+}
+
+.showcase-subsection {
+  margin-bottom: 2rem;
+}
+
+.showcase-subsection-title {
+  font-size: var(--struct-font-h4);
+  color: var(--struct-text-secondary);
+  margin: 0 0 1rem 0;
+  font-weight: 500;
+}
+
+.showcase-example {
+  background: var(--struct-bg-surface);
+  border: 1px solid var(--struct-border-default);
+  border-radius: 6px;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.showcase-example-label {
+  font-size: var(--struct-font-xs);
+  color: var(--struct-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.75rem;
+}
+
+.showcase-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.showcase-item {
+  flex: 1;
+  min-width: 180px;
+}
+
+.showcase-item-label {
+  font-size: var(--struct-font-xs);
+  color: var(--struct-text-tertiary);
+  margin-bottom: 0.5rem;
+}
+
+/* ==========================================================================
+ * EDITOR PREVIEW CONTAINER
+ * ========================================================================== */
+
+.editor-preview {
+  background: var(--struct-bg-surface);
+  padding: 1.5rem;
+  border-radius: 6px;
+  color: var(--struct-text-primary);
+}
+
+/* ==========================================================================
+ * TYPOGRAPHY
+ * ========================================================================== */
+
+.editor-preview h1 {
+  font-size: var(--struct-font-h1);
+  font-weight: 700;
+  color: var(--struct-text-primary);
+  letter-spacing: -0.02em;
+  margin: 2em 0 0.5em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--struct-border-default);
+  line-height: var(--struct-leading-tight);
+}
+
+.editor-preview h2 {
+  font-size: var(--struct-font-h2);
+  font-weight: 600;
+  color: var(--struct-text-primary);
+  margin: 1.5em 0 0.5em;
+  padding-bottom: 0.2em;
+  border-bottom: 1px solid var(--struct-border-muted);
+  line-height: var(--struct-leading-tight);
+}
+
+.editor-preview h3 {
+  font-size: var(--struct-font-h3);
+  font-weight: 600;
+  color: var(--struct-text-primary);
+  margin: 1.25em 0 0.4em;
+  line-height: var(--struct-leading-tight);
+}
+
+.editor-preview h4 {
+  font-size: var(--struct-font-h4);
+  font-weight: 600;
+  color: var(--struct-text-primary);
+  margin: 1.1em 0 0.3em;
+  line-height: var(--struct-leading-tight);
+}
+
+.editor-preview h5 {
+  font-size: var(--struct-font-h5);
+  font-weight: 600;
+  color: var(--struct-text-secondary);
+  margin: 1em 0 0.3em;
+  line-height: var(--struct-leading-tight);
+}
+
+.editor-preview h6 {
+  font-size: var(--struct-font-h6);
+  font-weight: 600;
+  color: var(--struct-text-secondary);
+  margin: 1em 0 0.3em;
+  line-height: var(--struct-leading-tight);
+}
+
+.editor-preview > :is(h1, h2, h3, h4, h5, h6):first-child {
+  margin-top: 0;
+}
+
+.editor-preview p {
+  margin: 1em 0;
+  line-height: var(--struct-leading-relaxed);
+}
+
+.editor-preview strong {
+  font-weight: 600;
+  color: var(--struct-text-primary);
+}
+
+.editor-preview em {
+  font-style: italic;
+}
+
+/* ==========================================================================
+ * WIKI LINKS - Chip Style with Background
+ * Color Meaning: Blue = Navigation/Connection
+ * ========================================================================== */
+
+.wikiLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--struct-accent-link);
+  background: rgba(88, 166, 255, 0.08);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: var(--struct-font-sm);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color var(--struct-transition-fast), color var(--struct-transition-fast);
+}
+
+.wikiLink:hover {
+  color: var(--struct-accent-link-hover);
+  background: rgba(88, 166, 255, 0.15);
+}
+
+/* Loading state */
+.wikiLink.loading {
+  color: var(--struct-text-tertiary);
+  background: rgba(88, 166, 255, 0.05);
+  border: 1px dashed var(--struct-border-default);
+}
+
+/* Resolved state (default) */
+.wikiLink.resolved {
+  /* Base styles apply */
+}
+
+/* Broken state - note does not exist */
+.wikiLink.broken {
+  color: var(--struct-state-error);
+  background: rgba(248, 81, 73, 0.08);
+}
+
+/* Create indicator for broken links */
+.wikiLink.broken::after {
+  content: "+";
+  font-size: 0.8em;
+  opacity: 0.7;
+  margin-left: 2px;
+}
+
+/* Error state - resolution failed */
+.wikiLink.error {
+  color: var(--struct-text-primary);
+  background: var(--struct-state-error-bg);
+}
+
+/* Multi-note indicator */
+.wikiLinkMultiIcon {
+  margin-left: 2px;
+  vertical-align: middle;
+  color: inherit;
+  font-size: 0.7em;
+}
+
+/* Multi-note dropdown selector */
+.wikiLinkSelector {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  background: var(--struct-bg-elevated);
+  border: 1px solid var(--struct-border-default);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  margin-top: 4px;
+  overflow: hidden;
+}
+
+.wikiLinkSelectorItem {
+  padding: 8px 12px;
+  cursor: pointer;
+  color: var(--struct-text-secondary);
+  font-size: var(--struct-font-sm);
+  transition: background-color var(--struct-transition-fast), color var(--struct-transition-fast);
+}
+
+.wikiLinkSelectorItem:hover {
+  background-color: var(--struct-bg-interactive);
+  color: var(--struct-text-primary);
+}
+
+/* ==========================================================================
+ * TRANSCLUSIONS - Container Style with Header Bar
+ * Color Meaning: Purple = Embedded/Referenced Content
+ * ========================================================================== */
+
+.standardTransclusion {
+  --accent: var(--struct-accent-embed);
+
+  display: block;
+  background: var(--struct-bg-elevated);
+  border: 1px solid var(--struct-border-default);
+  border-radius: 6px;
+  margin: 1em 0;
+  overflow: hidden;
+}
+
+.standardTransclusion.level-2 {
+  --accent: var(--struct-accent-embed-secondary);
+  margin-left: 12px;
+}
+
+.standardTransclusion.level-3 {
+  --accent: var(--struct-accent-embed-tertiary);
+  margin-left: 12px;
+}
+
+/* Header bar with colored accent */
+.standardTransclusionHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--struct-bg-interactive);
+  border-bottom: 1px solid var(--struct-border-muted);
+  border-left: 3px solid var(--accent);
+}
+
+/* Embed icon indicator */
+.standardTransclusionHeader::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M4 4l8 4-8 4V4z"/></svg>');
+  -webkit-mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M4 4l8 4-8 4V4z"/></svg>');
+  flex-shrink: 0;
+}
+
+/* Source name */
+.standardTransclusionSourcePill {
+  font-size: var(--struct-font-sm);
+  font-family: var(--struct-font-mono);
+  color: var(--struct-text-secondary);
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color var(--struct-transition-fast);
+}
+
+.standardTransclusionSourcePill:hover {
+  color: var(--accent);
+}
+
+/* Header filler line */
+.standardTransclusionHeaderLine {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--struct-border-muted), transparent);
+}
+
+/* Content area */
+.standardTransclusionContent {
+  padding: 12px 16px;
+}
+
+/* Nested transclusions */
+.standardTransclusionContent .standardTransclusion {
+  margin: 0.75em 0;
+}
+
+/* Tab bar (multi-note) */
+.standardTransclusionTabBar {
+  display: flex;
+  gap: 2px;
+  padding: 0 12px;
+  background: var(--struct-bg-surface);
+  border-bottom: 1px solid var(--struct-border-muted);
+}
+
+.standardTransclusionTab {
+  padding: 8px 12px;
+  font-size: var(--struct-font-sm);
+  color: var(--struct-text-secondary);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color var(--struct-transition-fast), border-color var(--struct-transition-fast);
+}
+
+.standardTransclusionTab:hover {
+  color: var(--struct-text-primary);
+}
+
+.standardTransclusionTab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.standardTransclusionTab.loopDetected {
+  color: var(--struct-text-tertiary);
+  font-style: italic;
+}
+
+.standardTransclusionTab.loopDetected.active {
+  color: var(--struct-state-error);
+  border-bottom-color: var(--struct-state-error);
+}
+
+/* Loading state */
+.standardTransclusion.loading {
+  border-style: dashed;
+}
+
+.standardTransclusion.loading .standardTransclusionContent {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  color: var(--struct-text-tertiary);
+}
+
+/* Skeleton loading animation */
+.standardTransclusion.loading .standardTransclusionContent::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--struct-border-default);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: struct-spin 0.8s linear infinite;
+}
+
+@keyframes struct-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Error/Not Found states */
+.standardTransclusion.error,
+.standardTransclusion.notFound {
+  border-color: var(--struct-state-error);
+}
+
+.standardTransclusion.error .standardTransclusionHeader,
+.standardTransclusion.notFound .standardTransclusionHeader {
+  border-left-color: var(--struct-state-error);
+  background: var(--struct-state-error-bg);
+}
+
+.standardTransclusionNotFound,
+.standardTransclusionError {
+  color: var(--struct-state-error);
+  padding: 12px;
+  text-align: center;
+}
+
+/* Loop detected */
+.standardTransclusionLoopMessage {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--struct-state-warning);
+  padding: 12px;
+  background: var(--struct-state-warning-bg);
+  border-radius: 4px;
+  font-size: var(--struct-font-sm);
+}
+
+.standardTransclusionLoopMessage::before {
+  content: "!";
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--struct-state-warning);
+  color: var(--struct-bg-primary);
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+/* Status message */
+.standardTransclusionStatusMessage {
+  text-align: center;
+  padding: 12px;
+  color: var(--struct-text-tertiary);
+  font-style: italic;
+}
+
+/* ==========================================================================
+ * TABLES - First-Class Data Displays
+ * Color Meaning: Green = Structured Data
+ * ========================================================================== */
+
+.editor-preview table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  margin: 1.5em 0;
+  font-size: var(--struct-font-base);
+  border: 1px solid var(--struct-border-default);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.editor-preview thead {
+  background: var(--struct-bg-elevated);
+}
+
+.editor-preview th {
+  font-weight: 600;
+  color: var(--struct-text-primary);
+  text-align: left;
+  padding: 10px 16px;
+  border-bottom: 2px solid var(--struct-accent-data);
+  font-size: var(--struct-font-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.editor-preview td {
+  color: var(--struct-text-secondary);
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--struct-border-muted);
+  vertical-align: top;
+}
+
+.editor-preview tr:last-child td {
+  border-bottom: none;
+}
+
+/* Row hover with left accent indicator */
+.editor-preview tr:hover td {
+  background: var(--struct-bg-interactive);
+}
+
+.editor-preview tr:hover td:first-child {
+  box-shadow: inset 3px 0 0 var(--struct-accent-data);
+}
+
+/* Wiki-links in tables */
+.editor-preview td .wikiLink {
+  font-size: inherit;
+}
+
+/* ==========================================================================
+ * BLOCKQUOTES
+ * ========================================================================== */
+
+.editor-preview blockquote {
+  margin: 1em 0;
+  padding: 12px 16px;
+  background: var(--struct-bg-elevated);
+  border-left: 3px solid var(--struct-border-emphasis);
+  border-radius: 0 4px 4px 0;
+  color: var(--struct-text-secondary);
+}
+
+.editor-preview blockquote p:first-child {
+  margin-top: 0;
+}
+
+.editor-preview blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* ==========================================================================
+ * CODE BLOCKS
+ * ========================================================================== */
+
+/* Inline code */
+.editor-preview code:not(pre code) {
+  font-family: var(--struct-font-mono);
+  font-size: 0.85em;
+  background: var(--struct-bg-elevated);
+  border: 1px solid var(--struct-border-muted);
+  padding: 2px 6px;
+  border-radius: 3px;
+  color: var(--struct-accent-link);
+}
+
+/* Fenced code blocks */
+.editor-preview pre {
+  background: var(--struct-bg-surface);
+  border: 1px solid var(--struct-border-default);
+  border-radius: 6px;
+  padding: 16px;
+  overflow-x: auto;
+  font-size: 0.875em;
+  line-height: 1.5;
+}
+
+.editor-preview pre code {
+  color: var(--struct-text-primary);
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--struct-font-mono);
+}
+
+/* Optional: Language label */
+.editor-preview pre[data-language]::before {
+  content: attr(data-language);
+  display: block;
+  font-size: var(--struct-font-xs);
+  color: var(--struct-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--struct-border-muted);
+}
+
+/* ==========================================================================
+ * LISTS
+ * ========================================================================== */
+
+.editor-preview ul,
+.editor-preview ol {
+  padding-left: 1.5em;
+  margin: 1em 0;
+}
+
+.editor-preview li {
+  margin-bottom: 0.35em;
+  line-height: var(--struct-leading-normal);
+}
+
+.editor-preview li > p {
+  margin: 0;
+}
+
+/* ==========================================================================
+ * LINKS (Standard Markdown)
+ * ========================================================================== */
+
+.editor-preview a:not(.wikiLink):not(.standardTransclusionSourcePill) {
+  color: var(--struct-accent-link);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(88, 166, 255, 0.3);
+  transition: border-color var(--struct-transition-fast);
+}
+
+.editor-preview a:not(.wikiLink):not(.standardTransclusionSourcePill):hover {
+  border-bottom-color: var(--struct-accent-link);
+}
+
+/* ==========================================================================
+ * HORIZONTAL RULES
+ * ========================================================================== */
+
+.editor-preview hr {
+  border: none;
+  border-top: 1px solid var(--struct-border-default);
+  margin: 2em 0;
+}
+
+/* ==========================================================================
+ * FOCUS STATES (Accessibility)
+ * ========================================================================== */
+
+:focus-visible {
+  outline: 2px solid var(--struct-accent-link);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ==========================================================================
+ * HTML INLINE ELEMENTS
+ * ========================================================================== */
+
+/* Highlight */
+.editor-preview mark {
+  background-color: rgba(210, 153, 34, 0.3);
+  color: var(--struct-text-primary);
+  padding: 0.1em 0.3em;
+  border-radius: 2px;
+}
+
+/* Insert/Underline */
+.editor-preview ins,
+.editor-preview u {
+  text-decoration: underline;
+  text-decoration-color: var(--struct-text-tertiary);
+}
+
+/* Keyboard */
+.editor-preview kbd {
+  display: inline-block;
+  padding: 0.1em 0.5em;
+  font-family: var(--struct-font-mono);
+  font-size: 0.85em;
+  line-height: 1.4;
+  color: var(--struct-text-primary);
+  background-color: var(--struct-bg-elevated);
+  border: 1px solid var(--struct-border-default);
+  border-radius: 4px;
+  box-shadow: inset 0 -1px 0 var(--struct-border-emphasis);
+  vertical-align: middle;
+}
+
+/* Subscript/Superscript */
+.editor-preview sub {
+  vertical-align: sub;
+  font-size: 0.8em;
+}
+
+.editor-preview sup {
+  vertical-align: super;
+  font-size: 0.8em;
+}
+
+/* ==========================================================================
+ * COLOR LEGEND (Showcase Only)
+ * ========================================================================== */
+
+.color-legend {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  padding: 1rem;
+  background: var(--struct-bg-surface);
+  border: 1px solid var(--struct-border-default);
+  border-radius: 6px;
+  margin-bottom: 2rem;
+}
+
+.color-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--struct-font-sm);
+  color: var(--struct-text-secondary);
+}
+
+.color-legend-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+}
+
+.color-legend-swatch.blue { background: var(--struct-accent-link); }
+.color-legend-swatch.purple { background: var(--struct-accent-embed); }
+.color-legend-swatch.green { background: var(--struct-accent-data); }
+.color-legend-swatch.red { background: var(--struct-state-error); }
+.color-legend-swatch.yellow { background: var(--struct-state-warning); }
+
+  </style>
+</head>
+<body>
+  <div class="showcase-container">
+    <!-- ================================================================== -->
+    <!-- HEADER -->
+    <!-- ================================================================== -->
+    <header class="showcase-header">
+      <h1>Structure Design Direction</h1>
+      <p class="subtitle">Documentation-First Design for Thorg WYSIWYG Editor</p>
+      <div class="design-philosophy">
+        <strong>Design Philosophy:</strong> The editor is a knowledge workbench. Information has structure, and that structure should be visible and navigable. Inspired by Notion, GitBook, and Stripe documentation: content is organized into clear containers, relationships are explicit, and navigation is always available.
+      </div>
+    </header>
+
+    <!-- ================================================================== -->
+    <!-- COLOR SEMANTICS LEGEND -->
+    <!-- ================================================================== -->
+    <div class="color-legend">
+      <div class="color-legend-item">
+        <div class="color-legend-swatch blue"></div>
+        <span><strong>Blue</strong> = Links/Navigation</span>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch purple"></div>
+        <span><strong>Purple</strong> = Embedded/Transcluded</span>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch green"></div>
+        <span><strong>Green</strong> = Structured Data</span>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch red"></div>
+        <span><strong>Red</strong> = Error/Broken</span>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch yellow"></div>
+        <span><strong>Yellow</strong> = Warning/Loop</span>
+      </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- NAVIGATION -->
+    <!-- ================================================================== -->
+    <nav class="showcase-nav">
+      <h2>Quick Navigation</h2>
+      <ul>
+        <li><a href="#typography">Typography</a></li>
+        <li><a href="#wiki-links">Wiki Links</a></li>
+        <li><a href="#transclusions">Transclusions</a></li>
+        <li><a href="#tables">Tables</a></li>
+        <li><a href="#blockquotes">Blockquotes</a></li>
+        <li><a href="#code">Code</a></li>
+        <li><a href="#lists">Lists</a></li>
+        <li><a href="#key-trio"><strong>Key Trio</strong></a></li>
+        <li><a href="#nesting-demo"><strong>3-Level Nesting</strong></a></li>
+      </ul>
+    </nav>
+
+    <!-- ================================================================== -->
+    <!-- MAIN CONTENT -->
+    <!-- ================================================================== -->
+    <main>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TYPOGRAPHY -->
+      <!-- ================================================================ -->
+      <section id="typography" class="showcase-section">
+        <div class="showcase-section-title">Typography</div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Heading Hierarchy (1.25 Ratio Scale)</div>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <h1>Heading Level 1 (30px)</h1>
+              <h2>Heading Level 2 (24px)</h2>
+              <h3>Heading Level 3 (20px)</h3>
+              <h4>Heading Level 4 (18px)</h4>
+              <h5>Heading Level 5 (16px)</h5>
+              <h6>Heading Level 6 (15px)</h6>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Body Text and Formatting</div>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <p>Regular paragraph text at 15px with relaxed line height (1.75) for comfortable reading. This design prioritizes information density while maintaining readability.</p>
+              <p>Text with <strong>bold emphasis</strong>, <em>italic emphasis</em>, and <strong><em>bold italic</em></strong> formatting. The weight contrast helps establish hierarchy within paragraphs.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--struct-border-default); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: WIKI LINKS -->
+      <!-- ================================================================ -->
+      <section id="wiki-links" class="showcase-section">
+        <div class="showcase-section-title">Wiki Links (Chip Style)</div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">All States</div>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Blue background chips - always visible as interactive</div>
+            <div class="showcase-row">
+              <div class="showcase-item">
+                <div class="showcase-item-label">Resolved (default)</div>
+                <span class="wikiLink resolved">[[welcome]]</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Hover (try it)</div>
+                <span class="wikiLink resolved">[[hover-me]]</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Loading</div>
+                <span class="wikiLink loading">[[loading-note]]</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Broken (does not exist)</div>
+                <span class="wikiLink broken">[[does-not-exist]]</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Error (resolution failed)</div>
+                <span class="wikiLink error">[[error-note]]</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">In Context</div>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <p>Check out <span class="wikiLink resolved">[[getting-started]]</span> for setup instructions. If you need help, see <span class="wikiLink resolved">[[troubleshooting]]</span> or create <span class="wikiLink broken">[[new-topic]]</span>.</p>
+              <p>Multiple links work naturally: <span class="wikiLink resolved">[[auth]]</span>, <span class="wikiLink resolved">[[api]]</span>, and <span class="wikiLink resolved">[[database]]</span> are all documented.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Multi-Note Selector</div>
+          <div class="showcase-example">
+            <div class="showcase-example-label">When a link resolves to multiple vaults</div>
+            <div style="position: relative; display: inline-block;">
+              <span class="wikiLink resolved">[[shared-concept]]</span>
+              <span class="wikiLinkMultiIcon" title="Multiple notes found">&#9660;</span>
+              <!-- Dropdown selector example -->
+              <div class="wikiLinkSelector" style="position: relative; margin-top: 8px;">
+                <div class="wikiLinkSelectorItem">work-vault: Shared Concept</div>
+                <div class="wikiLinkSelectorItem">personal-vault: Shared Concept</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--struct-border-default); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TRANSCLUSIONS -->
+      <!-- ================================================================ -->
+      <section id="transclusions" class="showcase-section">
+        <div class="showcase-section-title">Transclusions (Container Style)</div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Level 1 - Standard (Purple Accent)</div>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Clear container with header bar and 3px left accent</div>
+            <div class="editor-preview">
+              <div class="standardTransclusion resolved">
+                <div class="standardTransclusionHeader">
+                  <span class="standardTransclusionSourcePill">tips-and-tricks</span>
+                  <div class="standardTransclusionHeaderLine"></div>
+                </div>
+                <div class="standardTransclusionContent">
+                  <h3>Pro Tips</h3>
+                  <ul>
+                    <li>Use <code>[[note]]</code> for links</li>
+                    <li>Use <code>![[note]]</code> for embedding</li>
+                    <li>Link to related: <span class="wikiLink resolved">[[shortcuts]]</span></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">All Transclusion States</div>
+          <div class="showcase-example">
+            <div class="showcase-row" style="align-items: stretch;">
+              <div class="showcase-item" style="min-width: 280px;">
+                <div class="showcase-item-label">Loading</div>
+                <div class="standardTransclusion loading">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">loading-note</span>
+                    <div class="standardTransclusionHeaderLine"></div>
+                  </div>
+                  <div class="standardTransclusionContent">
+                  </div>
+                </div>
+              </div>
+              <div class="showcase-item" style="min-width: 280px;">
+                <div class="showcase-item-label">Not Found</div>
+                <div class="standardTransclusion notFound">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">missing-note</span>
+                    <div class="standardTransclusionHeaderLine"></div>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    <div class="standardTransclusionNotFound">Note not found: [[missing-note]]</div>
+                  </div>
+                </div>
+              </div>
+              <div class="showcase-item" style="min-width: 280px;">
+                <div class="showcase-item-label">Error</div>
+                <div class="standardTransclusion error">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">error-note</span>
+                    <div class="standardTransclusionHeaderLine"></div>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    <div class="standardTransclusionError">Failed to load content</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Loop Detected Warning</div>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <div class="standardTransclusion resolved">
+                <div class="standardTransclusionHeader">
+                  <span class="standardTransclusionSourcePill">loop-test-a</span>
+                  <div class="standardTransclusionHeaderLine"></div>
+                </div>
+                <div class="standardTransclusionContent">
+                  <p>This note embeds another that creates a loop:</p>
+                  <div class="standardTransclusionLoopMessage">
+                    Loop detected: [[loop-test-a]] is already in the transclusion chain
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Multi-Vault Tabs</div>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <div class="standardTransclusion resolved">
+                <div class="standardTransclusionHeader">
+                  <span class="standardTransclusionSourcePill">shared-concept</span>
+                  <div class="standardTransclusionHeaderLine"></div>
+                </div>
+                <div class="standardTransclusionTabBar">
+                  <button class="standardTransclusionTab active">work-vault</button>
+                  <button class="standardTransclusionTab">personal-vault</button>
+                  <button class="standardTransclusionTab loopDetected">archive (loop)</button>
+                </div>
+                <div class="standardTransclusionContent">
+                  <h3>Work Context</h3>
+                  <p>This is the work-vault version of the shared concept.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--struct-border-default); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TABLES -->
+      <!-- ================================================================ -->
+      <section id="tables" class="showcase-section">
+        <div class="showcase-section-title">Tables (Green Accent)</div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Basic Table with Wiki Links</div>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Hover rows to see green accent indicator</div>
+            <div class="editor-preview">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Topic</th>
+                    <th>Owner</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="wikiLink resolved">[[auth-system]]</span></td>
+                    <td>Alice</td>
+                    <td>In Progress</td>
+                    <td>See <span class="wikiLink resolved">[[auth-spec]]</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="wikiLink resolved">[[api-design]]</span></td>
+                    <td>Bob</td>
+                    <td>Complete</td>
+                    <td>Reviewed by team</td>
+                  </tr>
+                  <tr>
+                    <td><span class="wikiLink broken">[[mobile-app]]</span></td>
+                    <td>TBD</td>
+                    <td>Blocked</td>
+                    <td>Waiting on <span class="wikiLink resolved">[[budget]]</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Reference Table</div>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Syntax</th>
+                    <th>Description</th>
+                    <th>Example</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>[[note]]</code></td>
+                    <td>Wiki link to another note</td>
+                    <td><span class="wikiLink resolved">[[welcome]]</span></td>
+                  </tr>
+                  <tr>
+                    <td><code>![[note]]</code></td>
+                    <td>Embed note content inline</td>
+                    <td><em>transcluded content</em></td>
+                  </tr>
+                  <tr>
+                    <td><code>[[note|alias]]</code></td>
+                    <td>Link with custom display text</td>
+                    <td><span class="wikiLink resolved">custom text</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--struct-border-default); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: BLOCKQUOTES -->
+      <!-- ================================================================ -->
+      <section id="blockquotes" class="showcase-section">
+        <div class="showcase-section-title">Blockquotes</div>
+
+        <div class="showcase-example">
+          <div class="editor-preview">
+            <blockquote>
+              <p>This is a blockquote with a subtle gray left border. It can contain <strong>bold</strong>, <em>italic</em>, and <span class="wikiLink resolved">[[wiki-links]]</span>.</p>
+            </blockquote>
+
+            <blockquote>
+              <p><strong>Note:</strong> Important information is highlighted here.</p>
+              <p>Second paragraph with <code>inline code</code> and more details.</p>
+            </blockquote>
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--struct-border-default); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: CODE -->
+      <!-- ================================================================ -->
+      <section id="code" class="showcase-section">
+        <div class="showcase-section-title">Code Blocks</div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Inline Code</div>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <p>Use <code>[[note]]</code> for wiki links and <code>![[note]]</code> for transclusions.</p>
+              <p>Variables like <code>isProgrammaticUpdate</code> and functions like <code>handleClick()</code>.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Fenced Code Block</div>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <pre data-language="typescript"><code>function initialize(config: Config): ThorgInstance {
+  const settings = parseConfig(config);
+  return new ThorgInstance(settings);
+}
+
+const instance = initialize({ theme: 'dark' });</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--struct-border-default); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: LISTS -->
+      <!-- ================================================================ -->
+      <section id="lists" class="showcase-section">
+        <div class="showcase-section-title">Lists</div>
+
+        <div class="showcase-example">
+          <div class="showcase-row">
+            <div class="showcase-item">
+              <div class="showcase-item-label">Unordered List</div>
+              <div class="editor-preview">
+                <ul>
+                  <li>First item</li>
+                  <li>Second with <span class="wikiLink resolved">[[link]]</span></li>
+                  <li>Third with <code>code</code></li>
+                  <li>Nested:
+                    <ul>
+                      <li>Sub-item one</li>
+                      <li>Sub-item two</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Ordered List</div>
+              <div class="editor-preview">
+                <ol>
+                  <li>Read <span class="wikiLink resolved">[[docs]]</span></li>
+                  <li>Configure settings</li>
+                  <li>Test with <span class="wikiLink resolved">[[examples]]</span></li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--struct-border-default); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: KEY TRIO -->
+      <!-- ================================================================ -->
+      <section id="key-trio" class="showcase-section">
+        <div class="showcase-section-title">Key Trio: Wiki Links + Transclusions + Tables</div>
+
+        <div class="showcase-example">
+          <div class="showcase-example-label">All three core PKM elements working together</div>
+          <div class="editor-preview" style="background: var(--struct-bg-surface); border: 1px solid var(--struct-border-default); border-radius: 6px; padding: 1.5rem;">
+
+            <h2 style="margin-top: 0;">Sprint Planning Notes</h2>
+
+            <p>Team sync with <span class="wikiLink resolved">[[team-alpha]]</span> about <span class="wikiLink resolved">[[q1-roadmap]]</span>. Action items tracked in <span class="wikiLink broken">[[action-log]]</span>.</p>
+
+            <table>
+              <thead>
+                <tr>
+                  <th>Feature</th>
+                  <th>Owner</th>
+                  <th>Status</th>
+                  <th>Spec</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="wikiLink resolved">[[auth-system]]</span></td>
+                  <td>Alice</td>
+                  <td><mark>In Progress</mark></td>
+                  <td><span class="wikiLink resolved">[[auth-spec]]</span></td>
+                </tr>
+                <tr>
+                  <td><span class="wikiLink resolved">[[api-design]]</span></td>
+                  <td>Bob</td>
+                  <td>Complete</td>
+                  <td><span class="wikiLink resolved">[[api-spec]]</span></td>
+                </tr>
+                <tr>
+                  <td><span class="wikiLink broken">[[mobile-app]]</span></td>
+                  <td>TBD</td>
+                  <td style="color: var(--struct-state-error);">Blocked</td>
+                  <td>Pending</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h3>Key Decision</h3>
+
+            <div class="standardTransclusion resolved">
+              <div class="standardTransclusionHeader">
+                <span class="standardTransclusionSourcePill">auth-spec</span>
+                <div class="standardTransclusionHeaderLine"></div>
+              </div>
+              <div class="standardTransclusionContent">
+                <h3 style="margin-top: 0;">Authentication Specification</h3>
+                <p>Use OAuth 2.0 with PKCE flow. Token refresh via <span class="wikiLink resolved">[[token-service]]</span>.</p>
+                <table>
+                  <thead>
+                    <tr><th>Endpoint</th><th>Method</th><th>Auth</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><code>/login</code></td><td>POST</td><td>None</td></tr>
+                    <tr><td><code>/refresh</code></td><td>POST</td><td>Refresh Token</td></tr>
+                    <tr><td><code>/user</code></td><td>GET</td><td>Bearer</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <h3>Related Documents</h3>
+            <ul>
+              <li><span class="wikiLink resolved">[[team-alpha]]</span> - Team contacts</li>
+              <li><span class="wikiLink resolved">[[q1-roadmap]]</span> - Quarterly plan</li>
+              <li><span class="wikiLink resolved">[[architecture-decisions]]</span> - ADR index</li>
+            </ul>
+
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--struct-border-default); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: 3-LEVEL NESTING DEMO -->
+      <!-- ================================================================ -->
+      <section id="nesting-demo" class="showcase-section">
+        <div class="showcase-section-title">3-Level Nesting Demo</div>
+
+        <div class="showcase-example">
+          <div class="showcase-example-label">Progressive purple darkening for depth indication</div>
+          <div class="editor-preview">
+
+            <div class="standardTransclusion resolved">
+              <div class="standardTransclusionHeader">
+                <span class="standardTransclusionSourcePill">project-overview</span>
+                <div class="standardTransclusionHeaderLine"></div>
+              </div>
+              <div class="standardTransclusionContent">
+                <h2 style="margin-top: 0;">Project Overview (Level 1)</h2>
+                <p>This is the top-level embedded content with the primary purple accent.</p>
+
+                <div class="standardTransclusion level-2 resolved">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">architecture</span>
+                    <div class="standardTransclusionHeaderLine"></div>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    <h3 style="margin-top: 0;">Architecture (Level 2)</h3>
+                    <p>Secondary purple accent indicates one level of nesting.</p>
+                    <p>References: <span class="wikiLink resolved">[[components]]</span>, <span class="wikiLink resolved">[[data-flow]]</span></p>
+
+                    <div class="standardTransclusion level-3 resolved">
+                      <div class="standardTransclusionHeader">
+                        <span class="standardTransclusionSourcePill">data-flow</span>
+                        <div class="standardTransclusionHeaderLine"></div>
+                      </div>
+                      <div class="standardTransclusionContent">
+                        <h4 style="margin-top: 0;">Data Flow (Level 3)</h4>
+                        <p>Tertiary purple (darkest) shows maximum practical depth.</p>
+                        <p>At this level, users can still clearly identify:</p>
+                        <ul>
+                          <li>This is embedded content</li>
+                          <li>It comes from <span class="wikiLink resolved">[[data-flow]]</span></li>
+                          <li>It's 3 levels deep in the document</li>
+                        </ul>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+
+                <p>Back to level 1 content. The visual hierarchy remains clear.</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Accent Color Progression</div>
+          <div class="showcase-example">
+            <div class="showcase-row">
+              <div class="showcase-item">
+                <div class="showcase-item-label">Level 1: Primary Purple</div>
+                <div style="height: 30px; background: var(--struct-accent-embed); border-radius: 4px;"></div>
+                <div style="font-size: var(--struct-font-xs); color: var(--struct-text-tertiary); margin-top: 4px;">#a371f7</div>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Level 2: Secondary Purple</div>
+                <div style="height: 30px; background: var(--struct-accent-embed-secondary); border-radius: 4px;"></div>
+                <div style="font-size: var(--struct-font-xs); color: var(--struct-text-tertiary); margin-top: 4px;">#8957e5</div>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Level 3+: Tertiary Purple</div>
+                <div style="height: 30px; background: var(--struct-accent-embed-tertiary); border-radius: 4px;"></div>
+                <div style="font-size: var(--struct-font-xs); color: var(--struct-text-tertiary); margin-top: 4px;">#6e40c9</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--struct-border-default); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: HTML INLINE ELEMENTS -->
+      <!-- ================================================================ -->
+      <section id="html-elements" class="showcase-section">
+        <div class="showcase-section-title">HTML Inline Elements</div>
+
+        <div class="showcase-example">
+          <div class="showcase-row">
+            <div class="showcase-item">
+              <div class="showcase-item-label">Keyboard</div>
+              <div class="editor-preview">
+                <p>Press <kbd>Ctrl</kbd>+<kbd>S</kbd> to save</p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Highlight</div>
+              <div class="editor-preview">
+                <p>This is <mark>highlighted text</mark></p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Underline</div>
+              <div class="editor-preview">
+                <p>This is <ins>underlined text</ins></p>
+              </div>
+            </div>
+          </div>
+          <div class="showcase-row" style="margin-top: 1rem;">
+            <div class="showcase-item">
+              <div class="showcase-item-label">Subscript</div>
+              <div class="editor-preview">
+                <p>H<sub>2</sub>O, CO<sub>2</sub></p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Superscript</div>
+              <div class="editor-preview">
+                <p>E = mc<sup>2</sup>, x<sup>2</sup></p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Combined</div>
+              <div class="editor-preview">
+                <p><sup>14</sup>C, A<sub>i</sub><sup>2</sup></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ================================================================== -->
+    <!-- FOOTER -->
+    <!-- ================================================================== -->
+    <footer style="margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--struct-border-default); text-align: center; color: var(--struct-text-tertiary); font-size: var(--struct-font-sm);">
+      <p>Structure Design Direction - Thorg WYSIWYG Editor</p>
+      <p>Documentation-First Design System</p>
+    </footer>
+
+  </div>
+</body>
+</html>

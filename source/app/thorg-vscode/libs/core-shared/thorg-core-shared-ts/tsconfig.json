@@ -1,0 +1,24 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    // --- Crucial for Project References ---
+    "composite": true, // Enable project compilation/references
+    "outDir": "./dist", // Output directory for compiled JS and .d.ts files
+    "rootDir": "./src", // Specify root directory of source files
+    "jsx": "react-jsx", // Enable JSX support for React components
+    "lib": ["ES2022", "DOM"], // Add DOM lib for React components
+    "baseUrl": ".", // Required for paths to work
+    "paths": {
+      "thorg-test-tools-ts": ["../../../thorg-test-tools-ts/dist/index"],
+      "thorg-test-tools-ts/*": ["../../../thorg-test-tools-ts/dist/*"],
+      "@thorg/kotlin-core-shared": ["../../../kotlin-libs/thorgCoreShared/kotlin/ThorgKotlinMP-thorgCoreShared"]
+    }
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist"],
+  "references": [
+    { "path": "../asgard-core-shared-ts" },
+    { "path": "../thorg-core-data-only-ts" },
+    { "path": "../../../thorg-test-tools-ts" }
+  ]
+}

@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thorg WYSIWYG - Zen Design Direction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+/* ==========================================================================
+ * ZEN DESIGN SYSTEM
+ * Philosophy: Maximum Clarity, Minimum Noise
+ * Inspired by: Japanese aesthetics, Ma (negative space), Muji, iA Writer
+ * ========================================================================== */
+
+/* ==========================================================================
+ * CSS CUSTOM PROPERTIES (Design Tokens)
+ * Intentionally sparse palette - fewer colors, more meaning
+ * ========================================================================== */
+
+:root {
+  /* Ink colors - warm grays with subtle warmth */
+  --zen-ink-dark: #1c1b1a;
+  --zen-ink-medium: #3d3c3a;
+  --zen-ink-light: #5c5b58;
+  --zen-ink-faint: #8a8985;
+
+  /* Paper colors - warm off-white to charcoal for dark mode */
+  --zen-paper-base: #1a1918;
+  --zen-paper-elevated: #242322;
+  --zen-paper-highlight: #2e2d2b;
+
+  /* Text - soft contrast, never pure white */
+  --zen-text-primary: #e8e6e3;
+  --zen-text-secondary: #b5b3af;
+  --zen-text-tertiary: #7a7875;
+
+  /* Accent - single accent color, used sparingly */
+  --zen-accent: #7c9885;
+  --zen-accent-muted: rgba(124, 152, 133, 0.15);
+  --zen-accent-subtle: rgba(124, 152, 133, 0.08);
+
+  /* States - muted, never alarming */
+  --zen-error: #c4736c;
+  --zen-error-muted: rgba(196, 115, 108, 0.12);
+  --zen-warning: #c9a86c;
+  --zen-warning-muted: rgba(201, 168, 108, 0.12);
+
+  /* Borders - almost invisible */
+  --zen-border-whisper: rgba(255, 255, 255, 0.04);
+  --zen-border-subtle: rgba(255, 255, 255, 0.08);
+  --zen-border-visible: rgba(255, 255, 255, 0.12);
+
+  /* Typography - IBM Plex Sans for balanced readability */
+  --zen-font-primary: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --zen-font-mono: "IBM Plex Mono", "JetBrains Mono", "Fira Code", monospace;
+
+  /* Font sizes - restrained scale */
+  --zen-font-base: 1rem;
+  --zen-font-sm: 0.875rem;
+  --zen-font-xs: 0.75rem;
+
+  --zen-font-h1: 1.75rem;
+  --zen-font-h2: 1.375rem;
+  --zen-font-h3: 1.125rem;
+  --zen-font-h4: 1rem;
+  --zen-font-h5: 0.875rem;
+  --zen-font-h6: 0.75rem;
+
+  /* Line heights - generous breathing room */
+  --zen-leading-tight: 1.4;
+  --zen-leading-normal: 1.7;
+  --zen-leading-relaxed: 1.9;
+
+  /* Spacing - based on 8px grid, generous margins */
+  --zen-space-1: 0.25rem;
+  --zen-space-2: 0.5rem;
+  --zen-space-3: 0.75rem;
+  --zen-space-4: 1rem;
+  --zen-space-6: 1.5rem;
+  --zen-space-8: 2rem;
+  --zen-space-10: 2.5rem;
+  --zen-space-12: 3rem;
+  --zen-space-16: 4rem;
+  --zen-space-24: 6rem;
+
+  /* Radius - subtle, almost imperceptible */
+  --zen-radius-sm: 2px;
+  --zen-radius-md: 3px;
+  --zen-radius-lg: 4px;
+
+  /* Animation - slow, deliberate */
+  --zen-transition-gentle: 300ms ease-out;
+  --zen-transition-slow: 500ms ease-out;
+}
+
+/* ==========================================================================
+ * RESET & BASE
+ * ========================================================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--zen-font-primary);
+  font-size: var(--zen-font-base);
+  line-height: var(--zen-leading-normal);
+  background-color: var(--zen-paper-base);
+  color: var(--zen-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: 0.01em;
+}
+
+/* ==========================================================================
+ * SHOWCASE CONTAINER - Maximum whitespace
+ * ========================================================================== */
+
+.showcase-container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--zen-space-24) var(--zen-space-8);
+}
+
+.showcase-header {
+  text-align: left;
+  margin-bottom: var(--zen-space-24);
+  padding-bottom: var(--zen-space-12);
+  border-bottom: 1px solid var(--zen-border-whisper);
+}
+
+.showcase-header h1 {
+  font-size: var(--zen-font-h1);
+  font-weight: 500;
+  color: var(--zen-text-primary);
+  margin: 0 0 var(--zen-space-2) 0;
+  line-height: var(--zen-leading-tight);
+  letter-spacing: -0.02em;
+}
+
+.showcase-header .subtitle {
+  color: var(--zen-text-tertiary);
+  margin: 0;
+  font-size: var(--zen-font-base);
+  font-weight: 400;
+}
+
+.showcase-header .design-philosophy {
+  margin-top: var(--zen-space-8);
+  font-size: var(--zen-font-sm);
+  color: var(--zen-text-secondary);
+  line-height: var(--zen-leading-relaxed);
+}
+
+.showcase-header .design-philosophy strong {
+  color: var(--zen-accent);
+  font-weight: 500;
+}
+
+/* Navigation - minimal */
+.showcase-nav {
+  margin-bottom: var(--zen-space-16);
+}
+
+.showcase-nav h2 {
+  font-size: var(--zen-font-xs);
+  font-weight: 500;
+  color: var(--zen-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin: 0 0 var(--zen-space-4) 0;
+}
+
+.showcase-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--zen-space-2) var(--zen-space-6);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.showcase-nav a {
+  color: var(--zen-text-secondary);
+  text-decoration: none;
+  font-size: var(--zen-font-sm);
+  transition: color var(--zen-transition-gentle);
+}
+
+.showcase-nav a:hover {
+  color: var(--zen-text-primary);
+}
+
+/* Sections - ample space between */
+.showcase-section {
+  margin-bottom: var(--zen-space-24);
+}
+
+.showcase-section-title {
+  font-size: var(--zen-font-h3);
+  font-weight: 500;
+  color: var(--zen-text-primary);
+  margin: 0 0 var(--zen-space-8) 0;
+  letter-spacing: -0.01em;
+}
+
+.showcase-subsection {
+  margin-bottom: var(--zen-space-12);
+}
+
+.showcase-subsection-title {
+  font-size: var(--zen-font-sm);
+  font-weight: 500;
+  color: var(--zen-text-secondary);
+  margin: 0 0 var(--zen-space-4) 0;
+}
+
+.showcase-example {
+  background: var(--zen-paper-elevated);
+  border-radius: var(--zen-radius-lg);
+  padding: var(--zen-space-6);
+  margin-bottom: var(--zen-space-4);
+}
+
+.showcase-example-label {
+  font-size: var(--zen-font-xs);
+  color: var(--zen-text-tertiary);
+  margin-bottom: var(--zen-space-4);
+}
+
+.showcase-row {
+  display: flex;
+  gap: var(--zen-space-8);
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.showcase-item {
+  flex: 1;
+  min-width: 120px;
+}
+
+.showcase-item-label {
+  font-size: var(--zen-font-xs);
+  color: var(--zen-text-tertiary);
+  margin-bottom: var(--zen-space-2);
+}
+
+/* ==========================================================================
+ * EDITOR PREVIEW
+ * ========================================================================== */
+
+.editor-preview {
+  background: var(--zen-paper-base);
+  padding: var(--zen-space-6);
+  border-radius: var(--zen-radius-md);
+  color: var(--zen-text-primary);
+}
+
+/* ==========================================================================
+ * TYPOGRAPHY - Quiet Hierarchy
+ * ========================================================================== */
+
+.editor-preview h1 {
+  font-size: var(--zen-font-h1);
+  font-weight: 500;
+  color: var(--zen-text-primary);
+  line-height: var(--zen-leading-tight);
+  margin: var(--zen-space-12) 0 var(--zen-space-6);
+  letter-spacing: -0.02em;
+}
+
+.editor-preview h2 {
+  font-size: var(--zen-font-h2);
+  font-weight: 500;
+  color: var(--zen-text-primary);
+  margin: var(--zen-space-10) 0 var(--zen-space-4);
+  line-height: var(--zen-leading-tight);
+  letter-spacing: -0.01em;
+}
+
+.editor-preview h3 {
+  font-size: var(--zen-font-h3);
+  font-weight: 500;
+  color: var(--zen-text-primary);
+  margin: var(--zen-space-8) 0 var(--zen-space-3);
+  line-height: var(--zen-leading-tight);
+}
+
+.editor-preview h4 {
+  font-size: var(--zen-font-h4);
+  font-weight: 500;
+  color: var(--zen-text-secondary);
+  margin: var(--zen-space-6) 0 var(--zen-space-2);
+  line-height: var(--zen-leading-tight);
+}
+
+.editor-preview h5 {
+  font-size: var(--zen-font-h5);
+  font-weight: 500;
+  color: var(--zen-text-secondary);
+  margin: var(--zen-space-4) 0 var(--zen-space-2);
+  line-height: var(--zen-leading-tight);
+}
+
+.editor-preview h6 {
+  font-size: var(--zen-font-h6);
+  font-weight: 500;
+  color: var(--zen-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: var(--zen-space-4) 0 var(--zen-space-2);
+  line-height: var(--zen-leading-tight);
+}
+
+.editor-preview > :is(h1, h2, h3, h4, h5, h6):first-child {
+  margin-top: 0;
+}
+
+.editor-preview p {
+  font-size: var(--zen-font-base);
+  line-height: var(--zen-leading-relaxed);
+  color: var(--zen-text-primary);
+  margin: 0 0 var(--zen-space-4);
+}
+
+.editor-preview strong {
+  font-weight: 600;
+}
+
+.editor-preview em {
+  font-style: italic;
+}
+
+/* ==========================================================================
+ * WIKI LINKS - Whisper-quiet, accent on interaction
+ * ========================================================================== */
+
+.wikiLink {
+  color: var(--zen-accent);
+  text-decoration: none;
+  cursor: pointer;
+  transition: all var(--zen-transition-gentle);
+  border-bottom: 1px solid transparent;
+}
+
+.wikiLink:hover {
+  border-bottom-color: var(--zen-accent);
+}
+
+/* Loading */
+.wikiLink.loading {
+  color: var(--zen-text-tertiary);
+  animation: zen-fade 2s ease-in-out infinite;
+}
+
+@keyframes zen-fade {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* Resolved - base styles */
+.wikiLink.resolved {
+  /* Base styles apply */
+}
+
+/* Broken - subtle strikethrough */
+.wikiLink.broken {
+  color: var(--zen-error);
+  text-decoration: line-through;
+  text-decoration-color: var(--zen-error);
+  opacity: 0.7;
+}
+
+/* Error */
+.wikiLink.error {
+  color: var(--zen-error);
+  background: var(--zen-error-muted);
+  padding: 0.1em 0.3em;
+  border-radius: var(--zen-radius-sm);
+}
+
+/* ==========================================================================
+ * TRANSCLUSIONS - Minimal Container, Accent Left Edge
+ * ========================================================================== */
+
+.standardTransclusion {
+  position: relative;
+  margin: var(--zen-space-6) 0;
+  padding: var(--zen-space-4) 0 var(--zen-space-4) var(--zen-space-6);
+  border-left: 2px solid var(--zen-accent);
+}
+
+/* Nesting - progressively lighter */
+.standardTransclusion.level-2 {
+  margin-left: var(--zen-space-6);
+  border-left-color: var(--zen-text-tertiary);
+}
+
+.standardTransclusion.level-3 {
+  margin-left: var(--zen-space-6);
+  border-left-color: var(--zen-border-visible);
+}
+
+/* Header - almost invisible */
+.standardTransclusionHeader {
+  margin-bottom: var(--zen-space-3);
+}
+
+.standardTransclusionSourcePill {
+  font-size: var(--zen-font-xs);
+  color: var(--zen-text-tertiary);
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: color var(--zen-transition-gentle);
+}
+
+.standardTransclusionSourcePill:hover {
+  color: var(--zen-accent);
+}
+
+/* Content */
+.standardTransclusionContent {
+  color: var(--zen-text-secondary);
+  font-size: var(--zen-font-base);
+  line-height: var(--zen-leading-relaxed);
+}
+
+.standardTransclusionContent p:first-child {
+  margin-top: 0;
+}
+
+.standardTransclusionContent p:last-child {
+  margin-bottom: 0;
+}
+
+/* Loading */
+.standardTransclusion.loading {
+  border-left-style: dashed;
+}
+
+.standardTransclusion.loading .standardTransclusionContent {
+  color: var(--zen-text-tertiary);
+}
+
+/* Error/Not Found */
+.standardTransclusion.error,
+.standardTransclusion.notFound {
+  border-left-color: var(--zen-error);
+}
+
+.standardTransclusionNotFound,
+.standardTransclusionError {
+  font-size: var(--zen-font-sm);
+  color: var(--zen-error);
+}
+
+/* Loop detected */
+.standardTransclusionLoopMessage {
+  font-size: var(--zen-font-sm);
+  color: var(--zen-warning);
+}
+
+/* ==========================================================================
+ * TABLES - Minimal Lines
+ * ========================================================================== */
+
+.editor-preview table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: var(--zen-space-6) 0;
+  font-size: var(--zen-font-sm);
+}
+
+.editor-preview th {
+  font-weight: 500;
+  color: var(--zen-text-tertiary);
+  text-align: left;
+  padding: var(--zen-space-3) var(--zen-space-4) var(--zen-space-3) 0;
+  border-bottom: 1px solid var(--zen-border-subtle);
+  font-size: var(--zen-font-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.editor-preview td {
+  color: var(--zen-text-primary);
+  padding: var(--zen-space-3) var(--zen-space-4) var(--zen-space-3) 0;
+  border-bottom: 1px solid var(--zen-border-whisper);
+}
+
+.editor-preview tbody tr:hover td {
+  background: var(--zen-accent-subtle);
+}
+
+.editor-preview tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Wiki-links in tables */
+.editor-preview td .wikiLink {
+  font-size: inherit;
+}
+
+/* Transclusion in table cell - ultra minimal */
+.editor-preview td .standardTransclusion {
+  margin: var(--zen-space-2) 0;
+  padding: var(--zen-space-2) 0 var(--zen-space-2) var(--zen-space-4);
+  border-left-width: 1px;
+}
+
+/* ==========================================================================
+ * BLOCKQUOTES - Just indentation and muted text
+ * ========================================================================== */
+
+.editor-preview blockquote {
+  font-size: var(--zen-font-base);
+  line-height: var(--zen-leading-relaxed);
+  color: var(--zen-text-secondary);
+  margin: var(--zen-space-6) 0;
+  padding: 0 0 0 var(--zen-space-6);
+  border-left: 2px solid var(--zen-border-subtle);
+}
+
+.editor-preview blockquote p:first-child {
+  margin-top: 0;
+}
+
+.editor-preview blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.editor-preview blockquote cite {
+  display: block;
+  font-style: normal;
+  font-size: var(--zen-font-sm);
+  color: var(--zen-text-tertiary);
+  margin-top: var(--zen-space-3);
+}
+
+/* ==========================================================================
+ * CODE BLOCKS - Minimal distinction
+ * ========================================================================== */
+
+/* Inline code */
+.editor-preview code:not(pre code) {
+  font-family: var(--zen-font-mono);
+  font-size: 0.875em;
+  background: var(--zen-paper-highlight);
+  padding: 0.15em 0.35em;
+  border-radius: var(--zen-radius-sm);
+  color: var(--zen-text-primary);
+}
+
+/* Fenced code blocks */
+.editor-preview pre {
+  font-family: var(--zen-font-mono);
+  font-size: var(--zen-font-sm);
+  line-height: 1.7;
+  background: var(--zen-paper-elevated);
+  padding: var(--zen-space-4) var(--zen-space-6);
+  margin: var(--zen-space-6) 0;
+  border-radius: var(--zen-radius-md);
+  overflow-x: auto;
+}
+
+.editor-preview pre code {
+  background: none;
+  padding: 0;
+  color: var(--zen-text-secondary);
+}
+
+/* Language label - barely visible */
+.editor-preview pre[data-language]::before {
+  content: attr(data-language);
+  display: block;
+  font-size: var(--zen-font-xs);
+  color: var(--zen-text-tertiary);
+  margin-bottom: var(--zen-space-3);
+  text-transform: lowercase;
+}
+
+/* ==========================================================================
+ * LISTS - Simple, clean
+ * ========================================================================== */
+
+.editor-preview ul,
+.editor-preview ol {
+  font-size: var(--zen-font-base);
+  line-height: var(--zen-leading-relaxed);
+  padding-left: var(--zen-space-6);
+  margin: var(--zen-space-4) 0;
+}
+
+.editor-preview li {
+  margin: var(--zen-space-2) 0;
+  color: var(--zen-text-primary);
+}
+
+.editor-preview ul {
+  list-style-type: disc;
+}
+
+.editor-preview ul li::marker {
+  color: var(--zen-text-tertiary);
+}
+
+.editor-preview ol li::marker {
+  color: var(--zen-text-tertiary);
+}
+
+.editor-preview ul ul,
+.editor-preview ol ul,
+.editor-preview ul ol,
+.editor-preview ol ol {
+  margin: var(--zen-space-2) 0;
+}
+
+/* ==========================================================================
+ * HORIZONTAL RULES - A breath of space
+ * ========================================================================== */
+
+.editor-preview hr {
+  border: none;
+  height: 1px;
+  background: var(--zen-border-subtle);
+  margin: var(--zen-space-12) 0;
+}
+
+/* ==========================================================================
+ * FOCUS STATES - Subtle outline
+ * ========================================================================== */
+
+:focus-visible {
+  outline: 2px solid var(--zen-accent);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+ * HTML INLINE ELEMENTS
+ * ========================================================================== */
+
+.editor-preview mark {
+  background-color: var(--zen-accent-muted);
+  color: var(--zen-text-primary);
+  padding: 0.1em 0.2em;
+  border-radius: var(--zen-radius-sm);
+}
+
+.editor-preview ins,
+.editor-preview u {
+  text-decoration: underline;
+  text-decoration-color: var(--zen-accent);
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+}
+
+.editor-preview kbd {
+  display: inline-block;
+  padding: var(--zen-space-1) var(--zen-space-2);
+  font-family: var(--zen-font-mono);
+  font-size: 0.8em;
+  line-height: 1.4;
+  color: var(--zen-text-primary);
+  background-color: var(--zen-paper-highlight);
+  border: 1px solid var(--zen-border-subtle);
+  border-radius: var(--zen-radius-sm);
+  vertical-align: middle;
+}
+
+.editor-preview sub {
+  vertical-align: sub;
+  font-size: 0.8em;
+}
+
+.editor-preview sup {
+  vertical-align: super;
+  font-size: 0.8em;
+}
+
+/* ==========================================================================
+ * COLOR LEGEND - Minimal
+ * ========================================================================== */
+
+.color-legend {
+  display: flex;
+  gap: var(--zen-space-8);
+  flex-wrap: wrap;
+  padding: var(--zen-space-4) 0;
+  margin-bottom: var(--zen-space-8);
+  border-top: 1px solid var(--zen-border-whisper);
+  border-bottom: 1px solid var(--zen-border-whisper);
+}
+
+.color-legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--zen-space-2);
+  font-size: var(--zen-font-sm);
+  color: var(--zen-text-secondary);
+}
+
+.color-legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.color-legend-swatch.accent { background: var(--zen-accent); }
+.color-legend-swatch.muted { background: var(--zen-text-tertiary); }
+.color-legend-swatch.error { background: var(--zen-error); }
+.color-legend-swatch.warning { background: var(--zen-warning); }
+
+  </style>
+</head>
+<body>
+  <div class="showcase-container">
+    <!-- ================================================================== -->
+    <!-- HEADER -->
+    <!-- ================================================================== -->
+    <header class="showcase-header">
+      <h1>Zen</h1>
+      <p class="subtitle">Maximum Clarity, Minimum Noise</p>
+      <div class="design-philosophy">
+        <strong>Design Philosophy:</strong> The editor disappears. Inspired by Japanese aesthetics and the concept of Ma (negative space), every element earns its place through restraint. One accent color. Generous whitespace. Whisper-quiet typography. The interface fades into the background, leaving only your thoughts. This is not minimalism as a style - it is minimalism as a principle.
+      </div>
+    </header>
+
+    <!-- ================================================================== -->
+    <!-- COLOR SEMANTICS LEGEND -->
+    <!-- ================================================================== -->
+    <div class="color-legend">
+      <div class="color-legend-item">
+        <div class="color-legend-swatch accent"></div>
+        <span>Sage green for links and emphasis</span>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch muted"></div>
+        <span>Muted gray for secondary elements</span>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch error"></div>
+        <span>Soft rose for errors</span>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch warning"></div>
+        <span>Warm amber for warnings</span>
+      </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- NAVIGATION -->
+    <!-- ================================================================== -->
+    <nav class="showcase-nav">
+      <h2>Contents</h2>
+      <ul>
+        <li><a href="#typography">Typography</a></li>
+        <li><a href="#wiki-links">Wiki Links</a></li>
+        <li><a href="#transclusions">Transclusions</a></li>
+        <li><a href="#tables">Tables</a></li>
+        <li><a href="#blockquotes">Blockquotes</a></li>
+        <li><a href="#code">Code</a></li>
+        <li><a href="#lists">Lists</a></li>
+        <li><a href="#key-trio">Key Trio</a></li>
+        <li><a href="#nesting-demo">Nesting</a></li>
+      </ul>
+    </nav>
+
+    <!-- ================================================================== -->
+    <!-- MAIN CONTENT -->
+    <!-- ================================================================== -->
+    <main>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TYPOGRAPHY -->
+      <!-- ================================================================ -->
+      <section id="typography" class="showcase-section">
+        <h2 class="showcase-section-title">Typography</h2>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Heading Hierarchy</h3>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <h1>Heading Level 1</h1>
+              <h2>Heading Level 2</h2>
+              <h3>Heading Level 3</h3>
+              <h4>Heading Level 4</h4>
+              <h5>Heading Level 5</h5>
+              <h6>Heading Level 6</h6>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Body Text</h3>
+          <div class="showcase-example">
+            <div class="showcase-example-label">IBM Plex Sans with generous line height</div>
+            <div class="editor-preview">
+              <p>In the quiet spaces between words, meaning emerges. The Zen aesthetic values restraint - not as limitation, but as focus. Every element serves a purpose. Nothing is superfluous.</p>
+              <p>Text with <strong>bold emphasis</strong>, <em>italic emphasis</em>, and <strong><em>bold italic</em></strong> formatting. The typography speaks softly but clearly.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: WIKI LINKS -->
+      <!-- ================================================================ -->
+      <section id="wiki-links" class="showcase-section">
+        <h2 class="showcase-section-title">Wiki Links</h2>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">All States</h3>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Single accent color, underline on hover</div>
+            <div class="showcase-row">
+              <div class="showcase-item">
+                <div class="showcase-item-label">Resolved</div>
+                <span class="wikiLink resolved">welcome</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Hover</div>
+                <span class="wikiLink resolved">hover-me</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Loading</div>
+                <span class="wikiLink loading">loading</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Broken</div>
+                <span class="wikiLink broken">broken</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Error</div>
+                <span class="wikiLink error">error</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">In Context</h3>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <p>The practice of <span class="wikiLink resolved">mindful documentation</span> requires patience and <span class="wikiLink resolved">attention to detail</span>. Some paths lead to <span class="wikiLink broken">unknown destinations</span>.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TRANSCLUSIONS -->
+      <!-- ================================================================ -->
+      <section id="transclusions" class="showcase-section">
+        <h2 class="showcase-section-title">Transclusions</h2>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Level 1</h3>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Simple left border, minimal header</div>
+            <div class="editor-preview">
+              <div class="standardTransclusion resolved">
+                <div class="standardTransclusionHeader">
+                  <span class="standardTransclusionSourcePill">principles-of-restraint</span>
+                </div>
+                <div class="standardTransclusionContent">
+                  <h4 style="margin-top: 0;">On Restraint</h4>
+                  <p>Less is not less. Less is focus. By removing the unnecessary, we reveal the essential. Each decision to exclude sharpens what remains.</p>
+                  <p>See also: <span class="wikiLink resolved">minimalism</span>, <span class="wikiLink resolved">essentialism</span>.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">All States</h3>
+          <div class="showcase-example">
+            <div class="showcase-row" style="align-items: stretch;">
+              <div class="showcase-item" style="min-width: 180px;">
+                <div class="showcase-item-label">Loading</div>
+                <div class="standardTransclusion loading">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">loading</span>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    Loading...
+                  </div>
+                </div>
+              </div>
+              <div class="showcase-item" style="min-width: 180px;">
+                <div class="showcase-item-label">Not Found</div>
+                <div class="standardTransclusion notFound">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">missing</span>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    <div class="standardTransclusionNotFound">Not found</div>
+                  </div>
+                </div>
+              </div>
+              <div class="showcase-item" style="min-width: 180px;">
+                <div class="showcase-item-label">Error</div>
+                <div class="standardTransclusion error">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">error</span>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    <div class="standardTransclusionError">Failed to load</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Loop Detected</h3>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <div class="standardTransclusion resolved">
+                <div class="standardTransclusionHeader">
+                  <span class="standardTransclusionSourcePill">recursive</span>
+                </div>
+                <div class="standardTransclusionContent">
+                  <p>This references itself:</p>
+                  <div class="standardTransclusionLoopMessage">
+                    Circular reference detected
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TABLES -->
+      <!-- ================================================================ -->
+      <section id="tables" class="showcase-section">
+        <h2 class="showcase-section-title">Tables</h2>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Basic Table with Wiki Links</h3>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Minimal lines, uppercase headers</div>
+            <div class="editor-preview">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Concept</th>
+                    <th>Origin</th>
+                    <th>Related</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="wikiLink resolved">ma</span></td>
+                    <td>Japanese</td>
+                    <td><span class="wikiLink resolved">negative-space</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="wikiLink resolved">wabi-sabi</span></td>
+                    <td>Japanese</td>
+                    <td><span class="wikiLink resolved">imperfection</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="wikiLink broken">kanso</span></td>
+                    <td>Japanese</td>
+                    <td><span class="wikiLink resolved">simplicity</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Transclusion in Table Cell</h3>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Term</th>
+                    <th>Definition</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="wikiLink resolved">seijaku</span></td>
+                    <td>
+                      <div class="standardTransclusion resolved">
+                        <div class="standardTransclusionHeader">
+                          <span class="standardTransclusionSourcePill">seijaku</span>
+                        </div>
+                        <div class="standardTransclusionContent">
+                          <p style="margin: 0;">Tranquility or an energized calm, stillness, solitude.</p>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: BLOCKQUOTES -->
+      <!-- ================================================================ -->
+      <section id="blockquotes" class="showcase-section">
+        <h2 class="showcase-section-title">Blockquotes</h2>
+
+        <div class="showcase-example">
+          <div class="editor-preview">
+            <blockquote>
+              <p>Simplicity is the ultimate sophistication. It is not about having less, but about making room for more of what matters.</p>
+              <cite>Traditional wisdom</cite>
+            </blockquote>
+
+            <blockquote>
+              <p>This quote includes <strong>bold</strong>, <em>italic</em>, and <span class="wikiLink resolved">links</span> naturally.</p>
+            </blockquote>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: CODE -->
+      <!-- ================================================================ -->
+      <section id="code" class="showcase-section">
+        <h2 class="showcase-section-title">Code Blocks</h2>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Inline Code</h3>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <p>Use <code>[[note]]</code> for links and <code>![[note]]</code> for transclusions.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Fenced Code Block</h3>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <pre data-language="typescript"><code>interface Principle {
+  name: string;
+  essence: string;
+}
+
+const zen: Principle = {
+  name: 'simplicity',
+  essence: 'remove the unnecessary'
+};</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: LISTS -->
+      <!-- ================================================================ -->
+      <section id="lists" class="showcase-section">
+        <h2 class="showcase-section-title">Lists</h2>
+
+        <div class="showcase-example">
+          <div class="showcase-row">
+            <div class="showcase-item">
+              <div class="showcase-item-label">Unordered</div>
+              <div class="editor-preview">
+                <ul>
+                  <li>First principle</li>
+                  <li>See <span class="wikiLink resolved">core-concepts</span></li>
+                  <li>Nested items
+                    <ul>
+                      <li>Sub-item one</li>
+                      <li>Sub-item two</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Ordered</div>
+              <div class="editor-preview">
+                <ol>
+                  <li>Begin with intent</li>
+                  <li>Apply <span class="wikiLink resolved">restraint</span></li>
+                  <li>Refine iteratively</li>
+                  <li>Accept completion</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: KEY TRIO -->
+      <!-- ================================================================ -->
+      <section id="key-trio" class="showcase-section">
+        <h2 class="showcase-section-title">Key Trio</h2>
+
+        <div class="showcase-example">
+          <div class="showcase-example-label">Wiki links, transclusions, and tables in harmony</div>
+          <div class="editor-preview" style="background: var(--zen-paper-base); border: 1px solid var(--zen-border-whisper); padding: var(--zen-space-8); border-radius: var(--zen-radius-md);">
+
+            <h2 style="margin-top: 0;">On Simplicity</h2>
+
+            <p>The pursuit of <span class="wikiLink resolved">simplicity</span> is central to Japanese aesthetics. Related concepts include <span class="wikiLink resolved">ma</span> (negative space) and <span class="wikiLink resolved">kanso</span> (simplicity).</p>
+
+            <h3>Core Principles</h3>
+
+            <table>
+              <thead>
+                <tr>
+                  <th>Principle</th>
+                  <th>Meaning</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="wikiLink resolved">kanso</span></td>
+                  <td>Simplicity</td>
+                  <td><span class="wikiLink resolved">details</span></td>
+                </tr>
+                <tr>
+                  <td><span class="wikiLink resolved">fukinsei</span></td>
+                  <td>Asymmetry</td>
+                  <td><span class="wikiLink resolved">balance</span></td>
+                </tr>
+                <tr>
+                  <td><span class="wikiLink broken">shibumi</span></td>
+                  <td>Understated</td>
+                  <td>Pending</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h3>Definition</h3>
+
+            <div class="standardTransclusion resolved">
+              <div class="standardTransclusionHeader">
+                <span class="standardTransclusionSourcePill">kanso-definition</span>
+              </div>
+              <div class="standardTransclusionContent">
+                <h4 style="margin-top: 0;">Kanso</h4>
+                <p>Elimination of clutter, achieving clarity through omission. Not emptiness, but a considered reduction to essentials.</p>
+                <p>Related: <span class="wikiLink resolved">minimalism</span>, <span class="wikiLink resolved">essentialism</span>.</p>
+              </div>
+            </div>
+
+            <h3>Further Reading</h3>
+            <ul>
+              <li><span class="wikiLink resolved">japanese-aesthetics</span></li>
+              <li><span class="wikiLink resolved">design-principles</span></li>
+            </ul>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: 3-LEVEL NESTING DEMO -->
+      <!-- ================================================================ -->
+      <section id="nesting-demo" class="showcase-section">
+        <h2 class="showcase-section-title">3-Level Nesting</h2>
+
+        <div class="showcase-example">
+          <div class="showcase-example-label">Progressive muting of left border</div>
+          <div class="editor-preview">
+
+            <div class="standardTransclusion resolved">
+              <div class="standardTransclusionHeader">
+                <span class="standardTransclusionSourcePill">overview</span>
+              </div>
+              <div class="standardTransclusionContent">
+                <h3 style="margin-top: 0;">Overview (Level 1)</h3>
+                <p>Primary transclusion uses the accent color for the left border.</p>
+
+                <div class="standardTransclusion level-2 resolved">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">details</span>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    <h4 style="margin-top: 0;">Details (Level 2)</h4>
+                    <p>Second level uses muted gray, receding visually.</p>
+                    <p>See: <span class="wikiLink resolved">more-context</span></p>
+
+                    <div class="standardTransclusion level-3 resolved">
+                      <div class="standardTransclusionHeader">
+                        <span class="standardTransclusionSourcePill">specifics</span>
+                      </div>
+                      <div class="standardTransclusionContent">
+                        <h5 style="margin-top: 0;">Specifics (Level 3)</h5>
+                        <p>Third level uses the subtlest border, almost invisible.</p>
+                        <ul>
+                          <li>Clear hierarchy</li>
+                          <li>Visual quiet</li>
+                          <li>Source: <span class="wikiLink resolved">specifics</span></li>
+                        </ul>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+
+                <p>Back to level 1.</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Border Progression</h3>
+          <div class="showcase-example">
+            <div class="showcase-row">
+              <div class="showcase-item">
+                <div class="showcase-item-label">Level 1: Accent</div>
+                <div style="height: 24px; background: var(--zen-accent); border-radius: var(--zen-radius-sm);"></div>
+                <div style="font-family: var(--zen-font-mono); font-size: var(--zen-font-xs); color: var(--zen-text-tertiary); margin-top: 4px;">#7c9885</div>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Level 2: Tertiary</div>
+                <div style="height: 24px; background: var(--zen-text-tertiary); border-radius: var(--zen-radius-sm);"></div>
+                <div style="font-family: var(--zen-font-mono); font-size: var(--zen-font-xs); color: var(--zen-text-tertiary); margin-top: 4px;">#7a7875</div>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Level 3: Whisper</div>
+                <div style="height: 24px; background: var(--zen-border-visible); border-radius: var(--zen-radius-sm);"></div>
+                <div style="font-family: var(--zen-font-mono); font-size: var(--zen-font-xs); color: var(--zen-text-tertiary); margin-top: 4px;">rgba(255,255,255,0.12)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: HTML INLINE ELEMENTS -->
+      <!-- ================================================================ -->
+      <section id="html-elements" class="showcase-section">
+        <h2 class="showcase-section-title">HTML Inline Elements</h2>
+
+        <div class="showcase-example">
+          <div class="showcase-row">
+            <div class="showcase-item">
+              <div class="showcase-item-label">Keyboard</div>
+              <div class="editor-preview">
+                <p>Press <kbd>Ctrl</kbd>+<kbd>S</kbd></p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Highlight</div>
+              <div class="editor-preview">
+                <p>This is <mark>highlighted</mark></p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Underline</div>
+              <div class="editor-preview">
+                <p>This is <ins>underlined</ins></p>
+              </div>
+            </div>
+          </div>
+          <div class="showcase-row" style="margin-top: var(--zen-space-4);">
+            <div class="showcase-item">
+              <div class="showcase-item-label">Subscript</div>
+              <div class="editor-preview">
+                <p>H<sub>2</sub>O</p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Superscript</div>
+              <div class="editor-preview">
+                <p>E = mc<sup>2</sup></p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Combined</div>
+              <div class="editor-preview">
+                <p><sup>14</sup>C</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ================================================================== -->
+    <!-- FOOTER -->
+    <!-- ================================================================== -->
+    <footer style="margin-top: var(--zen-space-24); padding-top: var(--zen-space-8); border-top: 1px solid var(--zen-border-whisper); text-align: left; color: var(--zen-text-tertiary); font-size: var(--zen-font-sm);">
+      <p style="margin: 0;">Zen Design Direction</p>
+      <p style="margin: var(--zen-space-1) 0 0;">Thorg WYSIWYG Editor</p>
+    </footer>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    // --- Crucial for Project References ---
+    "composite": true, // Enable project compilation/references
+    "outDir": "./dist", // Output directory for compiled JS and .d.ts files
+    "rootDir": "./src", // Specify root directory of source files
+    "lib": ["ES2022", "DOM"] // Add DOM lib for webview context
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist"],
+  "references": [{ "path": "../libs/core-shared/thorg-core-shared-ts" }]
+}

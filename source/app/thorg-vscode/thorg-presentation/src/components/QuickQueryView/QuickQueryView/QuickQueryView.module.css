@@ -1,0 +1,19 @@
+.container {
+  /* This tells the component to try to be 600px wide.
+    TODO: move this into theme, to allow customization by user. */
+  width: 600px;
+  /* This allows the component to shrink if its parent container
+     is narrower than its desired width, ensuring responsiveness. */
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.status {
+  text-align: center;
+  font-style: italic;
+}
+
+.error {
+  text-align: center;
+}

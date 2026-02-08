@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thorg WYSIWYG - Synthwave Design Direction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+/* ==========================================================================
+ * SYNTHWAVE DESIGN SYSTEM
+ * Philosophy: Neon Dreams - The editor is a portal to the digital frontier
+ * Inspired by: Synthwave aesthetics, cyberpunk, neon-lit cityscapes
+ * ========================================================================== */
+
+/* ==========================================================================
+ * CSS CUSTOM PROPERTIES (Design Tokens)
+ * ========================================================================== */
+
+:root {
+  /* Deep backgrounds - midnight purple to black */
+  --synth-bg-deep: #0d0221;
+  --synth-bg-base: #150734;
+  --synth-bg-elevated: #1a0a3e;
+  --synth-bg-surface: #241654;
+  --synth-bg-hover: #2d1f66;
+
+  /* Neon primary colors */
+  --synth-neon-cyan: #00fff5;
+  --synth-neon-magenta: #ff00ff;
+  --synth-neon-pink: #ff2a6d;
+  --synth-neon-purple: #b967ff;
+  --synth-neon-blue: #05d9ff;
+  --synth-neon-yellow: #f5e100;
+
+  /* Neon glows (with opacity for effects) */
+  --synth-glow-cyan: rgba(0, 255, 245, 0.4);
+  --synth-glow-magenta: rgba(255, 0, 255, 0.4);
+  --synth-glow-pink: rgba(255, 42, 109, 0.4);
+  --synth-glow-purple: rgba(185, 103, 255, 0.3);
+
+  /* Text colors */
+  --synth-text-bright: #ffffff;
+  --synth-text-primary: #e0d6ff;
+  --synth-text-secondary: #a599cc;
+  --synth-text-muted: #6b5a99;
+
+  /* Semantic states */
+  --synth-error: #ff3366;
+  --synth-error-glow: rgba(255, 51, 102, 0.3);
+  --synth-warning: #ffaa00;
+  --synth-warning-glow: rgba(255, 170, 0, 0.3);
+  --synth-success: #00ff88;
+
+  /* Borders */
+  --synth-border-subtle: rgba(185, 103, 255, 0.2);
+  --synth-border-normal: rgba(185, 103, 255, 0.4);
+  --synth-border-neon: var(--synth-neon-purple);
+
+  /* Typography */
+  --synth-font-display: "JetBrains Mono", "Fira Code", monospace;
+  --synth-font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --synth-font-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", monospace;
+
+  --synth-font-base: 1rem;
+  --synth-font-sm: 0.875rem;
+  --synth-font-xs: 0.75rem;
+  --synth-font-lg: 1.125rem;
+
+  --synth-font-h1: 2rem;
+  --synth-font-h2: 1.625rem;
+  --synth-font-h3: 1.375rem;
+  --synth-font-h4: 1.125rem;
+  --synth-font-h5: 1rem;
+  --synth-font-h6: 0.875rem;
+
+  --synth-leading-tight: 1.3;
+  --synth-leading-normal: 1.6;
+  --synth-leading-relaxed: 1.75;
+
+  /* Spacing */
+  --synth-space-1: 0.25rem;
+  --synth-space-2: 0.5rem;
+  --synth-space-3: 0.75rem;
+  --synth-space-4: 1rem;
+  --synth-space-6: 1.5rem;
+  --synth-space-8: 2rem;
+  --synth-space-12: 3rem;
+
+  /* Radius */
+  --synth-radius-sm: 4px;
+  --synth-radius-md: 6px;
+  --synth-radius-lg: 8px;
+
+  /* Animation */
+  --synth-transition-fast: 150ms ease;
+  --synth-transition-normal: 250ms ease;
+  --synth-transition-glow: 300ms ease;
+}
+
+/* ==========================================================================
+ * RESET & BASE
+ * ========================================================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--synth-font-body);
+  font-size: var(--synth-font-base);
+  line-height: var(--synth-leading-normal);
+  background-color: var(--synth-bg-deep);
+  color: var(--synth-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Subtle grid background effect */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background:
+    linear-gradient(rgba(185, 103, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(185, 103, 255, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* ==========================================================================
+ * SHOWCASE CONTAINER
+ * ========================================================================== */
+
+.showcase-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--synth-space-12) var(--synth-space-6);
+}
+
+.showcase-header {
+  text-align: center;
+  margin-bottom: var(--synth-space-12);
+  padding-bottom: var(--synth-space-8);
+  border-bottom: 1px solid var(--synth-border-subtle);
+}
+
+.showcase-header h1 {
+  font-family: var(--synth-font-display);
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--synth-neon-cyan);
+  text-shadow: 0 0 30px var(--synth-glow-cyan), 0 0 60px var(--synth-glow-cyan);
+  margin: 0 0 var(--synth-space-2) 0;
+  line-height: var(--synth-leading-tight);
+  letter-spacing: 0.05em;
+}
+
+.showcase-header .subtitle {
+  font-family: var(--synth-font-display);
+  color: var(--synth-neon-magenta);
+  text-shadow: 0 0 20px var(--synth-glow-magenta);
+  margin: 0;
+  font-size: var(--synth-font-lg);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.showcase-header .design-philosophy {
+  margin-top: var(--synth-space-6);
+  padding: var(--synth-space-4) var(--synth-space-6);
+  background: var(--synth-bg-elevated);
+  border: 1px solid var(--synth-border-subtle);
+  border-radius: var(--synth-radius-lg);
+  text-align: left;
+  font-size: var(--synth-font-sm);
+  color: var(--synth-text-primary);
+  line-height: var(--synth-leading-relaxed);
+}
+
+.showcase-header .design-philosophy strong {
+  color: var(--synth-neon-purple);
+  font-weight: 600;
+}
+
+/* Navigation */
+.showcase-nav {
+  background: var(--synth-bg-elevated);
+  border: 1px solid var(--synth-border-subtle);
+  border-radius: var(--synth-radius-lg);
+  padding: var(--synth-space-4) var(--synth-space-6);
+  margin-bottom: var(--synth-space-12);
+}
+
+.showcase-nav h2 {
+  font-family: var(--synth-font-display);
+  font-size: var(--synth-font-xs);
+  font-weight: 600;
+  color: var(--synth-neon-cyan);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin: 0 0 var(--synth-space-3) 0;
+}
+
+.showcase-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--synth-space-2) var(--synth-space-6);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.showcase-nav a {
+  color: var(--synth-text-secondary);
+  text-decoration: none;
+  font-family: var(--synth-font-display);
+  font-size: var(--synth-font-sm);
+  padding: var(--synth-space-1) 0;
+  transition: all var(--synth-transition-fast);
+  border-bottom: 1px solid transparent;
+}
+
+.showcase-nav a:hover {
+  color: var(--synth-neon-cyan);
+  text-shadow: 0 0 10px var(--synth-glow-cyan);
+  border-bottom-color: var(--synth-neon-cyan);
+}
+
+/* Sections */
+.showcase-section {
+  margin-bottom: var(--synth-space-12);
+}
+
+.showcase-section-title {
+  font-family: var(--synth-font-display);
+  font-size: var(--synth-font-h2);
+  font-weight: 600;
+  color: var(--synth-text-bright);
+  margin: 0 0 var(--synth-space-6) 0;
+  padding-bottom: var(--synth-space-3);
+  border-bottom: 2px solid var(--synth-neon-purple);
+  box-shadow: 0 2px 10px -2px var(--synth-glow-purple);
+}
+
+.showcase-subsection {
+  margin-bottom: var(--synth-space-8);
+}
+
+.showcase-subsection-title {
+  font-family: var(--synth-font-display);
+  font-size: var(--synth-font-h4);
+  font-weight: 600;
+  color: var(--synth-text-primary);
+  margin: 0 0 var(--synth-space-4) 0;
+}
+
+.showcase-example {
+  background: var(--synth-bg-elevated);
+  border: 1px solid var(--synth-border-subtle);
+  border-radius: var(--synth-radius-lg);
+  padding: var(--synth-space-6);
+  margin-bottom: var(--synth-space-4);
+}
+
+.showcase-example-label {
+  font-family: var(--synth-font-display);
+  font-size: var(--synth-font-xs);
+  font-weight: 600;
+  color: var(--synth-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: var(--synth-space-4);
+}
+
+.showcase-row {
+  display: flex;
+  gap: var(--synth-space-6);
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.showcase-item {
+  flex: 1;
+  min-width: 150px;
+}
+
+.showcase-item-label {
+  font-family: var(--synth-font-display);
+  font-size: var(--synth-font-xs);
+  color: var(--synth-text-muted);
+  margin-bottom: var(--synth-space-2);
+}
+
+/* ==========================================================================
+ * EDITOR PREVIEW
+ * ========================================================================== */
+
+.editor-preview {
+  background: var(--synth-bg-base);
+  padding: var(--synth-space-6);
+  border-radius: var(--synth-radius-md);
+  color: var(--synth-text-primary);
+}
+
+/* ==========================================================================
+ * TYPOGRAPHY
+ * ========================================================================== */
+
+.editor-preview h1 {
+  font-family: var(--synth-font-display);
+  font-size: var(--synth-font-h1);
+  font-weight: 700;
+  color: var(--synth-text-bright);
+  line-height: var(--synth-leading-tight);
+  margin: var(--synth-space-8) 0 var(--synth-space-4);
+  text-shadow: 0 0 20px var(--synth-glow-purple);
+}
+
+.editor-preview h2 {
+  font-family: var(--synth-font-display);
+  font-size: var(--synth-font-h2);
+  font-weight: 600;
+  color: var(--synth-text-bright);
+  margin: var(--synth-space-6) 0 var(--synth-space-3);
+  line-height: var(--synth-leading-tight);
+}
+
+.editor-preview h3 {
+  font-family: var(--synth-font-display);
+  font-size: var(--synth-font-h3);
+  font-weight: 600;
+  color: var(--synth-text-bright);
+  margin: var(--synth-space-6) 0 var(--synth-space-3);
+  line-height: var(--synth-leading-tight);
+}
+
+.editor-preview h4 {
+  font-family: var(--synth-font-display);
+  font-size: var(--synth-font-h4);
+  font-weight: 600;
+  color: var(--synth-text-primary);
+  margin: var(--synth-space-4) 0 var(--synth-space-2);
+  line-height: var(--synth-leading-tight);
+}
+
+.editor-preview h5 {
+  font-family: var(--synth-font-display);
+  font-size: var(--synth-font-h5);
+  font-weight: 600;
+  color: var(--synth-text-primary);
+  margin: var(--synth-space-4) 0 var(--synth-space-2);
+  line-height: var(--synth-leading-tight);
+}
+
+.editor-preview h6 {
+  font-family: var(--synth-font-display);
+  font-size: var(--synth-font-h6);
+  font-weight: 600;
+  color: var(--synth-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin: var(--synth-space-4) 0 var(--synth-space-2);
+  line-height: var(--synth-leading-tight);
+}
+
+.editor-preview > :is(h1, h2, h3, h4, h5, h6):first-child {
+  margin-top: 0;
+}
+
+.editor-preview p {
+  font-size: var(--synth-font-base);
+  line-height: var(--synth-leading-relaxed);
+  color: var(--synth-text-primary);
+  margin: 0 0 var(--synth-space-4);
+}
+
+.editor-preview strong {
+  font-weight: 600;
+  color: var(--synth-text-bright);
+}
+
+.editor-preview em {
+  font-style: italic;
+  color: var(--synth-neon-purple);
+}
+
+/* ==========================================================================
+ * WIKI LINKS - Neon Cyan Interactive
+ * ========================================================================== */
+
+.wikiLink {
+  font-family: var(--synth-font-display);
+  color: var(--synth-neon-cyan);
+  text-decoration: none;
+  cursor: pointer;
+  padding: 0 var(--synth-space-1);
+  margin: 0 -2px;
+  border-radius: var(--synth-radius-sm);
+  transition: all var(--synth-transition-glow);
+  text-shadow: 0 0 8px var(--synth-glow-cyan);
+}
+
+.wikiLink:hover {
+  color: var(--synth-text-bright);
+  background: rgba(0, 255, 245, 0.15);
+  text-shadow: 0 0 15px var(--synth-glow-cyan), 0 0 30px var(--synth-glow-cyan);
+  box-shadow: 0 0 15px var(--synth-glow-cyan);
+}
+
+/* Loading */
+.wikiLink.loading {
+  color: var(--synth-text-muted);
+  text-shadow: none;
+  animation: synth-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes synth-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* Resolved - base styles */
+.wikiLink.resolved {
+  /* Base styles apply */
+}
+
+/* Broken */
+.wikiLink.broken {
+  color: var(--synth-error);
+  text-shadow: 0 0 8px var(--synth-error-glow);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+/* Error */
+.wikiLink.error {
+  color: var(--synth-error);
+  background: var(--synth-error-glow);
+  text-shadow: 0 0 10px var(--synth-error-glow);
+  padding: var(--synth-space-1) var(--synth-space-2);
+}
+
+/* ==========================================================================
+ * TRANSCLUSIONS - Magenta/Pink Accent with Glow
+ * ========================================================================== */
+
+.standardTransclusion {
+  position: relative;
+  margin: var(--synth-space-4) 0;
+  padding: var(--synth-space-4) var(--synth-space-6);
+  background: rgba(255, 0, 255, 0.05);
+  border-left: 3px solid var(--synth-neon-magenta);
+  border-radius: 0 var(--synth-radius-md) var(--synth-radius-md) 0;
+  box-shadow: -3px 0 15px -3px var(--synth-glow-magenta);
+}
+
+/* Nesting - color shift through the spectrum */
+.standardTransclusion.level-2 {
+  margin-left: var(--synth-space-4);
+  border-left-color: var(--synth-neon-pink);
+  background: rgba(255, 42, 109, 0.05);
+  box-shadow: -3px 0 15px -3px var(--synth-glow-pink);
+}
+
+.standardTransclusion.level-3 {
+  margin-left: var(--synth-space-4);
+  border-left-color: var(--synth-neon-purple);
+  background: rgba(185, 103, 255, 0.05);
+  box-shadow: -3px 0 15px -3px var(--synth-glow-purple);
+}
+
+/* Header */
+.standardTransclusionHeader {
+  margin-bottom: var(--synth-space-3);
+}
+
+.standardTransclusionSourcePill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--synth-space-2);
+  font-family: var(--synth-font-display);
+  font-size: var(--synth-font-xs);
+  font-weight: 600;
+  color: var(--synth-neon-magenta);
+  text-shadow: 0 0 8px var(--synth-glow-magenta);
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: all var(--synth-transition-glow);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.standardTransclusionSourcePill::before {
+  content: "[";
+  color: var(--synth-text-muted);
+}
+
+.standardTransclusionSourcePill::after {
+  content: "]";
+  color: var(--synth-text-muted);
+}
+
+.standardTransclusionSourcePill:hover {
+  color: var(--synth-text-bright);
+  text-shadow: 0 0 15px var(--synth-glow-magenta), 0 0 30px var(--synth-glow-magenta);
+}
+
+/* Content */
+.standardTransclusionContent {
+  color: var(--synth-text-primary);
+  font-size: var(--synth-font-base);
+  line-height: var(--synth-leading-relaxed);
+}
+
+.standardTransclusionContent p:first-child {
+  margin-top: 0;
+}
+
+.standardTransclusionContent p:last-child {
+  margin-bottom: 0;
+}
+
+/* Loading */
+.standardTransclusion.loading {
+  border-left-style: dashed;
+  box-shadow: none;
+}
+
+.standardTransclusion.loading .standardTransclusionContent {
+  color: var(--synth-text-muted);
+  font-style: italic;
+}
+
+/* Error/Not Found */
+.standardTransclusion.error,
+.standardTransclusion.notFound {
+  border-left-color: var(--synth-error);
+  background: var(--synth-error-glow);
+  box-shadow: -3px 0 15px -3px var(--synth-error-glow);
+}
+
+.standardTransclusionNotFound,
+.standardTransclusionError {
+  font-family: var(--synth-font-display);
+  font-size: var(--synth-font-sm);
+  font-style: italic;
+  color: var(--synth-error);
+  text-shadow: 0 0 5px var(--synth-error-glow);
+}
+
+/* Loop detected */
+.standardTransclusionLoopMessage {
+  font-family: var(--synth-font-display);
+  font-size: var(--synth-font-sm);
+  font-style: italic;
+  color: var(--synth-warning);
+  text-shadow: 0 0 5px var(--synth-warning-glow);
+  display: flex;
+  align-items: center;
+  gap: var(--synth-space-2);
+}
+
+.standardTransclusionLoopMessage::before {
+  content: "LOOP:";
+  font-weight: 700;
+  font-style: normal;
+  letter-spacing: 0.1em;
+}
+
+/* ==========================================================================
+ * TABLES - Neon Grid Lines
+ * ========================================================================== */
+
+.editor-preview table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: var(--synth-space-6) 0;
+  font-size: var(--synth-font-sm);
+}
+
+.editor-preview thead {
+  background: var(--synth-bg-surface);
+}
+
+.editor-preview th {
+  font-family: var(--synth-font-display);
+  font-weight: 600;
+  color: var(--synth-neon-cyan);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-align: left;
+  padding: var(--synth-space-3) var(--synth-space-4);
+  border-bottom: 2px solid var(--synth-neon-purple);
+  text-shadow: 0 0 10px var(--synth-glow-cyan);
+}
+
+.editor-preview td {
+  color: var(--synth-text-primary);
+  padding: var(--synth-space-3) var(--synth-space-4);
+  border-bottom: 1px solid var(--synth-border-subtle);
+}
+
+.editor-preview tbody tr:hover td {
+  background: rgba(185, 103, 255, 0.1);
+}
+
+.editor-preview tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Wiki-links in tables */
+.editor-preview td .wikiLink {
+  font-size: inherit;
+}
+
+/* Transclusion in table cell */
+.editor-preview td .standardTransclusion {
+  margin: var(--synth-space-2) 0;
+  padding: var(--synth-space-2) var(--synth-space-3);
+  border-radius: 0 var(--synth-radius-sm) var(--synth-radius-sm) 0;
+  box-shadow: none;
+}
+
+/* ==========================================================================
+ * BLOCKQUOTES
+ * ========================================================================== */
+
+.editor-preview blockquote {
+  font-size: var(--synth-font-base);
+  line-height: var(--synth-leading-relaxed);
+  color: var(--synth-text-primary);
+  margin: var(--synth-space-4) 0;
+  padding: var(--synth-space-4) var(--synth-space-6);
+  background: var(--synth-bg-surface);
+  border-left: 4px solid var(--synth-neon-purple);
+  border-radius: 0 var(--synth-radius-md) var(--synth-radius-md) 0;
+  box-shadow: -4px 0 20px -4px var(--synth-glow-purple);
+}
+
+.editor-preview blockquote p:first-child {
+  margin-top: 0;
+}
+
+.editor-preview blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.editor-preview blockquote cite {
+  display: block;
+  font-family: var(--synth-font-display);
+  font-style: normal;
+  font-size: var(--synth-font-sm);
+  color: var(--synth-neon-purple);
+  margin-top: var(--synth-space-3);
+  text-shadow: 0 0 5px var(--synth-glow-purple);
+}
+
+.editor-preview blockquote cite::before {
+  content: "-- ";
+}
+
+/* ==========================================================================
+ * CODE BLOCKS
+ * ========================================================================== */
+
+/* Inline code */
+.editor-preview code:not(pre code) {
+  font-family: var(--synth-font-mono);
+  font-size: 0.875em;
+  background: var(--synth-bg-surface);
+  padding: 0.15em 0.4em;
+  border-radius: var(--synth-radius-sm);
+  color: var(--synth-neon-yellow);
+  border: 1px solid var(--synth-border-subtle);
+}
+
+/* Fenced code blocks */
+.editor-preview pre {
+  font-family: var(--synth-font-mono);
+  font-size: var(--synth-font-sm);
+  line-height: 1.6;
+  background: var(--synth-bg-deep);
+  padding: var(--synth-space-4) var(--synth-space-6);
+  margin: var(--synth-space-4) 0;
+  border: 1px solid var(--synth-border-normal);
+  border-radius: var(--synth-radius-md);
+  overflow-x: auto;
+}
+
+.editor-preview pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--synth-text-primary);
+}
+
+/* Language label */
+.editor-preview pre[data-language]::before {
+  content: attr(data-language);
+  display: block;
+  font-family: var(--synth-font-display);
+  font-size: var(--synth-font-xs);
+  font-weight: 600;
+  color: var(--synth-neon-cyan);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: var(--synth-space-3);
+  padding-bottom: var(--synth-space-2);
+  border-bottom: 1px solid var(--synth-border-subtle);
+  text-shadow: 0 0 5px var(--synth-glow-cyan);
+}
+
+/* ==========================================================================
+ * LISTS
+ * ========================================================================== */
+
+.editor-preview ul,
+.editor-preview ol {
+  font-size: var(--synth-font-base);
+  line-height: var(--synth-leading-relaxed);
+  padding-left: var(--synth-space-6);
+  margin: var(--synth-space-4) 0;
+}
+
+.editor-preview li {
+  margin: var(--synth-space-2) 0;
+  color: var(--synth-text-primary);
+}
+
+.editor-preview ul {
+  list-style-type: none;
+}
+
+.editor-preview ul > li::before {
+  content: ">";
+  color: var(--synth-neon-cyan);
+  font-family: var(--synth-font-display);
+  font-weight: 700;
+  display: inline-block;
+  width: 1.5em;
+  margin-left: -1.5em;
+  text-shadow: 0 0 5px var(--synth-glow-cyan);
+}
+
+.editor-preview ol li::marker {
+  color: var(--synth-neon-magenta);
+  font-family: var(--synth-font-display);
+  font-weight: 600;
+  text-shadow: 0 0 5px var(--synth-glow-magenta);
+}
+
+.editor-preview ul ul,
+.editor-preview ol ul,
+.editor-preview ul ol,
+.editor-preview ol ol {
+  margin: var(--synth-space-2) 0;
+}
+
+/* ==========================================================================
+ * HORIZONTAL RULES
+ * ========================================================================== */
+
+.editor-preview hr {
+  border: none;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--synth-neon-magenta), var(--synth-neon-cyan), transparent);
+  margin: var(--synth-space-8) 0;
+  box-shadow: 0 0 10px var(--synth-glow-magenta), 0 0 20px var(--synth-glow-cyan);
+}
+
+/* ==========================================================================
+ * FOCUS STATES
+ * ========================================================================== */
+
+:focus-visible {
+  outline: 2px solid var(--synth-neon-cyan);
+  outline-offset: 2px;
+  box-shadow: 0 0 10px var(--synth-glow-cyan);
+}
+
+/* ==========================================================================
+ * HTML INLINE ELEMENTS
+ * ========================================================================== */
+
+.editor-preview mark {
+  background-color: rgba(245, 225, 0, 0.3);
+  color: var(--synth-text-bright);
+  padding: 0.1em 0.25em;
+  border-radius: var(--synth-radius-sm);
+  box-shadow: 0 0 8px rgba(245, 225, 0, 0.3);
+}
+
+.editor-preview ins,
+.editor-preview u {
+  text-decoration: underline;
+  text-decoration-color: var(--synth-neon-cyan);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
+}
+
+.editor-preview kbd {
+  display: inline-block;
+  padding: var(--synth-space-1) var(--synth-space-2);
+  font-family: var(--synth-font-mono);
+  font-size: 0.8em;
+  line-height: 1.4;
+  color: var(--synth-neon-cyan);
+  background-color: var(--synth-bg-surface);
+  border: 1px solid var(--synth-neon-cyan);
+  border-radius: var(--synth-radius-sm);
+  box-shadow: 0 2px 0 var(--synth-neon-cyan), 0 0 10px var(--synth-glow-cyan);
+  vertical-align: middle;
+  text-shadow: 0 0 5px var(--synth-glow-cyan);
+}
+
+.editor-preview sub {
+  vertical-align: sub;
+  font-size: 0.8em;
+}
+
+.editor-preview sup {
+  vertical-align: super;
+  font-size: 0.8em;
+}
+
+/* ==========================================================================
+ * COLOR LEGEND
+ * ========================================================================== */
+
+.color-legend {
+  display: flex;
+  gap: var(--synth-space-6);
+  flex-wrap: wrap;
+  padding: var(--synth-space-4) var(--synth-space-6);
+  background: var(--synth-bg-elevated);
+  border: 1px solid var(--synth-border-subtle);
+  border-radius: var(--synth-radius-lg);
+  margin-bottom: var(--synth-space-8);
+}
+
+.color-legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--synth-space-2);
+  font-size: var(--synth-font-sm);
+  color: var(--synth-text-primary);
+}
+
+.color-legend-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--synth-radius-sm);
+  box-shadow: 0 0 8px currentColor;
+}
+
+.color-legend-swatch.cyan { background: var(--synth-neon-cyan); color: var(--synth-neon-cyan); }
+.color-legend-swatch.magenta { background: var(--synth-neon-magenta); color: var(--synth-neon-magenta); }
+.color-legend-swatch.pink { background: var(--synth-neon-pink); color: var(--synth-neon-pink); }
+.color-legend-swatch.purple { background: var(--synth-neon-purple); color: var(--synth-neon-purple); }
+.color-legend-swatch.red { background: var(--synth-error); color: var(--synth-error); }
+.color-legend-swatch.yellow { background: var(--synth-neon-yellow); color: var(--synth-neon-yellow); }
+
+  </style>
+</head>
+<body>
+  <div class="showcase-container">
+    <!-- ================================================================== -->
+    <!-- HEADER -->
+    <!-- ================================================================== -->
+    <header class="showcase-header">
+      <h1>Synthwave</h1>
+      <p class="subtitle">Neon Dreams on the Digital Frontier</p>
+      <div class="design-philosophy">
+        <strong>Design Philosophy:</strong> The editor is a portal to the digital frontier. Inspired by 1980s retrofuturism, cyberpunk aesthetics, and neon-lit cityscapes. Deep purple backgrounds evoke the night sky while neon accents guide the eye like electric signs. Every interaction glows. Every element pulses with energy. This is knowledge management reimagined for those who dream in neon.
+      </div>
+    </header>
+
+    <!-- ================================================================== -->
+    <!-- COLOR SEMANTICS LEGEND -->
+    <!-- ================================================================== -->
+    <div class="color-legend">
+      <div class="color-legend-item">
+        <div class="color-legend-swatch cyan"></div>
+        <span><strong>Neon Cyan</strong> = Wiki-links/Interactive</span>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch magenta"></div>
+        <span><strong>Magenta</strong> = Transclusions Level 1</span>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch pink"></div>
+        <span><strong>Hot Pink</strong> = Transclusions Level 2</span>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch purple"></div>
+        <span><strong>Electric Purple</strong> = Emphasis/Borders</span>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch red"></div>
+        <span><strong>Neon Red</strong> = Error/Broken</span>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch yellow"></div>
+        <span><strong>Neon Yellow</strong> = Code/Highlight</span>
+      </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- NAVIGATION -->
+    <!-- ================================================================== -->
+    <nav class="showcase-nav">
+      <h2>// Navigate</h2>
+      <ul>
+        <li><a href="#typography">Typography</a></li>
+        <li><a href="#wiki-links">Wiki Links</a></li>
+        <li><a href="#transclusions">Transclusions</a></li>
+        <li><a href="#tables">Tables</a></li>
+        <li><a href="#blockquotes">Blockquotes</a></li>
+        <li><a href="#code">Code</a></li>
+        <li><a href="#lists">Lists</a></li>
+        <li><a href="#key-trio"><strong>Key Trio</strong></a></li>
+        <li><a href="#nesting-demo"><strong>3-Level Nesting</strong></a></li>
+      </ul>
+    </nav>
+
+    <!-- ================================================================== -->
+    <!-- MAIN CONTENT -->
+    <!-- ================================================================== -->
+    <main>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TYPOGRAPHY -->
+      <!-- ================================================================ -->
+      <section id="typography" class="showcase-section">
+        <h2 class="showcase-section-title">Typography</h2>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Heading Hierarchy</h3>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <h1>Heading Level 1</h1>
+              <h2>Heading Level 2</h2>
+              <h3>Heading Level 3</h3>
+              <h4>Heading Level 4</h4>
+              <h5>Heading Level 5</h5>
+              <h6>Heading Level 6</h6>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Body Text</h3>
+          <div class="showcase-example">
+            <div class="showcase-example-label">JetBrains Mono for headings, system font for body</div>
+            <div class="editor-preview">
+              <p>Welcome to the digital frontier. Here, knowledge flows like data through fiber optic cables, illuminated by the glow of neon signs. Every connection creates new pathways, new possibilities.</p>
+              <p>Text with <strong>bold emphasis</strong>, <em>italic emphasis</em>, and <strong><em>bold italic</em></strong> formatting. The synthwave aesthetic transforms documentation into an immersive experience.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: WIKI LINKS -->
+      <!-- ================================================================ -->
+      <section id="wiki-links" class="showcase-section">
+        <h2 class="showcase-section-title">Wiki Links</h2>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">All States</h3>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Neon cyan with glow effects</div>
+            <div class="showcase-row">
+              <div class="showcase-item">
+                <div class="showcase-item-label">Resolved (default)</div>
+                <span class="wikiLink resolved">welcome</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Hover (try it)</div>
+                <span class="wikiLink resolved">hover-me</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Loading</div>
+                <span class="wikiLink loading">loading-note</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Broken (missing)</div>
+                <span class="wikiLink broken">does-not-exist</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Error</div>
+                <span class="wikiLink error">error-note</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">In Context</h3>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <p>The <span class="wikiLink resolved">cyberpunk aesthetic</span> draws from <span class="wikiLink resolved">1980s-retrofuturism</span> and <span class="wikiLink resolved">neon-noir-cinema</span>. The <span class="wikiLink broken">missing-file</span> represents data that has been lost to time.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TRANSCLUSIONS -->
+      <!-- ================================================================ -->
+      <section id="transclusions" class="showcase-section">
+        <h2 class="showcase-section-title">Transclusions</h2>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Level 1 - Standard</h3>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Magenta accent with neon glow</div>
+            <div class="editor-preview">
+              <div class="standardTransclusion resolved">
+                <div class="standardTransclusionHeader">
+                  <span class="standardTransclusionSourcePill">digital-manifesto</span>
+                </div>
+                <div class="standardTransclusionContent">
+                  <h4 style="margin-top: 0;">The Digital Manifesto</h4>
+                  <p>In the neon-lit depths of cyberspace, information wants to be free. Links are the highways connecting islands of knowledge. Every transclusion is a window into another world.</p>
+                  <p>Related: <span class="wikiLink resolved">cyberpunk-origins</span>, <span class="wikiLink resolved">digital-culture</span>.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">All Transclusion States</h3>
+          <div class="showcase-example">
+            <div class="showcase-row" style="align-items: stretch;">
+              <div class="showcase-item" style="min-width: 220px;">
+                <div class="showcase-item-label">Loading</div>
+                <div class="standardTransclusion loading">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">loading-node</span>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    Accessing data stream...
+                  </div>
+                </div>
+              </div>
+              <div class="showcase-item" style="min-width: 220px;">
+                <div class="showcase-item-label">Not Found</div>
+                <div class="standardTransclusion notFound">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">null-pointer</span>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    <div class="standardTransclusionNotFound">Node not found in network</div>
+                  </div>
+                </div>
+              </div>
+              <div class="showcase-item" style="min-width: 220px;">
+                <div class="showcase-item-label">Error</div>
+                <div class="standardTransclusion error">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">corrupted</span>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    <div class="standardTransclusionError">Data stream corrupted</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Loop Detected</h3>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <div class="standardTransclusion resolved">
+                <div class="standardTransclusionHeader">
+                  <span class="standardTransclusionSourcePill">infinite-mirror</span>
+                </div>
+                <div class="standardTransclusionContent">
+                  <p>This node references itself:</p>
+                  <div class="standardTransclusionLoopMessage">
+                    infinite-mirror creates recursive loop
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TABLES -->
+      <!-- ================================================================ -->
+      <section id="tables" class="showcase-section">
+        <h2 class="showcase-section-title">Tables</h2>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Basic Table with Wiki Links</h3>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Neon headers with purple accent</div>
+            <div class="editor-preview">
+              <table>
+                <thead>
+                  <tr>
+                    <th>System</th>
+                    <th>Status</th>
+                    <th>Type</th>
+                    <th>Link</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="wikiLink resolved">neural-net-alpha</span></td>
+                    <td>Online</td>
+                    <td>AI Core</td>
+                    <td><span class="wikiLink resolved">specs</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="wikiLink resolved">data-vault-prime</span></td>
+                    <td>Secured</td>
+                    <td>Storage</td>
+                    <td><span class="wikiLink resolved">access-log</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="wikiLink broken">legacy-system</span></td>
+                    <td>Offline</td>
+                    <td>Archive</td>
+                    <td><span class="wikiLink resolved">recovery</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Transclusion in Table Cell</h3>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Node</th>
+                    <th>Data Stream</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="wikiLink resolved">protocol-x</span></td>
+                    <td>
+                      <div class="standardTransclusion resolved">
+                        <div class="standardTransclusionHeader">
+                          <span class="standardTransclusionSourcePill">protocol-x</span>
+                        </div>
+                        <div class="standardTransclusionContent">
+                          <p style="margin: 0;">Encrypted data transmission protocol for secure node communication.</p>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: BLOCKQUOTES -->
+      <!-- ================================================================ -->
+      <section id="blockquotes" class="showcase-section">
+        <h2 class="showcase-section-title">Blockquotes</h2>
+
+        <div class="showcase-example">
+          <div class="editor-preview">
+            <blockquote>
+              <p>The future is already here - it's just not evenly distributed. In the neon glow of our screens, we build new worlds from pure information.</p>
+              <cite>Digital Prophet</cite>
+            </blockquote>
+
+            <blockquote>
+              <p>This quote includes <strong>bold</strong>, <em>italic</em>, and <span class="wikiLink resolved">wiki-links</span> seamlessly integrated.</p>
+            </blockquote>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: CODE -->
+      <!-- ================================================================ -->
+      <section id="code" class="showcase-section">
+        <h2 class="showcase-section-title">Code Blocks</h2>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Inline Code</h3>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <p>Use <code>[[node]]</code> for links and <code>![[node]]</code> for transclusions. The <span class="wikiLink resolved">protocol</span> defines the syntax.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Fenced Code Block</h3>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <pre data-language="typescript"><code>interface NeonNode {
+  id: string;
+  glow: 'cyan' | 'magenta' | 'purple';
+  connections: WikiLink[];
+  intensity: number;
+}
+
+function illuminate(node: NeonNode): void {
+  node.intensity = Math.min(node.intensity * 1.5, 100);
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: LISTS -->
+      <!-- ================================================================ -->
+      <section id="lists" class="showcase-section">
+        <h2 class="showcase-section-title">Lists</h2>
+
+        <div class="showcase-example">
+          <div class="showcase-row">
+            <div class="showcase-item">
+              <div class="showcase-item-label">Unordered List</div>
+              <div class="editor-preview">
+                <ul>
+                  <li>Primary data streams</li>
+                  <li>See <span class="wikiLink resolved">network-topology</span></li>
+                  <li>Node clusters
+                    <ul>
+                      <li>Central hub</li>
+                      <li>Edge nodes</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Ordered List</div>
+              <div class="editor-preview">
+                <ol>
+                  <li>Initialize connection</li>
+                  <li>Authenticate via <span class="wikiLink resolved">auth-protocol</span></li>
+                  <li>Establish secure tunnel</li>
+                  <li>Begin data transfer</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: KEY TRIO -->
+      <!-- ================================================================ -->
+      <section id="key-trio" class="showcase-section">
+        <h2 class="showcase-section-title">Key Trio: Wiki Links + Transclusions + Tables</h2>
+
+        <div class="showcase-example">
+          <div class="showcase-example-label">All three PKM elements in neon harmony</div>
+          <div class="editor-preview" style="background: var(--synth-bg-base); border: 1px solid var(--synth-border-normal); padding: var(--synth-space-6); border-radius: var(--synth-radius-md);">
+
+            <h2 style="margin-top: 0;">System Architecture: Neon Network</h2>
+
+            <p>The <span class="wikiLink resolved">Neon Network</span> represents our knowledge infrastructure. Built on <span class="wikiLink resolved">distributed-nodes</span> and <span class="wikiLink resolved">quantum-links</span>, it enables instant data access across the grid.</p>
+
+            <h3>Network Nodes</h3>
+
+            <table>
+              <thead>
+                <tr>
+                  <th>Node Type</th>
+                  <th>Count</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="wikiLink resolved">core-nodes</span></td>
+                  <td>7</td>
+                  <td><span class="wikiLink resolved">active</span></td>
+                </tr>
+                <tr>
+                  <td><span class="wikiLink resolved">edge-nodes</span></td>
+                  <td>42</td>
+                  <td><span class="wikiLink resolved">syncing</span></td>
+                </tr>
+                <tr>
+                  <td><span class="wikiLink broken">legacy-nodes</span></td>
+                  <td>3</td>
+                  <td>Deprecated</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h3>Core Protocol</h3>
+
+            <div class="standardTransclusion resolved">
+              <div class="standardTransclusionHeader">
+                <span class="standardTransclusionSourcePill">neon-protocol</span>
+              </div>
+              <div class="standardTransclusionContent">
+                <h4 style="margin-top: 0;">Neon Protocol v3.0</h4>
+                <p>The Neon Protocol defines how nodes communicate across the network. It uses encrypted channels with automatic failover to ensure data integrity.</p>
+                <p>Key features: <span class="wikiLink resolved">encryption</span>, <span class="wikiLink resolved">redundancy</span>, <span class="wikiLink resolved">self-healing</span>.</p>
+              </div>
+            </div>
+
+            <h3>Documentation</h3>
+            <ul>
+              <li><span class="wikiLink resolved">getting-started</span></li>
+              <li><span class="wikiLink resolved">api-reference</span></li>
+              <li><span class="wikiLink resolved">troubleshooting</span></li>
+            </ul>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: 3-LEVEL NESTING DEMO -->
+      <!-- ================================================================ -->
+      <section id="nesting-demo" class="showcase-section">
+        <h2 class="showcase-section-title">3-Level Nesting Demo</h2>
+
+        <div class="showcase-example">
+          <div class="showcase-example-label">Spectral shift from magenta to pink to purple</div>
+          <div class="editor-preview">
+
+            <div class="standardTransclusion resolved">
+              <div class="standardTransclusionHeader">
+                <span class="standardTransclusionSourcePill">system-overview</span>
+              </div>
+              <div class="standardTransclusionContent">
+                <h3 style="margin-top: 0;">System Overview (Level 1)</h3>
+                <p>Top level uses Magenta, the primary transclusion color representing the first layer of embedded content.</p>
+
+                <div class="standardTransclusion level-2 resolved">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">subsystem-a</span>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    <h4 style="margin-top: 0;">Subsystem A (Level 2)</h4>
+                    <p>Second level shifts to Hot Pink, creating visual depth while maintaining the neon aesthetic.</p>
+                    <p>References: <span class="wikiLink resolved">module-config</span>, <span class="wikiLink resolved">data-flow</span></p>
+
+                    <div class="standardTransclusion level-3 resolved">
+                      <div class="standardTransclusionHeader">
+                        <span class="standardTransclusionSourcePill">component-x</span>
+                      </div>
+                      <div class="standardTransclusionContent">
+                        <h5 style="margin-top: 0;">Component X (Level 3)</h5>
+                        <p>Deepest level uses Electric Purple, completing the chromatic progression through the neon spectrum.</p>
+                        <ul>
+                          <li>Clear nesting hierarchy</li>
+                          <li>Source: <span class="wikiLink resolved">component-x</span></li>
+                          <li>Glow effects maintained</li>
+                        </ul>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+
+                <p>Back to level 1. The neon glow connects all layers.</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Border Color Progression</h3>
+          <div class="showcase-example">
+            <div class="showcase-row">
+              <div class="showcase-item">
+                <div class="showcase-item-label">Level 1: Magenta</div>
+                <div style="height: 30px; background: var(--synth-neon-magenta); border-radius: var(--synth-radius-sm); box-shadow: 0 0 15px var(--synth-glow-magenta);"></div>
+                <div style="font-family: var(--synth-font-mono); font-size: var(--synth-font-xs); color: var(--synth-text-muted); margin-top: 4px;">#ff00ff</div>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Level 2: Hot Pink</div>
+                <div style="height: 30px; background: var(--synth-neon-pink); border-radius: var(--synth-radius-sm); box-shadow: 0 0 15px var(--synth-glow-pink);"></div>
+                <div style="font-family: var(--synth-font-mono); font-size: var(--synth-font-xs); color: var(--synth-text-muted); margin-top: 4px;">#ff2a6d</div>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Level 3: Purple</div>
+                <div style="height: 30px; background: var(--synth-neon-purple); border-radius: var(--synth-radius-sm); box-shadow: 0 0 15px var(--synth-glow-purple);"></div>
+                <div style="font-family: var(--synth-font-mono); font-size: var(--synth-font-xs); color: var(--synth-text-muted); margin-top: 4px;">#b967ff</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: HTML INLINE ELEMENTS -->
+      <!-- ================================================================ -->
+      <section id="html-elements" class="showcase-section">
+        <h2 class="showcase-section-title">HTML Inline Elements</h2>
+
+        <div class="showcase-example">
+          <div class="showcase-row">
+            <div class="showcase-item">
+              <div class="showcase-item-label">Keyboard</div>
+              <div class="editor-preview">
+                <p>Press <kbd>Ctrl</kbd>+<kbd>S</kbd> to save</p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Highlight</div>
+              <div class="editor-preview">
+                <p>This is <mark>highlighted text</mark></p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Underline</div>
+              <div class="editor-preview">
+                <p>This is <ins>underlined text</ins></p>
+              </div>
+            </div>
+          </div>
+          <div class="showcase-row" style="margin-top: var(--synth-space-4);">
+            <div class="showcase-item">
+              <div class="showcase-item-label">Subscript</div>
+              <div class="editor-preview">
+                <p>H<sub>2</sub>O, CO<sub>2</sub></p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Superscript</div>
+              <div class="editor-preview">
+                <p>E = mc<sup>2</sup>, x<sup>2</sup></p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Combined</div>
+              <div class="editor-preview">
+                <p><sup>14</sup>C, A<sub>i</sub><sup>2</sup></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ================================================================== -->
+    <!-- FOOTER -->
+    <!-- ================================================================== -->
+    <footer style="margin-top: var(--synth-space-12); padding-top: var(--synth-space-6); border-top: 1px solid var(--synth-border-subtle); text-align: center; color: var(--synth-text-muted); font-size: var(--synth-font-sm);">
+      <p style="margin: 0; font-family: var(--synth-font-display);">SYNTHWAVE DESIGN DIRECTION</p>
+      <p style="margin: var(--synth-space-2) 0 0;">Thorg WYSIWYG Editor</p>
+      <p style="margin: var(--synth-space-2) 0 0; color: var(--synth-neon-magenta); text-shadow: 0 0 10px var(--synth-glow-magenta);">Neon Dreams on the Digital Frontier</p>
+    </footer>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,2 @@
+  //replace me with event type members. Expected format:
+  //public static readonly TestEvent = new EventType(TestEvent)

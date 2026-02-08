@@ -1,0 +1,3 @@
+- This contains the integ tests for the Thorg client, since we have access to the Node JS dependent server setup for tests.
+- Implementation and interfaces are in `${THORG_VSCODE_ROOT:?}/thorg-core-shared-ts/src/core/thorgClient`
+  - So that the client can be used in VSCode agnostic code.

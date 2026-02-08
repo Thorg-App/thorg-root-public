@@ -1,0 +1,163 @@
+[versions]
+junit = "4.13.2"
+# Java/JVM version for toolchain configurations across all JVM modules
+#
+# If you modify this make sure to align this with THORG_DEFAULT_JAVA_VERSION environment variable.
+jvm = "21"
+kotlin = "2.1.20"
+kotlinCompiler = "2.1"
+kotlinCoroutineCore = "1.10.2"
+# Kotest as the testing framework. More info in
+# thorg://notes/i3fl4wmae0t35axabitiwvn/
+kotest = "5.9.1"
+kover = "0.7.6"
+shadow = "8.3.6"
+# ⚠️ MUST use KSP 1.x (2.1.20-1.0.32), NOT KSP 2.x
+# Reason: Incompatibility with Micronaut's allopen plugin
+# Source: commit d62b81405 and commonVersions.gradle.kts:86-89
+# DO NOT upgrade to KSP 2.x until Micronaut resolves this issue
+ksp = "2.1.20-1.0.32"
+# Note: Micronaut plugin version (4.5.5) differs from runtime version (4.9.3)
+micronautApplication = "4.5.5"
+# Micronaut runtime version - upgraded to 4.9.3 for KSP 2 support
+# Note: thorgServer/build.gradle.kts previously had version.set("4.9.3") override
+micronaut = "4.9.3"
+
+# Additional libraries from commonVersions.gradle.kts
+atomicfu = "0.28.0"
+# SnakeYAML 2.2 - Latest stable, needed for correct colon handling in YAML values
+# Do not downgrade to 1.x - different API and type handling
+snakeyaml = "2.2"
+jgit = "5.13.1.202206130422-r"
+mwiede-jsch = "0.2.8"
+moshi = "1.15.0"
+lucene = "10.3.1"
+jackson = "2.16.1"
+kotlin-awaitility = "4.2.0"
+methvin-directory-watcher = "0.18.0"
+commons-io = "2.11.0"
+commons-math3 = "3.6.1"
+kotlinx-io = "0.7.0"
+kotlinx-serialization-json = "1.8.0"
+kotlinx-datetime = "0.7.1"
+flexmark = "0.64.8"
+jcommander = "1.82"
+logback = "1.4.14"
+mockk = "1.14.3"
+pico-cli = "4.7.5"
+guava = "33.2.1-jre"
+kfswatch = "1.0.0"
+tinkerpop = "3.7.0"
+org-json = "20240303"
+bouncycastle = "1.69"
+jackson-test = "2.14.0"
+caffeine = "3.1.8"
+
+# Asgard and Thorg library versions
+asgard-core = "1.0.0"
+asgard-build-config = "1.0.0"
+asgard-test-tools = "1.0.0"
+asgard-mock = "1.0.0"
+asgard-git = "1.1.0"
+thorg-core = "1.0.0"
+thorg-core-test-tools = "1.0.0"
+
+[libraries]
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+kotlin-coroutine-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinCoroutineCore" }
+kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+kotlin-test-junit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
+kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
+kotlin-serialization-plugin = { group = "org.jetbrains.kotlin", name = "kotlin-serialization", version.ref = "kotlin" }
+kotlin-kover-plugin = { group = "org.jetbrains.kotlinx", name = "kover-gradle-plugin", version.ref = "kover" }
+shadow-plugin = { group = "com.gradleup.shadow", name = "com.gradleup.shadow.gradle.plugin", version.ref = "shadow" }
+ksp-plugin = { group = "com.google.devtools.ksp", name = "com.google.devtools.ksp.gradle.plugin", version.ref = "ksp" }
+kotest-plugin = { group = "io.kotest", name = "kotest-framework-multiplatform-plugin-gradle", version.ref = "kotest" }
+
+# Additional libraries
+atomicfu = { module = "org.jetbrains.kotlinx:atomicfu", version.ref = "atomicfu" }
+snakeyaml = { module = "org.yaml:snakeyaml", version.ref = "snakeyaml" }
+jgit = { module = "org.eclipse.jgit:org.eclipse.jgit", version.ref = "jgit" }
+mwiede-jsch = { module = "com.github.mwiede:jsch", version.ref = "mwiede-jsch" }
+moshi = { module = "com.squareup.moshi:moshi", version.ref = "moshi" }
+jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson" }
+jackson-module-kotlin = { module = "com.fasterxml.jackson.module:jackson-module-kotlin", version.ref = "jackson" }
+jackson-datatype-jsr310 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jsr310", version.ref = "jackson" }
+jackson-dataformat-xml = { module = "com.fasterxml.jackson.dataformat:jackson-dataformat-xml", version.ref = "jackson" }
+kotlin-awaitility = { module = "org.awaitility:awaitility-kotlin", version.ref = "kotlin-awaitility" }
+methvin-directory-watcher = { module = "io.methvin:directory-watcher", version.ref = "methvin-directory-watcher" }
+commons-io = { module = "commons-io:commons-io", version.ref = "commons-io" }
+commons-math3 = { module = "org.apache.commons:commons-math3", version.ref = "commons-math3" }
+kotlinx-io = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.ref = "kotlinx-io" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization-json" }
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
+flexmark-all = { module = "com.vladsch.flexmark:flexmark-all", version.ref = "flexmark" }
+jcommander = { module = "com.beust:jcommander", version.ref = "jcommander" }
+logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
+mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
+pico-cli = { module = "info.picocli:picocli", version.ref = "pico-cli" }
+guava = { module = "com.google.guava:guava", version.ref = "guava" }
+
+# Reactor - version managed by Micronaut Platform BOM
+reactor-core = { module = "io.projectreactor:reactor-core" }
+
+# Micronaut libraries
+micronaut-inject-kotlin = { module = "io.micronaut:micronaut-inject-kotlin", version.ref = "micronaut" }
+micronaut-http-client = { module = "io.micronaut:micronaut-http-client", version.ref = "micronaut" }
+micronaut-http-validation = { module = "io.micronaut:micronaut-http-validation", version.ref = "micronaut" }
+# Note: micronaut-serde-jackson uses Micronaut Platform BOM for version management
+# The version is managed by Micronaut 4.9.3 Platform BOM (~2.15.x serde version)
+# Not specifying version here allows Micronaut's dependency management to resolve it
+micronaut-serde-jackson = { module = "io.micronaut.serde:micronaut-serde-jackson" }
+micronaut-serde-processor = { module = "io.micronaut.serde:micronaut-serde-processor" }
+
+# Kotest libraries
+kotest-framework-engine = { module = "io.kotest:kotest-framework-engine", version.ref = "kotest" }
+kotest-assertions-core = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }
+kotest-runner-junit5 = { module = "io.kotest:kotest-runner-junit5", version.ref = "kotest" }
+kotest-framework-engine-jvm = { module = "io.kotest:kotest-framework-engine-jvm", version.ref = "kotest" }
+
+# Testing libraries
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinCoroutineCore" }
+
+# Lucene modules (official Apache artifacts from Maven Central)
+# Upgraded from custom 7.3.0 build to official 9.12.3 release
+# Note: Using Lucene 9.x. Lucene 10.x upgrade available when ready (requires jvm=21+)
+lucene-core = { module = "org.apache.lucene:lucene-core", version.ref = "lucene" }
+lucene-queryparser = { module = "org.apache.lucene:lucene-queryparser", version.ref = "lucene" }
+lucene-analysis-common = { module = "org.apache.lucene:lucene-analysis-common", version.ref = "lucene" }
+
+# Flexmark modules
+flexmark = { module = "com.vladsch.flexmark:flexmark", version.ref = "flexmark" }
+flexmark-util-ast = { module = "com.vladsch.flexmark:flexmark-util-ast", version.ref = "flexmark" }
+flexmark-util = { module = "com.vladsch.flexmark:flexmark-util", version.ref = "flexmark" }
+flexmark-ext-yaml-front-matter = { module = "com.vladsch.flexmark:flexmark-ext-yaml-front-matter", version.ref = "flexmark" }
+flexmark-ext-tables = { module = "com.vladsch.flexmark:flexmark-ext-tables", version.ref = "flexmark" }
+flexmark-ext-footnotes = { module = "com.vladsch.flexmark:flexmark-ext-footnotes", version.ref = "flexmark" }
+
+# Other libraries
+jgit-pgm = { module = "org.eclipse.jgit:org.eclipse.jgit.pgm", version.ref = "jgit" }
+moshi-kotlin = { module = "com.squareup.moshi:moshi-kotlin", version.ref = "moshi" }
+kfswatch = { module = "io.github.irgaly.kfswatch:kfswatch", version.ref = "kfswatch" }
+tinkerpop-gremlin-core = { module = "org.apache.tinkerpop:gremlin-core", version.ref = "tinkerpop" }
+tinkerpop-tinkergraph-gremlin = { module = "org.apache.tinkerpop:tinkergraph-gremlin", version.ref = "tinkerpop" }
+org-json = { module = "org.json:json", version.ref = "org-json" }
+bouncycastle-bcprov = { module = "org.bouncycastle:bcprov-jdk15on", version.ref = "bouncycastle" }
+bouncycastle-bcpkix = { module = "org.bouncycastle:bcpkix-jdk15on", version.ref = "bouncycastle" }
+# Micronaut Kotlin runtime - version managed by Micronaut Platform BOM
+# The micronaut-kotlin module has its own versioning (~4.5.x for Micronaut 4.9.x)
+micronaut-kotlin-runtime = { module = "io.micronaut.kotlin:micronaut-kotlin-runtime" }
+jackson-module-kotlin-test = { module = "com.fasterxml.jackson.module:jackson-module-kotlin", version.ref = "jackson-test" }
+asgard-build-config = { module = "com.asgard:asgardBuildConfig", version.ref = "asgard-build-config" }
+caffeine = { module = "com.github.ben-manes.caffeine:caffeine", version.ref = "caffeine" }
+
+[plugins]
+jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
+allOpen = { id = "org.jetbrains.kotlin.plugin.allopen", version.ref = "kotlin"}
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+micronautApplication = { id = "io.micronaut.application", version.ref = "micronautApplication"}
+micronautAot = { id = "io.micronaut.aot", version.ref = "micronautApplication"}

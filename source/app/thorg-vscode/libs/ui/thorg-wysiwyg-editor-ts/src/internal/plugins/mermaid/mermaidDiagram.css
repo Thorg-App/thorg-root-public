@@ -1,0 +1,215 @@
+/**
+ * Mermaid diagram styles.
+ *
+ * Base styles apply to all mermaid diagram nodes. State-specific styles
+ * (.loading, .rendered, .error) apply based on render state.
+ * View mode styles (.diagram, .code) apply based on current view mode.
+ *
+ * CSS variables from src/styling/editor-variables.css are used for theming.
+ */
+
+/* ==========================================================================
+ * Container Styles
+ * ========================================================================== */
+
+.mermaidDiagram {
+  /* Display as block even though it's an inline node (for consistency) */
+  display: block;
+  position: relative;
+  border: var(--thorg-editor-border-width) solid var(--thorg-editor-transclusion-border);
+  border-radius: var(--thorg-editor-border-radius);
+  background-color: var(--thorg-editor-transclusion-background);
+  margin: var(--thorg-editor-spacing-md) 0;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+ * Toggle Button Styles
+ * ========================================================================== */
+
+.mermaidDiagramToggle {
+  position: absolute;
+  top: var(--thorg-editor-spacing-xs);
+  right: var(--thorg-editor-spacing-xs);
+  z-index: 10;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: var(--thorg-editor-border-width) solid var(--thorg-editor-transclusion-border);
+  border-radius: var(--thorg-editor-border-radius);
+  background-color: var(--thorg-editor-transclusion-header-background);
+  color: var(--thorg-editor-text-color);
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--thorg-editor-transition-duration),
+              border-color var(--thorg-editor-transition-duration);
+}
+
+.mermaidDiagramToggle:hover {
+  background-color: var(--thorg-editor-background);
+  border-color: var(--thorg-editor-link-color);
+}
+
+.mermaidDiagramToggle:focus {
+  outline: 2px solid var(--thorg-editor-link-color);
+  outline-offset: 1px;
+}
+
+/* ==========================================================================
+ * Content Area Styles
+ * ========================================================================== */
+
+.mermaidDiagramContent {
+  padding: var(--thorg-editor-spacing-md);
+  min-height: 80px;
+}
+
+/* SVG container - center the diagram */
+.mermaidDiagramSvg {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.mermaidDiagramSvg svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ==========================================================================
+ * State-Based Styles
+ * ========================================================================== */
+
+/**
+ * Loading state - while diagram is being rendered.
+ */
+.mermaidDiagramLoading {
+  color: var(--thorg-editor-loading-color);
+  font-style: italic;
+  text-align: center;
+  padding: var(--thorg-editor-spacing-md);
+}
+
+/**
+ * Rendered state - diagram displayed successfully.
+ * Default appearance - inherits base styles.
+ */
+.mermaidDiagram.rendered {
+  /* Default appearance */
+}
+
+/**
+ * Error state - diagram rendering failed.
+ */
+.mermaidDiagram.error {
+  border-color: var(--thorg-editor-error-color);
+}
+
+.mermaidDiagramError {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--thorg-editor-spacing-sm);
+  color: var(--thorg-editor-error-color);
+  background-color: var(--thorg-editor-error-background);
+  padding: var(--thorg-editor-spacing-md);
+  border-radius: var(--thorg-editor-border-radius);
+}
+
+.mermaidDiagramErrorIcon {
+  font-size: 1.2em;
+  flex-shrink: 0;
+}
+
+.mermaidDiagramErrorMessage {
+  font-family: monospace;
+  font-size: var(--thorg-editor-font-size-small);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ==========================================================================
+ * Code Editor Mode Styles
+ * ========================================================================== */
+
+.mermaidDiagramCodeEditor {
+  display: flex;
+  flex-direction: row;
+  gap: var(--thorg-editor-spacing-sm);
+  padding: var(--thorg-editor-spacing-sm);
+  min-height: 200px;
+}
+
+.mermaidDiagramTextarea {
+  flex: 1;
+  min-width: 0;
+  padding: var(--thorg-editor-spacing-sm);
+  border: var(--thorg-editor-border-width) solid var(--thorg-editor-transclusion-border);
+  border-radius: var(--thorg-editor-border-radius);
+  background-color: var(--thorg-editor-background);
+  color: var(--thorg-editor-text-color);
+  font-family: monospace;
+  font-size: 14px;
+  line-height: 1.4;
+
+  /* Auto-expand to fit content (Chrome 123+, VSCode uses Chromium) */
+  field-sizing: content;
+
+  /* Minimum height floor */
+  min-height: 180px;
+}
+
+.mermaidDiagramTextarea:focus {
+  outline: none;
+  border-color: var(--thorg-editor-link-color);
+}
+
+.mermaidDiagramTextarea::placeholder {
+  color: var(--thorg-editor-loading-color);
+}
+
+/* Preview pane in code mode */
+.mermaidDiagramCodePreview {
+  flex: 1;
+  min-width: 0;
+  padding: var(--thorg-editor-spacing-sm);
+  border: var(--thorg-editor-border-width) dashed var(--thorg-editor-transclusion-border);
+  border-radius: var(--thorg-editor-border-radius);
+  background-color: var(--thorg-editor-transclusion-header-background);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* SVG wrapper fills preview container */
+.mermaidDiagramCodePreview .mermaidDiagramSvg {
+  max-width: 100%;
+  max-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* SVG scales to fit available space */
+.mermaidDiagramCodePreview .mermaidDiagramSvg svg {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* ==========================================================================
+ * Static Placeholder Styles (when NodeView not loaded)
+ * ========================================================================== */
+
+.mermaidDiagramPlaceholder {
+  color: var(--thorg-editor-text-secondary);
+  font-family: monospace;
+  font-size: var(--thorg-editor-font-size-small);
+  padding: var(--thorg-editor-spacing-sm);
+  background-color: var(--thorg-editor-transclusion-header-background);
+  border-radius: var(--thorg-editor-border-radius);
+  white-space: pre-wrap;
+  margin: 0;
+}

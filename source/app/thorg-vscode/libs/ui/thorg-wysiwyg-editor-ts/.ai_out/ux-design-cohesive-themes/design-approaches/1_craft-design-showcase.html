@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thorg WYSIWYG - Craft Design Direction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+// =============================================================================
+// ThemeProperties Structure (copied from thorg-core-data-only-ts)
+// =============================================================================
+// This is a standalone copy for the design showcase.
+// In production, import from '@thorg/core-data-only'.
+
+/**
+ * Craft Design Theme Implementation
+ *
+ * Philosophy: Artisanal Typography - The editor is a digital book
+ * Inspired by: Typora, LaTeX documents, beautifully typeset books
+ */
+const craftTheme = {
+  // =========================================================================
+  // Core Theme
+  // =========================================================================
+  core: {
+    backgroundColor: '#1a1b1e',
+    textColor: '#d8dce3',
+    textOpacity: {
+      secondary: '0.7',
+      tertiary: '0.5',
+    },
+    highlightBackgroundColor: 'rgba(107, 140, 206, 0.08)',
+    highlightTextColor: '#f0f2f5',
+    borderColor: '#3d4048',
+    backgrounds: {
+      page: '#1a1b1e',
+      surface: '#222428',
+      elevated: '#222428',
+      code: '#1e1f23',
+    },
+    borders: {
+      muted: '#2d2f35',    // hairline
+      default: '#3d4048',  // rule
+      emphasis: '#4a4d55', // ornament
+    },
+  },
+
+  // =========================================================================
+  // Typography Theme
+  // =========================================================================
+  typography: {
+    fontFamily: '"Charter", "Georgia", "Cambria", "Times New Roman", serif',
+    fontFamilies: {
+      prose: '"Charter", "Georgia", "Cambria", "Times New Roman", serif',
+      heading: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+      mono: '"JetBrains Mono", "Fira Code", "Source Code Pro", "Consolas", monospace',
+    },
+    fontSize: {
+      small: '0.875rem',
+      medium: '1rem',
+      large: '1.125rem',
+    },
+    headingFontSize: {
+      h1: '2rem',
+      h2: '1.602rem',
+      h3: '1.414rem',
+      h4: '1.266rem',
+      h5: '1.125rem',
+      h6: '1rem',
+    },
+    fontWeight: {
+      medium: '500',
+      bold: '600',
+    },
+    lineHeightBase: '1.75',
+    lineHeights: {
+      tight: '1.3',
+      normal: '1.75',
+      relaxed: '1.9',
+    },
+  },
+
+  // =========================================================================
+  // State Theme
+  // =========================================================================
+  state: {
+    errorColor: '#cf6679',
+    errorBackground: 'rgba(207, 102, 121, 0.1)',
+    warningColor: '#c9a962',
+    warningBackground: 'rgba(201, 169, 98, 0.1)',
+    loadingColor: '#5a5d66',
+    // successColor and successBackground not used in Craft
+  },
+
+  // =========================================================================
+  // Input Theme
+  // =========================================================================
+  input: {
+    backgroundColor: '#222428',
+    textColor: '#d8dce3',
+    placeholderColor: '#6b7280',
+    borderColor: '#3d4048',
+    listItemHoverBackgroundColor: 'rgba(107, 140, 206, 0.08)',
+    resultsListMaxHeight: '300px',
+  },
+
+  // =========================================================================
+  // Spacing Theme
+  // =========================================================================
+  spacing: {
+    small: '0.5rem',
+    medium: '1rem',
+    large: '1.5rem',
+    xLarge: '2rem',
+  },
+
+  // =========================================================================
+  // Error Theme (legacy)
+  // =========================================================================
+  error: {
+    color: '#cf6679',
+    borderColor: '#cf6679',
+  },
+
+  // =========================================================================
+  // Transitions Theme
+  // =========================================================================
+  transitions: {
+    durationShort: '200ms',
+    timingFunctionDefault: 'ease',
+  },
+
+  // =========================================================================
+  // Borders Theme
+  // =========================================================================
+  borders: {
+    widthDefault: '1px',
+    radiusDefault: '3px',
+  },
+
+  // =========================================================================
+  // Minimap Theme (placeholder - not used in editor showcase)
+  // =========================================================================
+  minimap: {
+    background: '#15161a',
+    slider: {
+      background: 'rgba(107, 140, 206, 0.2)',
+      hoverBackground: 'rgba(107, 140, 206, 0.3)',
+    },
+    foregroundOpacity: '0.7',
+  },
+
+  // =========================================================================
+  // Edge Theme (placeholder - not used in editor showcase)
+  // =========================================================================
+  edge: {
+    stroke: {
+      default: '#6b8cce',
+      emphasis: '#b8a07a',
+      faded: '#3d4048',
+    },
+    pattern: {
+      primary: '#6b8cce',
+      secondary: '#b8a07a',
+    },
+    decorationShadow: 'rgba(0, 0, 0, 0.3)',
+  },
+
+  // =========================================================================
+  // Editor Theme
+  // =========================================================================
+  editor: {
+    background: '#1a1b1e',
+    surfaceDark: '#15161a',
+    text: {
+      color: '#d8dce3',
+      secondary: '#9ca3af',
+      muted: '#6b7280',
+    },
+    heading: {
+      bright: '#f0f2f5',
+      secondary: '#d8dce3',
+    },
+    link: {
+      color: '#6b8cce',
+      hoverColor: '#8ba3db',
+    },
+    wikiLink: {
+      color: '#6b8cce',
+      hoverColor: '#8ba3db',
+      backgroundColor: 'transparent',
+      hoverBackgroundColor: 'transparent',
+      brokenColor: '#cf6679',
+    },
+    state: {
+      loadingColor: '#5a5d66',
+      errorColor: '#cf6679',
+      errorBackground: 'rgba(207, 102, 121, 0.1)',
+      warningColor: '#c9a962',
+      warningBackground: 'rgba(201, 169, 98, 0.1)',
+    },
+    transclusion: {
+      borderColor: '#3d4048',
+      backgroundColor: 'transparent',
+      headerBackground: 'transparent',
+      cardBackground: 'transparent',
+      accent: {
+        primary: '#3d4048',   // Level 1 - rule
+        secondary: '#4a4d55', // Level 2 - ornament
+        tertiary: '#2d2f35',  // Level 3+ - hairline
+      },
+    },
+    table: {
+      controlColor: '#6b7280',
+      controlHoverColor: '#9ca3af',
+      controlSize: '24px',
+      controlBtnSize: '20px',
+      controlBorderRadius: '3px',
+      marginRight: '0',
+      borderRadius: '0',
+      outerBorderWidth: '0',
+      outerBorderColor: 'transparent',
+      borderColor: '#3d4048',
+      cellBorderColor: '#2d2f35',
+      headerBackground: 'transparent',
+      headerColor: '#f0f2f5',
+      headerWeight: '600',
+      cellColor: '#d8dce3',
+      cellPaddingVertical: '0.6em',
+      cellPaddingHorizontal: '1.5em',
+      rowHoverBackground: 'rgba(107, 140, 206, 0.08)',
+      fontSize: '0.875rem',
+    },
+    blockquote: {
+      borderColor: '#3d4048',
+      backgroundColor: 'transparent',
+      textColor: '#9ca3af',
+    },
+    code: {
+      background: '#1e1f23',
+      textColor: '#d8dce3',
+      borderColor: '#2d2f35',
+    },
+    mark: {
+      backgroundColor: 'rgba(184, 160, 122, 0.15)',
+      textColor: '#f0f2f5',
+    },
+    typography: {
+      fontFamily: '"Charter", "Georgia", "Cambria", "Times New Roman", serif',
+      fontSizeSmall: '0.875rem',
+    },
+    spacing: {
+      xs: '0.25rem',
+      sm: '0.5rem',
+      md: '1rem',
+      contentPadding: '1.5rem',
+    },
+    borders: {
+      radius: '3px',
+      width: '1px',
+    },
+    transitions: {
+      duration: '200ms',
+    },
+  },
+
+  // =========================================================================
+  // Design Extensions (Craft-specific)
+  // =========================================================================
+  designExtensions: {
+    reference: {
+      color: '#b8a07a',
+      hoverColor: '#d4bc96',
+      mutedBackground: 'rgba(184, 160, 122, 0.15)',
+    },
+    accent: {
+      primary: '#6b8cce',
+      hover: '#8ba3db',
+      muted: '#3d4a66',
+      faint: 'rgba(107, 140, 206, 0.08)',
+    },
+    letterSpacing: {
+      tight: '-0.02em',
+      normal: '0',
+      wide: '0.05em',
+    },
+  },
+};
+
+/**
+ * Apply theme to CSS custom properties.
+ *
+ * ## Approach: JS Owns All Theme Values
+ *
+ * Required properties: ALWAYS set (theme guarantees they exist)
+ * Optional properties: ONLY set if present (no pollution)
+ *
+ * CSS uses fallbacks for optional properties:
+ *   var(--optional-prop, var(--fallback)) or var(--optional-prop, none)
+ *
+ * This keeps themes clean - Craft doesn't set glow variables,
+ * Terminal doesn't set reference colors, etc.
+ */
+function applyTheme(theme) {
+  const root = document.documentElement;
+
+  // ==========================================================================
+  // REQUIRED PROPERTIES - Always set, theme guarantees these exist
+  // ==========================================================================
+
+  // Core
+  root.style.setProperty('--theme-bg-page', theme.core.backgrounds.page);
+  root.style.setProperty('--theme-bg-surface', theme.core.backgrounds.surface);
+  root.style.setProperty('--theme-bg-elevated', theme.core.backgrounds.elevated);
+  root.style.setProperty('--theme-bg-code', theme.core.backgrounds.code);
+  root.style.setProperty('--theme-text-color', theme.core.textColor);
+  root.style.setProperty('--theme-highlight-bg', theme.core.highlightBackgroundColor);
+  root.style.setProperty('--theme-border-muted', theme.core.borders.muted);
+  root.style.setProperty('--theme-border-default', theme.core.borders.default);
+  root.style.setProperty('--theme-border-emphasis', theme.core.borders.emphasis);
+
+  // Typography
+  root.style.setProperty('--theme-font-prose', theme.typography.fontFamilies.prose);
+  root.style.setProperty('--theme-font-heading', theme.typography.fontFamilies.heading);
+  root.style.setProperty('--theme-font-mono', theme.typography.fontFamilies.mono);
+  root.style.setProperty('--theme-font-size-sm', theme.typography.fontSize.small);
+  root.style.setProperty('--theme-font-size-base', theme.typography.fontSize.medium);
+  root.style.setProperty('--theme-font-size-lg', theme.typography.fontSize.large);
+  root.style.setProperty('--theme-font-h1', theme.typography.headingFontSize.h1);
+  root.style.setProperty('--theme-font-h2', theme.typography.headingFontSize.h2);
+  root.style.setProperty('--theme-font-h3', theme.typography.headingFontSize.h3);
+  root.style.setProperty('--theme-font-h4', theme.typography.headingFontSize.h4);
+  root.style.setProperty('--theme-font-h5', theme.typography.headingFontSize.h5);
+  root.style.setProperty('--theme-font-h6', theme.typography.headingFontSize.h6);
+  root.style.setProperty('--theme-leading-tight', theme.typography.lineHeights.tight);
+  root.style.setProperty('--theme-leading-normal', theme.typography.lineHeights.normal);
+  root.style.setProperty('--theme-leading-relaxed', theme.typography.lineHeights.relaxed);
+  root.style.setProperty('--theme-font-weight-medium', theme.typography.fontWeight.medium);
+  root.style.setProperty('--theme-font-weight-bold', theme.typography.fontWeight.bold);
+
+  // State
+  root.style.setProperty('--theme-state-error', theme.state.errorColor);
+  root.style.setProperty('--theme-state-error-bg', theme.state.errorBackground);
+  root.style.setProperty('--theme-state-warning', theme.state.warningColor);
+  root.style.setProperty('--theme-state-warning-bg', theme.state.warningBackground);
+  root.style.setProperty('--theme-state-loading', theme.state.loadingColor);
+
+  // Editor text
+  root.style.setProperty('--theme-text-body', theme.editor.text.color);
+  root.style.setProperty('--theme-text-heading', theme.editor.heading.bright);
+  root.style.setProperty('--theme-text-secondary', theme.editor.text.secondary);
+  root.style.setProperty('--theme-text-muted', theme.editor.text.muted);
+
+  // Editor wiki links
+  root.style.setProperty('--theme-wikilink-color', theme.editor.wikiLink.color);
+  root.style.setProperty('--theme-wikilink-hover', theme.editor.wikiLink.hoverColor);
+  root.style.setProperty('--theme-wikilink-broken', theme.editor.wikiLink.brokenColor);
+
+  // Editor blockquote
+  root.style.setProperty('--theme-blockquote-border', theme.editor.blockquote.borderColor);
+  root.style.setProperty('--theme-blockquote-text', theme.editor.blockquote.textColor);
+
+  // Editor code
+  root.style.setProperty('--theme-code-bg', theme.editor.code.background);
+  root.style.setProperty('--theme-code-border', theme.editor.code.borderColor);
+
+  // Editor mark
+  root.style.setProperty('--theme-mark-bg', theme.editor.mark.backgroundColor);
+  root.style.setProperty('--theme-mark-text', theme.editor.mark.textColor);
+
+  // Editor table
+  root.style.setProperty('--theme-table-header-bg', theme.editor.table.headerBackground);
+  root.style.setProperty('--theme-table-header-color', theme.editor.table.headerColor);
+  root.style.setProperty('--theme-table-cell-color', theme.editor.table.cellColor);
+  root.style.setProperty('--theme-table-hover-bg', theme.editor.table.rowHoverBackground);
+  root.style.setProperty('--theme-table-border', theme.editor.table.borderColor);
+  root.style.setProperty('--theme-table-cell-border', theme.editor.table.cellBorderColor);
+
+  // Editor transclusion
+  root.style.setProperty('--theme-transclusion-border-1', theme.editor.transclusion.accent.primary);
+  root.style.setProperty('--theme-transclusion-border-2', theme.editor.transclusion.accent.secondary);
+  root.style.setProperty('--theme-transclusion-border-3', theme.editor.transclusion.accent.tertiary);
+
+  // Transitions
+  root.style.setProperty('--theme-transition', `${theme.transitions.durationShort} ${theme.transitions.timingFunctionDefault}`);
+
+  // ==========================================================================
+  // OPTIONAL PROPERTIES - Only set if design uses them (no pollution)
+  // CSS must use fallbacks: var(--optional, var(--fallback)) or var(--optional, none)
+  // ==========================================================================
+
+  // Design extensions (Craft-specific - other designs may use different extensions)
+  if (theme.designExtensions) {
+    if (theme.designExtensions.reference) {
+      root.style.setProperty('--theme-reference-color', theme.designExtensions.reference.color);
+      root.style.setProperty('--theme-reference-hover', theme.designExtensions.reference.hoverColor);
+      root.style.setProperty('--theme-reference-muted', theme.designExtensions.reference.mutedBackground);
+    }
+    if (theme.designExtensions.accent) {
+      root.style.setProperty('--theme-accent-primary', theme.designExtensions.accent.primary);
+      root.style.setProperty('--theme-accent-hover', theme.designExtensions.accent.hover);
+      root.style.setProperty('--theme-accent-muted', theme.designExtensions.accent.muted);
+      root.style.setProperty('--theme-accent-faint', theme.designExtensions.accent.faint);
+    }
+    if (theme.designExtensions.letterSpacing) {
+      root.style.setProperty('--theme-tracking-tight', theme.designExtensions.letterSpacing.tight);
+      root.style.setProperty('--theme-tracking-normal', theme.designExtensions.letterSpacing.normal);
+      root.style.setProperty('--theme-tracking-wide', theme.designExtensions.letterSpacing.wide);
+    }
+  }
+}
+
+// Apply theme on load
+document.addEventListener('DOMContentLoaded', () => applyTheme(craftTheme));
+  </script>
+
+  <style>
+/* ==========================================================================
+ * CRAFT DESIGN SYSTEM
+ * Philosophy: Artisanal Typography - The editor is a digital book
+ * Inspired by: Typora, LaTeX documents, beautifully typeset books
+ *
+ * This CSS uses CSS custom properties populated from ThemeProperties.
+ * ========================================================================== */
+
+/* ==========================================================================
+ * CSS CUSTOM PROPERTIES (populated from ThemeProperties via JS)
+ *
+ * Required properties: JS always sets these, CSS uses var(--prop) directly.
+ * Optional properties: JS only sets if present, CSS should use fallbacks:
+ *   - var(--optional, var(--fallback))   → Falls back to another variable
+ *   - var(--optional, none)              → Falls back to "off" state
+ *   - var(--optional, transparent)       → Falls back to invisible
+ *
+ * Note: Craft design DOES set all optional properties below (reference, accent,
+ * letterSpacing). Other designs may not - their CSS would need fallbacks.
+ * ========================================================================== */
+
+:root {
+  /* These are initial values; JS will override them from craftTheme */
+  --theme-bg-page: #1a1b1e;
+  --theme-bg-surface: #222428;
+  --theme-bg-elevated: #222428;
+  --theme-bg-code: #1e1f23;
+
+  --theme-text-body: #d8dce3;
+  --theme-text-heading: #f0f2f5;
+  --theme-text-secondary: #9ca3af;
+  --theme-text-muted: #6b7280;
+
+  --theme-border-muted: #2d2f35;
+  --theme-border-default: #3d4048;
+  --theme-border-emphasis: #4a4d55;
+
+  --theme-font-prose: "Charter", "Georgia", "Cambria", "Times New Roman", serif;
+  --theme-font-heading: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --theme-font-mono: "JetBrains Mono", "Fira Code", "Source Code Pro", "Consolas", monospace;
+
+  --theme-font-size-base: 1rem;
+  --theme-font-size-sm: 0.875rem;
+  --theme-font-size-xs: 0.75rem;
+  --theme-font-h1: 2rem;
+  --theme-font-h2: 1.602rem;
+  --theme-font-h3: 1.414rem;
+  --theme-font-h4: 1.266rem;
+  --theme-font-h5: 1.125rem;
+  --theme-font-h6: 1rem;
+  --theme-font-small-caps: 0.875rem;
+
+  --theme-leading-tight: 1.3;
+  --theme-leading-normal: 1.75;
+  --theme-leading-relaxed: 1.9;
+
+  --theme-tracking-tight: -0.02em;
+  --theme-tracking-normal: 0;
+  --theme-tracking-wide: 0.05em;
+
+  --theme-font-weight-medium: 500;
+  --theme-font-weight-bold: 600;
+
+  --theme-wikilink-color: #6b8cce;
+  --theme-wikilink-hover: #8ba3db;
+  --theme-wikilink-broken: #cf6679;
+
+  --theme-accent-primary: #6b8cce;
+  --theme-accent-hover: #8ba3db;
+  --theme-accent-muted: #3d4a66;
+  --theme-accent-faint: rgba(107, 140, 206, 0.08);
+
+  --theme-reference-color: #b8a07a;
+  --theme-reference-hover: #d4bc96;
+  --theme-reference-muted: rgba(184, 160, 122, 0.15);
+
+  --theme-state-error: #cf6679;
+  --theme-state-error-bg: rgba(207, 102, 121, 0.1);
+  --theme-state-warning: #c9a962;
+  --theme-state-warning-bg: rgba(201, 169, 98, 0.1);
+  --theme-state-loading: #5a5d66;
+
+  --theme-transition: 200ms ease;
+
+  --theme-highlight-bg: rgba(107, 140, 206, 0.08);
+}
+
+/* ==========================================================================
+ * RESET & BASE
+ * ========================================================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--theme-font-prose);
+  font-size: var(--theme-font-size-base);
+  line-height: var(--theme-leading-normal);
+  background-color: var(--theme-bg-page);
+  color: var(--theme-text-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ==========================================================================
+ * SHOWCASE CONTAINER (Page Layout - Book-like margins)
+ * ========================================================================== */
+
+.showcase-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 3rem 2rem;
+}
+
+.showcase-header {
+  text-align: center;
+  margin-bottom: 3rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--theme-border-default);
+}
+
+.showcase-header h1 {
+  font-family: var(--theme-font-heading);
+  font-size: 2.25rem;
+  font-weight: 700;
+  color: var(--theme-text-heading);
+  letter-spacing: var(--theme-tracking-tight);
+  margin: 0 0 0.5rem 0;
+  line-height: var(--theme-leading-tight);
+}
+
+.showcase-header .subtitle {
+  font-family: var(--theme-font-prose);
+  color: var(--theme-text-secondary);
+  margin: 0;
+  font-size: 1.125rem;
+  font-style: italic;
+}
+
+.showcase-header .design-philosophy {
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--theme-bg-elevated);
+  border-left: 3px solid var(--theme-reference-color);
+  text-align: left;
+  font-size: var(--theme-font-size-sm);
+  color: var(--theme-text-secondary);
+  line-height: var(--theme-leading-normal);
+}
+
+.showcase-header .design-philosophy strong {
+  font-family: var(--theme-font-heading);
+  font-variant: small-caps;
+  letter-spacing: var(--theme-tracking-wide);
+  color: var(--theme-reference-color);
+}
+
+/* Navigation - Table of Contents style */
+.showcase-nav {
+  background: var(--theme-bg-elevated);
+  border: 1px solid var(--theme-border-muted);
+  padding: 1.5rem 2rem;
+  margin-bottom: 3rem;
+}
+
+.showcase-nav h2 {
+  font-family: var(--theme-font-heading);
+  font-size: var(--theme-font-size-sm);
+  font-variant: small-caps;
+  letter-spacing: var(--theme-tracking-wide);
+  color: var(--theme-reference-color);
+  margin: 0 0 1rem 0;
+  font-weight: 600;
+}
+
+.showcase-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.showcase-nav a {
+  font-family: var(--theme-font-heading);
+  color: var(--theme-text-secondary);
+  text-decoration: none;
+  font-size: var(--theme-font-size-sm);
+  padding: 0.25rem 0;
+  transition: color var(--theme-transition);
+}
+
+.showcase-nav a:hover {
+  color: var(--theme-accent-hover);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+/* Sections */
+.showcase-section {
+  margin-bottom: 4rem;
+}
+
+.showcase-section-title {
+  font-family: var(--theme-font-heading);
+  font-size: var(--theme-font-h2);
+  font-weight: 600;
+  color: var(--theme-text-heading);
+  margin: 0 0 1.5rem 0;
+  padding-bottom: 0.5em;
+  border-bottom: 1px solid var(--theme-border-default);
+  line-height: var(--theme-leading-tight);
+}
+
+.showcase-subsection {
+  margin-bottom: 2.5rem;
+}
+
+.showcase-subsection-title {
+  font-family: var(--theme-font-heading);
+  font-size: var(--theme-font-h4);
+  font-weight: 600;
+  color: var(--theme-text-secondary);
+  margin: 0 0 1rem 0;
+}
+
+.showcase-example {
+  background: var(--theme-bg-elevated);
+  border: 1px solid var(--theme-border-muted);
+  padding: 1.5rem 2rem;
+  margin-bottom: 1rem;
+}
+
+.showcase-example-label {
+  font-family: var(--theme-font-heading);
+  font-size: var(--theme-font-size-xs);
+  font-variant: small-caps;
+  letter-spacing: var(--theme-tracking-wide);
+  color: var(--theme-text-muted);
+  margin-bottom: 1rem;
+}
+
+.showcase-row {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.showcase-item {
+  flex: 1;
+  min-width: 180px;
+}
+
+.showcase-item-label {
+  font-family: var(--theme-font-heading);
+  font-size: var(--theme-font-size-xs);
+  color: var(--theme-text-muted);
+  margin-bottom: 0.5rem;
+}
+
+/* ==========================================================================
+ * EDITOR PREVIEW CONTAINER
+ * ========================================================================== */
+
+.editor-preview {
+  background: var(--theme-bg-page);
+  padding: 1.5rem;
+  color: var(--theme-text-body);
+}
+
+/* ==========================================================================
+ * TYPOGRAPHY - Classical Typographic Hierarchy
+ * Using ThemeProperties: typography.headingFontSize, typography.lineHeights
+ * ========================================================================== */
+
+.editor-preview h1 {
+  font-family: var(--theme-font-heading);
+  font-size: var(--theme-font-h1);
+  font-weight: 600;
+  color: var(--theme-text-heading);
+  letter-spacing: var(--theme-tracking-tight);
+  line-height: var(--theme-leading-tight);
+  margin: 2.5em 0 0.75em;
+}
+
+.editor-preview h2 {
+  font-family: var(--theme-font-heading);
+  font-size: var(--theme-font-h2);
+  font-weight: 600;
+  color: var(--theme-text-heading);
+  margin: 2em 0 0.6em;
+  line-height: var(--theme-leading-tight);
+}
+
+.editor-preview h3 {
+  font-family: var(--theme-font-heading);
+  font-size: var(--theme-font-h3);
+  font-weight: 600;
+  color: var(--theme-text-heading);
+  margin: 1.75em 0 0.5em;
+  line-height: var(--theme-leading-tight);
+}
+
+.editor-preview h4 {
+  font-family: var(--theme-font-heading);
+  font-size: var(--theme-font-h4);
+  font-weight: 600;
+  color: var(--theme-text-body);
+  margin: 1.5em 0 0.4em;
+  line-height: var(--theme-leading-tight);
+}
+
+.editor-preview h5 {
+  font-family: var(--theme-font-heading);
+  font-size: var(--theme-font-h5);
+  font-weight: 600;
+  color: var(--theme-text-body);
+  margin: 1.5em 0 0.4em;
+  line-height: var(--theme-leading-tight);
+}
+
+.editor-preview h6 {
+  font-family: var(--theme-font-heading);
+  font-size: var(--theme-font-h6);
+  font-weight: 600;
+  color: var(--theme-text-body);
+  margin: 1.5em 0 0.4em;
+  line-height: var(--theme-leading-tight);
+}
+
+.editor-preview > :is(h1, h2, h3, h4, h5, h6):first-child {
+  margin-top: 0;
+}
+
+.editor-preview p {
+  font-family: var(--theme-font-prose);
+  font-size: var(--theme-font-size-base);
+  line-height: var(--theme-leading-normal);
+  color: var(--theme-text-body);
+  margin: 0 0 1em;
+}
+
+/* Optional: first-line indent for subsequent paragraphs (book style) */
+.editor-preview p + p {
+  text-indent: 1.5em;
+  margin-top: -0.25em;
+}
+
+.editor-preview strong {
+  font-weight: 600;
+  color: var(--theme-text-heading);
+}
+
+.editor-preview em {
+  font-style: italic;
+}
+
+/* ==========================================================================
+ * WIKI LINKS - Small Caps, Scholarly References
+ * Using ThemeProperties: editor.wikiLink, state.errorColor, state.loadingColor
+ * ========================================================================== */
+
+.wikiLink {
+  font-family: var(--theme-font-heading);
+  font-size: var(--theme-font-small-caps);
+  font-variant: small-caps;
+  letter-spacing: var(--theme-tracking-wide);
+  color: var(--theme-wikilink-color);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--theme-transition), text-decoration-color var(--theme-transition);
+}
+
+.wikiLink:hover {
+  color: var(--theme-wikilink-hover);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--theme-accent-muted);
+}
+
+/* Loading state */
+.wikiLink.loading {
+  font-variant: normal;
+  text-transform: none;
+  color: var(--theme-state-loading);
+  animation: craft-pulse 2s ease-in-out infinite;
+}
+
+@keyframes craft-pulse {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 0.4; }
+}
+
+/* Resolved state (default) - base styles apply */
+.wikiLink.resolved {
+  /* Base styles */
+}
+
+/* Broken state - note does not exist */
+.wikiLink.broken {
+  color: var(--theme-state-error);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+/* Error state - resolution failed */
+.wikiLink.error {
+  color: var(--theme-state-error);
+  background: var(--theme-state-error-bg);
+  padding: 0 4px;
+  border-radius: 2px;
+}
+
+/* Footnote-style reference numbers (alternative style) */
+.wikiLink.footnote-style {
+  font-variant: normal;
+  font-size: var(--theme-font-size-xs);
+  vertical-align: super;
+  color: var(--theme-accent-primary);
+}
+
+.wikiLink.footnote-style::before {
+  content: "[";
+}
+
+.wikiLink.footnote-style::after {
+  content: "]";
+}
+
+/* ==========================================================================
+ * TRANSCLUSIONS - Block Quote Style with Ornamental Rules
+ * Using ThemeProperties: editor.transclusion, designExtensions.reference
+ * ========================================================================== */
+
+.standardTransclusion {
+  position: relative;
+  margin: 1.5em 0;
+  padding: 1em 0 1em 1.5em;
+  border-left: 1px solid var(--theme-transclusion-border-1);
+}
+
+/* Terminal marks on border - ornamental */
+.standardTransclusion::before,
+.standardTransclusion::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  background: var(--theme-bg-page);
+  border: 1px solid var(--theme-transclusion-border-1);
+  transform: rotate(45deg);
+}
+
+.standardTransclusion::before {
+  top: -4px;
+}
+
+.standardTransclusion::after {
+  bottom: -4px;
+}
+
+/* Nesting levels - progressive indentation */
+.standardTransclusion.level-2 {
+  margin-left: 1.5em;
+  border-left-color: var(--theme-transclusion-border-2);
+}
+
+.standardTransclusion.level-2::before,
+.standardTransclusion.level-2::after {
+  border-color: var(--theme-transclusion-border-2);
+}
+
+.standardTransclusion.level-3 {
+  margin-left: 1.5em;
+  border-left-color: var(--theme-transclusion-border-3);
+}
+
+.standardTransclusion.level-3::before,
+.standardTransclusion.level-3::after {
+  border-color: var(--theme-transclusion-border-3);
+}
+
+/* Header: Source attribution */
+.standardTransclusionHeader {
+  margin-bottom: 0.75em;
+}
+
+.standardTransclusionSourcePill {
+  font-family: var(--theme-font-heading);
+  font-size: var(--theme-font-size-xs);
+  font-variant: small-caps;
+  letter-spacing: var(--theme-tracking-wide);
+  color: var(--theme-reference-color);
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: color var(--theme-transition);
+}
+
+.standardTransclusionSourcePill::before {
+  content: "source: ";
+  color: var(--theme-text-muted);
+}
+
+.standardTransclusionSourcePill:hover {
+  color: var(--theme-reference-hover);
+}
+
+/* Content area */
+.standardTransclusionContent {
+  font-family: var(--theme-font-prose);
+  color: var(--theme-text-secondary);
+  font-size: var(--theme-font-size-base);
+  line-height: var(--theme-leading-normal);
+}
+
+.standardTransclusionContent p:first-child {
+  margin-top: 0;
+}
+
+.standardTransclusionContent p:last-child {
+  margin-bottom: 0;
+}
+
+/* Nested transclusions */
+.standardTransclusionContent .standardTransclusion {
+  margin: 1em 0;
+}
+
+/* Loading state */
+.standardTransclusion.loading {
+  border-left-style: dashed;
+}
+
+.standardTransclusion.loading::before,
+.standardTransclusion.loading::after {
+  border-style: dashed;
+}
+
+.standardTransclusion.loading .standardTransclusionContent {
+  color: var(--theme-text-muted);
+  font-style: italic;
+}
+
+.standardTransclusion.loading .standardTransclusionContent::after {
+  content: "...";
+  animation: craft-ellipsis 1.5s steps(3, end) infinite;
+}
+
+@keyframes craft-ellipsis {
+  0% { content: ""; }
+  33% { content: "."; }
+  66% { content: ".."; }
+  100% { content: "..."; }
+}
+
+/* Error/Not Found states */
+.standardTransclusion.error,
+.standardTransclusion.notFound {
+  border-left-color: var(--theme-state-error);
+}
+
+.standardTransclusion.error::before,
+.standardTransclusion.error::after,
+.standardTransclusion.notFound::before,
+.standardTransclusion.notFound::after {
+  border-color: var(--theme-state-error);
+}
+
+.standardTransclusionNotFound,
+.standardTransclusionError {
+  font-family: var(--theme-font-heading);
+  font-size: var(--theme-font-size-sm);
+  font-style: italic;
+  color: var(--theme-state-error);
+}
+
+/* Loop detected - uses warning state from ThemeProperties */
+.standardTransclusionLoopMessage {
+  font-family: var(--theme-font-heading);
+  font-size: var(--theme-font-size-sm);
+  font-style: italic;
+  color: var(--theme-state-warning);
+}
+
+.standardTransclusionLoopMessage::before {
+  content: "circular reference -- ";
+  font-variant: small-caps;
+  letter-spacing: var(--theme-tracking-wide);
+  font-style: normal;
+}
+
+/* ==========================================================================
+ * TABLES - Scholarly Data Presentation
+ * Using ThemeProperties: editor.table
+ * ========================================================================== */
+
+.editor-preview table {
+  border-collapse: collapse;
+  width: auto;
+  margin: 2em 0;
+  font-family: var(--theme-font-heading);
+  font-size: var(--theme-font-size-sm);
+}
+
+.editor-preview caption {
+  font-family: var(--theme-font-prose);
+  font-size: var(--theme-font-size-sm);
+  font-style: italic;
+  color: var(--theme-text-secondary);
+  margin-bottom: 0.75em;
+  text-align: left;
+}
+
+.editor-preview thead {
+  border-bottom: 2px solid var(--theme-table-border);
+}
+
+.editor-preview th {
+  font-weight: 600;
+  color: var(--theme-table-header-color);
+  text-align: left;
+  padding: 0.5em 1.5em 0.5em 0;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.editor-preview td {
+  color: var(--theme-table-cell-color);
+  padding: 0.6em 1.5em 0.6em 0;
+  vertical-align: top;
+  border-bottom: 1px solid var(--theme-table-cell-border);
+}
+
+.editor-preview tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Subtle hover */
+.editor-preview tbody tr:hover td {
+  background: var(--theme-table-hover-bg);
+}
+
+/* Table notes (footnotes below table) */
+.table-notes {
+  font-family: var(--theme-font-prose);
+  font-size: var(--theme-font-size-xs);
+  color: var(--theme-text-muted);
+  margin-top: 0.5em;
+  padding-top: 0.5em;
+  border-top: 1px solid var(--theme-border-muted);
+}
+
+/* Wiki-links in tables */
+.editor-preview td .wikiLink {
+  font-size: inherit;
+}
+
+/* Transclusion in table cell - simplified */
+.editor-preview td .standardTransclusion {
+  margin: 0.25em 0;
+  padding: 0.25em 0 0.25em 0.75em;
+}
+
+.editor-preview td .standardTransclusion::before,
+.editor-preview td .standardTransclusion::after {
+  display: none;
+}
+
+.editor-preview td .standardTransclusionHeader {
+  margin-bottom: 0.25em;
+}
+
+.editor-preview td .standardTransclusionSourcePill {
+  font-size: var(--theme-font-size-xs);
+}
+
+/* ==========================================================================
+ * BLOCKQUOTES - Borrowed Words
+ * Using ThemeProperties: editor.blockquote
+ * ========================================================================== */
+
+.editor-preview blockquote {
+  font-family: var(--theme-font-prose);
+  font-size: var(--theme-font-size-base);
+  line-height: var(--theme-leading-normal);
+  color: var(--theme-blockquote-text);
+  margin: 1.5em 0;
+  padding: 0 0 0 1.5em;
+  border-left: 3px solid var(--theme-blockquote-border);
+  font-style: italic;
+}
+
+.editor-preview blockquote p:first-child {
+  margin-top: 0;
+}
+
+.editor-preview blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* Attribution */
+.editor-preview blockquote cite {
+  display: block;
+  font-style: normal;
+  font-size: var(--theme-font-size-sm);
+  color: var(--theme-text-muted);
+  margin-top: 0.5em;
+}
+
+.editor-preview blockquote cite::before {
+  content: "-- ";
+}
+
+/* ==========================================================================
+ * CODE BLOCKS
+ * Using ThemeProperties: editor.code, typography.fontFamilies.mono
+ * ========================================================================== */
+
+/* Inline code */
+.editor-preview code:not(pre code) {
+  font-family: var(--theme-font-mono);
+  font-size: 0.9em;
+  background: var(--theme-code-bg);
+  padding: 0.1em 0.35em;
+  border-radius: 2px;
+  color: var(--theme-text-body);
+  border: 1px solid var(--theme-code-border);
+}
+
+/* Fenced code blocks */
+.editor-preview pre {
+  font-family: var(--theme-font-mono);
+  font-size: 0.875em;
+  line-height: 1.6;
+  background: var(--theme-code-bg);
+  padding: 1.25em;
+  margin: 1.5em 0;
+  border: 1px solid var(--theme-code-border);
+  border-radius: 3px;
+  overflow-x: auto;
+}
+
+.editor-preview pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--theme-text-body);
+}
+
+/* Language label - understated */
+.editor-preview pre[data-language]::before {
+  content: attr(data-language);
+  display: block;
+  font-family: var(--theme-font-heading);
+  font-size: var(--theme-font-size-xs);
+  font-variant: small-caps;
+  letter-spacing: var(--theme-tracking-wide);
+  color: var(--theme-text-muted);
+  margin-bottom: 1em;
+}
+
+/* ==========================================================================
+ * LISTS - Typographic Bullets
+ * ========================================================================== */
+
+.editor-preview ul,
+.editor-preview ol {
+  font-family: var(--theme-font-prose);
+  font-size: var(--theme-font-size-base);
+  line-height: var(--theme-leading-normal);
+  padding-left: 1.5em;
+  margin: 1em 0;
+}
+
+.editor-preview li {
+  margin: 0.25em 0;
+  color: var(--theme-text-body);
+}
+
+/* Typographic bullet for unordered lists */
+.editor-preview ul {
+  list-style-type: none;
+}
+
+.editor-preview ul > li::before {
+  content: "--";
+  color: var(--theme-text-muted);
+  display: inline-block;
+  width: 1.5em;
+  margin-left: -1.5em;
+}
+
+/* Ordered lists use oldstyle numerals if available */
+.editor-preview ol {
+  list-style-type: decimal;
+}
+
+.editor-preview ol li::marker {
+  color: var(--theme-text-muted);
+  font-variant-numeric: oldstyle-nums;
+}
+
+/* Nested lists */
+.editor-preview ul ul,
+.editor-preview ol ul,
+.editor-preview ul ol,
+.editor-preview ol ol {
+  margin: 0.25em 0;
+}
+
+/* ==========================================================================
+ * HORIZONTAL RULES
+ * ========================================================================== */
+
+.editor-preview hr {
+  border: none;
+  border-top: 1px solid var(--theme-border-default);
+  margin: 2em 0;
+}
+
+/* Ornamental horizontal rule */
+.editor-preview hr.ornamental {
+  border: none;
+  text-align: center;
+  margin: 2.5em 0;
+}
+
+.editor-preview hr.ornamental::before {
+  content: "* * *";
+  color: var(--theme-text-muted);
+  letter-spacing: 0.5em;
+}
+
+/* ==========================================================================
+ * FOCUS STATES (Accessibility)
+ * ========================================================================== */
+
+:focus-visible {
+  outline: 1px solid var(--theme-accent-primary);
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+ * HTML INLINE ELEMENTS
+ * Using ThemeProperties: editor.mark
+ * ========================================================================== */
+
+/* Highlight */
+.editor-preview mark {
+  background-color: var(--theme-mark-bg);
+  color: var(--theme-mark-text);
+  padding: 0.1em 0.3em;
+  border-radius: 2px;
+}
+
+/* Insert/Underline */
+.editor-preview ins,
+.editor-preview u {
+  text-decoration: underline;
+  text-decoration-color: var(--theme-text-muted);
+}
+
+/* Keyboard */
+.editor-preview kbd {
+  display: inline-block;
+  padding: 0.1em 0.5em;
+  font-family: var(--theme-font-mono);
+  font-size: 0.85em;
+  line-height: 1.4;
+  color: var(--theme-text-body);
+  background-color: var(--theme-bg-elevated);
+  border: 1px solid var(--theme-border-muted);
+  border-radius: 3px;
+  box-shadow: inset 0 -1px 0 var(--theme-border-emphasis);
+  vertical-align: middle;
+}
+
+/* Subscript/Superscript */
+.editor-preview sub {
+  vertical-align: sub;
+  font-size: 0.8em;
+}
+
+.editor-preview sup {
+  vertical-align: super;
+  font-size: 0.8em;
+}
+
+/* ==========================================================================
+ * COLOR LEGEND (Showcase Only)
+ * ========================================================================== */
+
+.color-legend {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  padding: 1.25rem 1.5rem;
+  background: var(--theme-bg-elevated);
+  border: 1px solid var(--theme-border-muted);
+  margin-bottom: 2rem;
+}
+
+.color-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--theme-font-heading);
+  font-size: var(--theme-font-size-sm);
+  color: var(--theme-text-secondary);
+}
+
+.color-legend-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+}
+
+.color-legend-swatch.blue { background: var(--theme-accent-primary); }
+.color-legend-swatch.gold { background: var(--theme-reference-color); }
+.color-legend-swatch.gray { background: var(--theme-border-default); }
+.color-legend-swatch.red { background: var(--theme-state-error); }
+.color-legend-swatch.amber { background: var(--theme-state-warning); }
+
+  </style>
+</head>
+<body>
+  <div class="showcase-container">
+    <!-- ================================================================== -->
+    <!-- HEADER -->
+    <!-- ================================================================== -->
+    <header class="showcase-header">
+      <h1>Craft Design Direction</h1>
+      <p class="subtitle">Artisanal Typography for the Digital Book</p>
+      <div class="design-philosophy">
+        <strong>Design Philosophy:</strong> The editor is a digital book. Typography is elevated to art form. Every character, every margin, every spacing decision honors centuries of typographic tradition. Inspired by Typora, LaTeX documents, and beautifully typeset books: the reader experiences craft in every line.
+      </div>
+    </header>
+
+    <!-- ================================================================== -->
+    <!-- THEME PROPERTIES INFO -->
+    <!-- ================================================================== -->
+    <div class="showcase-example" style="margin-bottom: 2rem;">
+      <div class="showcase-example-label">ThemeProperties Integration</div>
+      <p style="margin: 0; font-family: var(--theme-font-heading); font-size: var(--theme-font-size-sm); color: var(--theme-text-secondary);">
+        This showcase is driven by a <code>craftTheme</code> object that implements the <code>ThemeProperties</code> interface.
+        All CSS custom properties (<code>--theme-*</code>) are populated from this theme object via JavaScript.
+      </p>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- COLOR SEMANTICS LEGEND -->
+    <!-- ================================================================== -->
+    <div class="color-legend">
+      <div class="color-legend-item">
+        <div class="color-legend-swatch blue"></div>
+        <span><strong>Scholarly Blue</strong> = Wiki-links/Citations</span>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch gold"></div>
+        <span><strong>Warm Gold</strong> = Source References</span>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch gray"></div>
+        <span><strong>Subtle Gray</strong> = Rules/Ornaments</span>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch red"></div>
+        <span><strong>Muted Rose</strong> = Error/Broken</span>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch amber"></div>
+        <span><strong>Archival Amber</strong> = Warning</span>
+      </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- NAVIGATION -->
+    <!-- ================================================================== -->
+    <nav class="showcase-nav">
+      <h2>Table of Contents</h2>
+      <ul>
+        <li><a href="#typography">Typography</a></li>
+        <li><a href="#wiki-links">Wiki Links</a></li>
+        <li><a href="#transclusions">Transclusions</a></li>
+        <li><a href="#tables">Tables</a></li>
+        <li><a href="#blockquotes">Blockquotes</a></li>
+        <li><a href="#code">Code</a></li>
+        <li><a href="#lists">Lists</a></li>
+        <li><a href="#key-trio"><strong>Key Trio</strong></a></li>
+        <li><a href="#nesting-demo"><strong>3-Level Nesting</strong></a></li>
+      </ul>
+    </nav>
+
+    <!-- ================================================================== -->
+    <!-- MAIN CONTENT -->
+    <!-- ================================================================== -->
+    <main>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TYPOGRAPHY -->
+      <!-- ================================================================ -->
+      <section id="typography" class="showcase-section">
+        <h2 class="showcase-section-title">Typography</h2>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Heading Hierarchy (Augmented Fourth Scale - 1.414)</h3>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Using typography.headingFontSize from ThemeProperties</div>
+            <div class="editor-preview">
+              <h1>Heading Level 1 (2rem)</h1>
+              <h2>Heading Level 2 (1.602rem)</h2>
+              <h3>Heading Level 3 (1.414rem)</h3>
+              <h4>Heading Level 4 (1.266rem)</h4>
+              <h5>Heading Level 5 (1.125rem)</h5>
+              <h6>Heading Level 6 (1rem)</h6>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Body Text (Serif Typography)</h3>
+          <div class="showcase-example">
+            <div class="showcase-example-label">typography.fontFamilies.prose + typography.lineHeights.normal</div>
+            <div class="editor-preview">
+              <p>Regular paragraph text set in a classical serif typeface. The generous line height of 1.75 creates comfortable reading rhythm for extended sessions. This design prioritizes typographic beauty and reading comfort over information density.</p>
+              <p>Text with <strong>bold emphasis</strong>, <em>italic emphasis</em>, and <strong><em>bold italic</em></strong> formatting. Notice how subsequent paragraphs use first-line indentation instead of paragraph spacing, a traditional book convention.</p>
+              <p>The restrained color palette keeps the focus on content. Typography alone creates hierarchy, without the need for colorful decorations or heavy borders.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: WIKI LINKS -->
+      <!-- ================================================================ -->
+      <section id="wiki-links" class="showcase-section">
+        <h2 class="showcase-section-title">Wiki Links (Small Caps Style)</h2>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">All States</h3>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Using editor.wikiLink + state colors from ThemeProperties</div>
+            <div class="showcase-row">
+              <div class="showcase-item">
+                <div class="showcase-item-label">Resolved (default)</div>
+                <span class="wikiLink resolved">welcome</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Hover (try it)</div>
+                <span class="wikiLink resolved">hover-me</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Loading</div>
+                <span class="wikiLink loading">loading-note</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Broken (does not exist)</div>
+                <span class="wikiLink broken">does-not-exist</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Error (resolution failed)</div>
+                <span class="wikiLink error">error-note</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">In Context (Flowing Prose)</h3>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <p>The concept of <span class="wikiLink resolved">knowledge management</span> has evolved significantly since the pioneering work described in <span class="wikiLink resolved">vannevar-bush-memex</span>. Modern tools like <span class="wikiLink resolved">zettelkasten</span> build upon these foundations.</p>
+              <p>For implementation details, consult <span class="wikiLink resolved">architecture-decisions</span> and the related <span class="wikiLink broken">implementation-notes</span> which are pending review. The <span class="wikiLink resolved">api-reference</span> provides comprehensive documentation.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Alternative: Footnote-Style References</h3>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Superscript numbers for minimal visual disruption</div>
+            <div class="editor-preview">
+              <p>The concept of knowledge management<span class="wikiLink footnote-style">1</span> has evolved significantly since the pioneering work<span class="wikiLink footnote-style">2</span> of the mid-twentieth century.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TRANSCLUSIONS -->
+      <!-- ================================================================ -->
+      <section id="transclusions" class="showcase-section">
+        <h2 class="showcase-section-title">Transclusions (Block Quote Style)</h2>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Level 1 - Standard (Ornamental Border)</h3>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Using editor.transclusion + designExtensions.reference</div>
+            <div class="editor-preview">
+              <div class="standardTransclusion resolved">
+                <div class="standardTransclusionHeader">
+                  <span class="standardTransclusionSourcePill">writing-principles</span>
+                </div>
+                <div class="standardTransclusionContent">
+                  <h4 style="margin-top: 0;">On Clarity</h4>
+                  <p>Good writing is clear thinking made visible. Every sentence should serve a purpose. Remove words that do not contribute to meaning.</p>
+                  <p>Related concepts: <span class="wikiLink resolved">strunk-white</span>, <span class="wikiLink resolved">plain-language</span>.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">All Transclusion States</h3>
+          <div class="showcase-example">
+            <div class="showcase-row" style="align-items: stretch;">
+              <div class="showcase-item" style="min-width: 250px;">
+                <div class="showcase-item-label">Loading</div>
+                <div class="standardTransclusion loading">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">loading-note</span>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    Loading
+                  </div>
+                </div>
+              </div>
+              <div class="showcase-item" style="min-width: 250px;">
+                <div class="showcase-item-label">Not Found</div>
+                <div class="standardTransclusion notFound">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">missing-note</span>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    <div class="standardTransclusionNotFound">Note not found</div>
+                  </div>
+                </div>
+              </div>
+              <div class="showcase-item" style="min-width: 250px;">
+                <div class="showcase-item-label">Error</div>
+                <div class="standardTransclusion error">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">error-note</span>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    <div class="standardTransclusionError">Failed to load content</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Loop Detected Warning</h3>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Using state.warningColor from ThemeProperties</div>
+            <div class="editor-preview">
+              <div class="standardTransclusion resolved">
+                <div class="standardTransclusionHeader">
+                  <span class="standardTransclusionSourcePill">recursive-note</span>
+                </div>
+                <div class="standardTransclusionContent">
+                  <p>This note attempts to embed itself:</p>
+                  <div class="standardTransclusionLoopMessage">
+                    recursive-note is already in the transclusion chain
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TABLES -->
+      <!-- ================================================================ -->
+      <section id="tables" class="showcase-section">
+        <h2 class="showcase-section-title">Tables (Scholarly Data)</h2>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Basic Table with Wiki Links</h3>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Using editor.table from ThemeProperties</div>
+            <div class="editor-preview">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Topic</th>
+                    <th>Author</th>
+                    <th>Year</th>
+                    <th>Related</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="wikiLink resolved">memex-concept</span></td>
+                    <td>Vannevar Bush</td>
+                    <td>1945</td>
+                    <td><span class="wikiLink resolved">hypertext-origins</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="wikiLink resolved">zettelkasten-method</span></td>
+                    <td>Niklas Luhmann</td>
+                    <td>1960s</td>
+                    <td><span class="wikiLink resolved">note-linking</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="wikiLink broken">xanadu-project</span></td>
+                    <td>Ted Nelson</td>
+                    <td>1960</td>
+                    <td><span class="wikiLink resolved">transclusion</span></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="table-notes">
+                * Dates are approximate. See individual notes for detailed citations.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Transclusion in Table Cell</h3>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Simplified treatment for constrained space</div>
+            <div class="editor-preview">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Concept</th>
+                    <th>Definition</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="wikiLink resolved">atomicity</span></td>
+                    <td>
+                      <div class="standardTransclusion resolved">
+                        <div class="standardTransclusionHeader">
+                          <span class="standardTransclusionSourcePill">atomicity</span>
+                        </div>
+                        <div class="standardTransclusionContent">
+                          <p style="margin: 0;">One note, one idea. Keep notes focused and linkable.</p>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: BLOCKQUOTES -->
+      <!-- ================================================================ -->
+      <section id="blockquotes" class="showcase-section">
+        <h2 class="showcase-section-title">Blockquotes</h2>
+
+        <div class="showcase-example">
+          <div class="showcase-example-label">Using editor.blockquote from ThemeProperties</div>
+          <div class="editor-preview">
+            <blockquote>
+              <p>The written word is the human mind's most powerful tool. It allows us to transcend time, to speak to those not yet born, to preserve the thoughts of those long dead.</p>
+              <cite>A reflection on writing</cite>
+            </blockquote>
+
+            <blockquote>
+              <p>This blockquote contains <strong>bold</strong>, <em>italic</em>, and even <span class="wikiLink resolved">wiki-links</span>. The styling remains consistent with the scholarly aesthetic.</p>
+            </blockquote>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: CODE -->
+      <!-- ================================================================ -->
+      <section id="code" class="showcase-section">
+        <h2 class="showcase-section-title">Code Blocks</h2>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Inline Code</h3>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Using editor.code + typography.fontFamilies.mono</div>
+            <div class="editor-preview">
+              <p>Use <code>[[note]]</code> for wiki links and <code>![[note]]</code> for transclusions. The syntax is inspired by <span class="wikiLink resolved">obsidian</span> and <span class="wikiLink resolved">dendron</span>.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Fenced Code Block</h3>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <pre data-language="typescript"><code>interface Note {
+  id: string;
+  title: string;
+  content: string;
+  links: WikiLink[];
+  created: Date;
+}
+
+function resolveLink(target: string): Note | undefined {
+  return vault.findByTitle(target);
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: LISTS -->
+      <!-- ================================================================ -->
+      <section id="lists" class="showcase-section">
+        <h2 class="showcase-section-title">Lists (Typographic Bullets)</h2>
+
+        <div class="showcase-example">
+          <div class="showcase-row">
+            <div class="showcase-item">
+              <div class="showcase-item-label">Unordered List (em-dash bullets)</div>
+              <div class="editor-preview">
+                <ul>
+                  <li>First principle of note-taking</li>
+                  <li>See <span class="wikiLink resolved">linking-your-thinking</span></li>
+                  <li>Practice atomic notes</li>
+                  <li>Nested concepts:
+                    <ul>
+                      <li>Evergreen notes</li>
+                      <li>Progressive summarization</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Ordered List (oldstyle numerals)</div>
+              <div class="editor-preview">
+                <ol>
+                  <li>Read <span class="wikiLink resolved">source-material</span></li>
+                  <li>Capture fleeting notes</li>
+                  <li>Process into permanent notes</li>
+                  <li>Connect to existing knowledge</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: KEY TRIO -->
+      <!-- ================================================================ -->
+      <section id="key-trio" class="showcase-section">
+        <h2 class="showcase-section-title">Key Trio: Wiki Links + Transclusions + Tables</h2>
+
+        <div class="showcase-example">
+          <div class="showcase-example-label">All three core PKM elements in scholarly harmony</div>
+          <div class="editor-preview" style="background: var(--theme-bg-page); border: 1px solid var(--theme-border-muted); padding: 2rem;">
+
+            <h2 style="margin-top: 0;">Research Notes: Personal Knowledge Management</h2>
+
+            <p>The field of <span class="wikiLink resolved">personal knowledge management</span> draws from several foundational works. The concept of <span class="wikiLink resolved">hypertext</span> predates the web by decades, first articulated in <span class="wikiLink resolved">vannevar-bush-memex</span>.</p>
+
+            <h3>Key Influences</h3>
+
+            <table>
+              <thead>
+                <tr>
+                  <th>System</th>
+                  <th>Key Innovation</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="wikiLink resolved">zettelkasten</span></td>
+                  <td>Atomic notes with links</td>
+                  <td><span class="wikiLink resolved">luhmann-method</span></td>
+                </tr>
+                <tr>
+                  <td><span class="wikiLink resolved">wiki</span></td>
+                  <td>Collaborative hypertext</td>
+                  <td><span class="wikiLink resolved">cunningham-wiki</span></td>
+                </tr>
+                <tr>
+                  <td><span class="wikiLink broken">roam-research</span></td>
+                  <td>Bidirectional links</td>
+                  <td>Commercial, pending</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h3>Core Principle</h3>
+
+            <div class="standardTransclusion resolved">
+              <div class="standardTransclusionHeader">
+                <span class="standardTransclusionSourcePill">zettelkasten</span>
+              </div>
+              <div class="standardTransclusionContent">
+                <h4 style="margin-top: 0;">The Zettelkasten Method</h4>
+                <p>A Zettelkasten is a personal tool for thinking and writing. It consists of atomic notes connected by explicit links. Each note contains a single idea, fully developed and connected to the existing network.</p>
+                <p>Key principles: <span class="wikiLink resolved">atomicity</span>, <span class="wikiLink resolved">connectivity</span>, <span class="wikiLink resolved">emergence</span>.</p>
+              </div>
+            </div>
+
+            <h3>Further Reading</h3>
+            <ul>
+              <li><span class="wikiLink resolved">how-to-take-smart-notes</span> by Sonke Ahrens</li>
+              <li><span class="wikiLink resolved">building-a-second-brain</span> by Tiago Forte</li>
+              <li><span class="wikiLink resolved">tools-for-thought</span> by Howard Rheingold</li>
+            </ul>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: 3-LEVEL NESTING DEMO -->
+      <!-- ================================================================ -->
+      <section id="nesting-demo" class="showcase-section">
+        <h2 class="showcase-section-title">3-Level Nesting Demo</h2>
+
+        <div class="showcase-example">
+          <div class="showcase-example-label">Using editor.transclusion.accent tiers from ThemeProperties</div>
+          <div class="editor-preview">
+
+            <div class="standardTransclusion resolved">
+              <div class="standardTransclusionHeader">
+                <span class="standardTransclusionSourcePill">research-overview</span>
+              </div>
+              <div class="standardTransclusionContent">
+                <h3 style="margin-top: 0;">Research Overview (Level 1)</h3>
+                <p>This is the top-level embedded content with the primary border treatment. The diamond terminal marks indicate scholarly annotation.</p>
+
+                <div class="standardTransclusion level-2 resolved">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">methodology</span>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    <h4 style="margin-top: 0;">Methodology (Level 2)</h4>
+                    <p>Second-level transclusion uses a slightly darker border. The content remains readable with proper indentation.</p>
+                    <p>References: <span class="wikiLink resolved">literature-review</span>, <span class="wikiLink resolved">data-analysis</span></p>
+
+                    <div class="standardTransclusion level-3 resolved">
+                      <div class="standardTransclusionHeader">
+                        <span class="standardTransclusionSourcePill">data-analysis</span>
+                      </div>
+                      <div class="standardTransclusionContent">
+                        <h5 style="margin-top: 0;">Data Analysis (Level 3)</h5>
+                        <p>Third-level content uses the subtlest border treatment. At this depth, the visual hierarchy remains clear through progressive indentation.</p>
+                        <p>The scholarly aesthetic is maintained even in deeply nested content. Users can still identify:</p>
+                        <ul>
+                          <li>This is embedded content</li>
+                          <li>Its source is <span class="wikiLink resolved">data-analysis</span></li>
+                          <li>It represents the third level of nesting</li>
+                        </ul>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+
+                <p>Back to level 1 content. The visual hierarchy remains harmonious.</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <h3 class="showcase-subsection-title">Border Color Progression</h3>
+          <div class="showcase-example">
+            <div class="showcase-example-label">core.borders tiers mapped to transclusion levels</div>
+            <div class="showcase-row">
+              <div class="showcase-item">
+                <div class="showcase-item-label">Level 1: Default</div>
+                <div style="height: 30px; background: var(--theme-border-default); border-radius: 2px;"></div>
+                <div style="font-family: var(--theme-font-mono); font-size: var(--theme-font-size-xs); color: var(--theme-text-muted); margin-top: 4px;">#3d4048</div>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Level 2: Emphasis</div>
+                <div style="height: 30px; background: var(--theme-border-emphasis); border-radius: 2px;"></div>
+                <div style="font-family: var(--theme-font-mono); font-size: var(--theme-font-size-xs); color: var(--theme-text-muted); margin-top: 4px;">#4a4d55</div>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Level 3+: Muted</div>
+                <div style="height: 30px; background: var(--theme-border-muted); border-radius: 2px;"></div>
+                <div style="font-family: var(--theme-font-mono); font-size: var(--theme-font-size-xs); color: var(--theme-text-muted); margin-top: 4px;">#2d2f35</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: HTML INLINE ELEMENTS -->
+      <!-- ================================================================ -->
+      <section id="html-elements" class="showcase-section">
+        <h2 class="showcase-section-title">HTML Inline Elements</h2>
+
+        <div class="showcase-example">
+          <div class="showcase-row">
+            <div class="showcase-item">
+              <div class="showcase-item-label">Keyboard</div>
+              <div class="editor-preview">
+                <p>Press <kbd>Ctrl</kbd>+<kbd>S</kbd> to save</p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Highlight (editor.mark)</div>
+              <div class="editor-preview">
+                <p>This is <mark>highlighted text</mark></p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Underline</div>
+              <div class="editor-preview">
+                <p>This is <ins>underlined text</ins></p>
+              </div>
+            </div>
+          </div>
+          <div class="showcase-row" style="margin-top: 1rem;">
+            <div class="showcase-item">
+              <div class="showcase-item-label">Subscript</div>
+              <div class="editor-preview">
+                <p>H<sub>2</sub>O, CO<sub>2</sub></p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Superscript</div>
+              <div class="editor-preview">
+                <p>E = mc<sup>2</sup>, x<sup>2</sup></p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Combined</div>
+              <div class="editor-preview">
+                <p><sup>14</sup>C, A<sub>i</sub><sup>2</sup></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ================================================================== -->
+    <!-- FOOTER -->
+    <!-- ================================================================== -->
+    <footer style="margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--theme-border-default); text-align: center; color: var(--theme-text-muted); font-size: var(--theme-font-size-sm);">
+      <p style="margin: 0;">Craft Design Direction</p>
+      <p style="margin: 0.5em 0 0;">Thorg WYSIWYG Editor</p>
+      <p style="margin: 0.5em 0 0; font-style: italic;">Powered by ThemeProperties</p>
+    </footer>
+
+  </div>
+</body>
+</html>

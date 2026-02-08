@@ -1,0 +1,2 @@
+// replace me with Event members. Expected format:
+// export const TestEvent: Event = { eventType: EventType.TestEvent }

@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thorg WYSIWYG Editor - Flow Design Direction</title>
+  <style>
+/* ==========================================================================
+ * FLOW DESIGN DIRECTION
+ * Philosophy: Writing-first, minimal visual noise, left-border transclusions
+ * ========================================================================== */
+
+/* ==========================================================================
+ * CSS CUSTOM PROPERTIES (Flow Theme)
+ * ========================================================================== */
+
+:root {
+  /* Base Colors - Warm neutrals */
+  --flow-bg-primary: #1e2128;
+  --flow-bg-elevated: #252931;
+  --flow-bg-hover: #2d323c;
+
+  /* Text Colors */
+  --flow-text-primary: #e4e8ef;
+  --flow-text-secondary: #a0a8b6;
+  --flow-text-tertiary: #6b7280;
+
+  /* Border Colors */
+  --flow-border-subtle: #3a404c;
+  --flow-border-emphasis: #4a5568;
+
+  /* Primary Accent - Warm teal (single accent family) */
+  --flow-accent-primary: #5fb3b3;
+  --flow-accent-hover: #7cc9c9;
+  --flow-accent-muted: #3d7a7a;
+
+  /* Accent variations for nesting depth (same hue, different values) */
+  --flow-accent-level1: #5fb3b3;
+  --flow-accent-level2: #4a9999;
+  --flow-accent-level3: #3a8080;
+
+  /* Semantic/State Colors */
+  --flow-state-error: #e06c75;
+  --flow-state-error-subtle: rgba(224, 108, 117, 0.12);
+  --flow-state-warning: #d19a66;
+  --flow-state-loading: #5c6370;
+
+  /* Typography Scale (1.2 ratio - minor third) */
+  --flow-font-base: 1rem;
+  --flow-font-sm: 0.875rem;
+  --flow-font-xs: 0.75rem;
+  --flow-font-h6: 1rem;
+  --flow-font-h5: 1.1rem;
+  --flow-font-h4: 1.2rem;
+  --flow-font-h3: 1.32rem;
+  --flow-font-h2: 1.44rem;
+  --flow-font-h1: 1.728rem;
+
+  /* Line Heights */
+  --flow-leading-tight: 1.4;
+  --flow-leading-normal: 1.7;
+  --flow-leading-relaxed: 1.85;
+
+  /* Font Stacks */
+  --flow-font-prose: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --flow-font-mono: "JetBrains Mono", "Fira Code", "SF Mono", monospace;
+
+  /* Transitions */
+  --flow-transition-fast: 100ms;
+  --flow-transition-normal: 150ms;
+
+  /* Spacing */
+  --flow-spacing-xs: 4px;
+  --flow-spacing-sm: 8px;
+  --flow-spacing-md: 12px;
+  --flow-spacing-lg: 16px;
+}
+
+/* ==========================================================================
+ * BASE STYLES
+ * ========================================================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--flow-font-prose);
+  font-size: var(--flow-font-base);
+  line-height: var(--flow-leading-normal);
+  background-color: var(--flow-bg-primary);
+  color: var(--flow-text-primary);
+}
+
+/* ==========================================================================
+ * SHOWCASE PAGE STYLES (not part of editor styles)
+ * ========================================================================== */
+
+.showcase-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.showcase-header {
+  text-align: center;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--flow-border-subtle);
+}
+
+.showcase-header h1 {
+  font-size: 2rem;
+  color: var(--flow-text-primary);
+  margin: 0 0 0.5rem 0;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.showcase-header p {
+  color: var(--flow-text-secondary);
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.showcase-badge {
+  display: inline-block;
+  background: var(--flow-accent-muted);
+  color: var(--flow-accent-hover);
+  font-size: var(--flow-font-xs);
+  padding: 2px 8px;
+  border-radius: 3px;
+  margin-left: 8px;
+  font-family: var(--flow-font-mono);
+}
+
+.showcase-nav {
+  background: var(--flow-bg-elevated);
+  border-radius: 4px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.showcase-nav h2 {
+  font-size: var(--flow-font-sm);
+  color: var(--flow-accent-primary);
+  margin: 0 0 1rem 0;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+.showcase-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.showcase-nav a {
+  color: var(--flow-text-primary);
+  text-decoration: none;
+  font-size: var(--flow-font-sm);
+  padding: 0.25rem 0;
+  transition: color var(--flow-transition-normal);
+}
+
+.showcase-nav a:hover {
+  color: var(--flow-accent-primary);
+}
+
+.showcase-section {
+  margin-bottom: 3rem;
+}
+
+.showcase-section-title {
+  font-size: var(--flow-font-h2);
+  color: var(--flow-accent-primary);
+  margin: 0 0 1rem 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--flow-border-subtle);
+  font-weight: 600;
+}
+
+.showcase-subsection {
+  margin-bottom: 2rem;
+}
+
+.showcase-subsection-title {
+  font-size: var(--flow-font-base);
+  color: var(--flow-text-secondary);
+  margin: 0 0 1rem 0;
+  font-weight: 500;
+}
+
+.showcase-example {
+  background: var(--flow-bg-elevated);
+  border-radius: 4px;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.showcase-example-label {
+  font-size: var(--flow-font-xs);
+  color: var(--flow-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.75rem;
+}
+
+.showcase-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.showcase-item {
+  flex: 1;
+  min-width: 200px;
+}
+
+.showcase-item-label {
+  font-size: var(--flow-font-xs);
+  color: var(--flow-text-tertiary);
+  margin-bottom: 0.5rem;
+}
+
+/* ==========================================================================
+ * EDITOR PREVIEW CONTAINER
+ * ========================================================================== */
+
+.editor-preview {
+  background: var(--flow-bg-primary);
+  padding: 1rem;
+  border-radius: 4px;
+  color: var(--flow-text-primary);
+  line-height: var(--flow-leading-normal);
+}
+
+/* ==========================================================================
+ * TYPOGRAPHY - HEADINGS
+ * No borders, no decoration - just weight and size
+ * ========================================================================== */
+
+.editor-preview h1 {
+  font-size: var(--flow-font-h1);
+  font-weight: 600;
+  color: var(--flow-text-primary);
+  letter-spacing: -0.02em;
+  margin: 2em 0 0.75em;
+  line-height: var(--flow-leading-tight);
+}
+
+.editor-preview h2 {
+  font-size: var(--flow-font-h2);
+  font-weight: 600;
+  color: var(--flow-text-primary);
+  margin: 1.75em 0 0.6em;
+  line-height: var(--flow-leading-tight);
+}
+
+.editor-preview h3 {
+  font-size: var(--flow-font-h3);
+  font-weight: 600;
+  color: var(--flow-text-primary);
+  margin: 1.5em 0 0.5em;
+  line-height: var(--flow-leading-tight);
+}
+
+.editor-preview h4 {
+  font-size: var(--flow-font-h4);
+  font-weight: 600;
+  color: var(--flow-text-primary);
+  margin: 1.25em 0 0.4em;
+  line-height: var(--flow-leading-tight);
+}
+
+.editor-preview h5 {
+  font-size: var(--flow-font-h5);
+  font-weight: 600;
+  color: var(--flow-text-secondary);
+  margin: 1.1em 0 0.35em;
+  line-height: var(--flow-leading-tight);
+}
+
+.editor-preview h6 {
+  font-size: var(--flow-font-h6);
+  font-weight: 600;
+  color: var(--flow-text-secondary);
+  margin: 1em 0 0.3em;
+  line-height: var(--flow-leading-tight);
+}
+
+.editor-preview > :is(h1, h2, h3, h4, h5, h6):first-child {
+  margin-top: 0;
+}
+
+/* Paragraphs */
+.editor-preview p {
+  margin: 1em 0;
+}
+
+/* ==========================================================================
+ * WIKI LINKS
+ * Philosophy: Feel like emphasized text, not UI elements
+ * No backgrounds in default state, just accent color
+ * ========================================================================== */
+
+.wikiLink {
+  color: var(--flow-accent-primary);
+  text-decoration: none;
+  border-radius: 2px;
+  padding: 0 2px;
+  margin: 0 -2px;
+  cursor: pointer;
+  transition: color var(--flow-transition-normal) ease,
+              background-color var(--flow-transition-normal) ease;
+}
+
+.wikiLink:hover {
+  color: var(--flow-accent-hover);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+/* Resolved state (default) */
+.wikiLink.resolved {
+  /* Inherits base styles */
+}
+
+/* Loading state */
+.wikiLink.loading {
+  color: var(--flow-state-loading);
+  opacity: 0.6;
+  animation: flow-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes flow-pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 0.4; }
+}
+
+/* Broken state - note does not exist */
+.wikiLink.broken {
+  color: var(--flow-state-error);
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+}
+
+/* Error state - resolution failed */
+.wikiLink.error {
+  color: var(--flow-state-error);
+  background: var(--flow-state-error-subtle);
+  padding: 1px 4px;
+}
+
+/* Multi-note indicator */
+.wikiLinkMultiIcon {
+  opacity: 0.5;
+  font-size: 0.7em;
+  margin-left: 2px;
+  transition: opacity var(--flow-transition-normal) ease;
+}
+
+.wikiLink:hover .wikiLinkMultiIcon {
+  opacity: 1;
+}
+
+/* Multi-note dropdown selector */
+.wikiLinkSelector {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  background: var(--flow-bg-elevated);
+  border: 1px solid var(--flow-border-subtle);
+  border-radius: 3px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  margin-top: var(--flow-spacing-xs);
+}
+
+.wikiLinkSelectorItem {
+  padding: var(--flow-spacing-xs) var(--flow-spacing-sm);
+  cursor: pointer;
+  color: var(--flow-text-primary);
+  white-space: nowrap;
+  transition: background-color var(--flow-transition-normal);
+}
+
+.wikiLinkSelectorItem:hover {
+  background-color: var(--flow-bg-hover);
+}
+
+/* ==========================================================================
+ * TRANSCLUSIONS
+ * Philosophy: Marginalia/indented quotations - clearly from elsewhere
+ * but not interrupting reading flow
+ * Left accent bar (like blockquotes), no card/shadow
+ * ========================================================================== */
+
+.standardTransclusion {
+  position: relative;
+  margin: 1em 0;
+  padding-left: var(--flow-spacing-lg);
+  border-left: 2px solid var(--flow-accent-primary);
+}
+
+/* Nesting depth via left border color */
+.standardTransclusion.level-2 {
+  border-left-color: var(--flow-accent-level2);
+}
+
+.standardTransclusion.level-3 {
+  border-left-color: var(--flow-accent-level3);
+}
+
+/* Header: just the source pill, no decorative lines */
+.standardTransclusionHeader {
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--flow-spacing-sm);
+}
+
+.standardTransclusionSourcePill {
+  font-size: var(--flow-font-xs);
+  font-family: var(--flow-font-mono);
+  color: var(--flow-text-secondary);
+  background: transparent;
+  border: 1px solid var(--flow-border-subtle);
+  border-radius: 3px;
+  padding: 2px 8px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color var(--flow-transition-normal) ease,
+              color var(--flow-transition-normal) ease;
+}
+
+.standardTransclusionSourcePill:hover {
+  color: var(--flow-accent-primary);
+  border-color: var(--flow-accent-muted);
+}
+
+/* Content: slightly muted to indicate "from elsewhere" */
+.standardTransclusionContent {
+  color: color-mix(in srgb, var(--flow-text-primary) 92%, transparent);
+}
+
+/* Nested transclusions: indented further */
+.standardTransclusionContent .standardTransclusion {
+  margin: 0.75em 0;
+}
+
+/* Loading state */
+.standardTransclusion.loading {
+  border-left-style: dashed;
+}
+
+.standardTransclusion.loading .standardTransclusionContent {
+  color: var(--flow-state-loading);
+  font-style: italic;
+}
+
+/* Error/Not Found states */
+.standardTransclusion.error,
+.standardTransclusion.notFound {
+  border-left-color: var(--flow-state-error);
+}
+
+/* Status messages */
+.standardTransclusionStatusMessage {
+  color: var(--flow-state-loading);
+  font-style: italic;
+  padding: var(--flow-spacing-sm) 0;
+}
+
+.standardTransclusionLoopMessage {
+  color: var(--flow-state-warning);
+  font-style: italic;
+  font-size: var(--flow-font-sm);
+}
+
+.standardTransclusionNotFound {
+  color: var(--flow-state-error);
+}
+
+.standardTransclusionError {
+  color: var(--flow-state-error);
+  background-color: var(--flow-state-error-subtle);
+  border-radius: 3px;
+  padding: var(--flow-spacing-sm);
+}
+
+/* Tab bar (multi-note) */
+.standardTransclusionTabBar {
+  display: flex;
+  margin-bottom: var(--flow-spacing-sm);
+  gap: 4px;
+}
+
+.standardTransclusionTab {
+  padding: var(--flow-spacing-xs) var(--flow-spacing-sm);
+  cursor: pointer;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-size: var(--flow-font-sm);
+  color: var(--flow-text-secondary);
+  font-family: var(--flow-font-prose);
+  transition: color var(--flow-transition-normal),
+              border-color var(--flow-transition-normal);
+}
+
+.standardTransclusionTab:hover {
+  color: var(--flow-accent-primary);
+}
+
+.standardTransclusionTab.active {
+  color: var(--flow-accent-primary);
+  border-bottom-color: var(--flow-accent-primary);
+}
+
+.standardTransclusionTab.loopDetected {
+  color: var(--flow-text-tertiary);
+  font-style: italic;
+}
+
+.standardTransclusionTab.loopDetected.active {
+  color: var(--flow-state-error);
+  border-bottom-color: var(--flow-state-error);
+}
+
+/* ==========================================================================
+ * TABLES
+ * Philosophy: Structured data within prose, minimal borders
+ * No outer border, let whitespace define the grid
+ * ========================================================================== */
+
+.editor-preview table {
+  border-collapse: collapse;
+  width: auto;
+  margin: 1.5em 0;
+  font-size: var(--flow-font-base);
+}
+
+.editor-preview th {
+  font-weight: 600;
+  color: var(--flow-text-primary);
+  text-align: left;
+  padding: 0.75em 1.25em;
+  border-bottom: 2px solid var(--flow-border-emphasis);
+}
+
+.editor-preview td {
+  color: var(--flow-text-secondary);
+  padding: 0.75em 1.25em;
+  border-bottom: 1px solid var(--flow-border-subtle);
+}
+
+.editor-preview tr:last-child td {
+  border-bottom: none;
+}
+
+.editor-preview tr:hover td {
+  background: var(--flow-bg-hover);
+  transition: background var(--flow-transition-fast) ease;
+}
+
+/* Wiki-links in tables use standard styling -
+   muted table cell color provides contrast */
+
+/* ==========================================================================
+ * BLOCKQUOTES
+ * Philosophy: External voices, subtle treatment
+ * ========================================================================== */
+
+.editor-preview blockquote {
+  border-left: 2px solid var(--flow-border-emphasis);
+  margin: 1em 0;
+  padding-left: 1em;
+  color: var(--flow-text-secondary);
+  font-style: normal;
+}
+
+/* ==========================================================================
+ * CODE
+ * ========================================================================== */
+
+/* Inline Code */
+.editor-preview code:not(pre code) {
+  font-family: var(--flow-font-mono);
+  font-size: 0.9em;
+  background: var(--flow-bg-elevated);
+  padding: 0.15em 0.4em;
+  border-radius: 3px;
+  color: var(--flow-accent-primary);
+}
+
+/* Fenced Code Blocks */
+.editor-preview pre {
+  background: var(--flow-bg-elevated);
+  padding: 1em;
+  border-radius: 4px;
+  overflow-x: auto;
+  font-size: 0.9em;
+  line-height: 1.5;
+}
+
+.editor-preview pre code {
+  color: var(--flow-text-primary);
+  background: none;
+  padding: 0;
+}
+
+/* ==========================================================================
+ * LISTS
+ * ========================================================================== */
+
+.editor-preview ul,
+.editor-preview ol {
+  padding-left: 1.5em;
+}
+
+.editor-preview li {
+  margin-bottom: 0.25em;
+}
+
+.editor-preview li > p {
+  margin: 0;
+}
+
+/* ==========================================================================
+ * HORIZONTAL RULE
+ * ========================================================================== */
+
+.editor-preview hr {
+  border: none;
+  border-top: 1px solid var(--flow-border-subtle);
+  margin: 1.5em 0;
+}
+
+/* ==========================================================================
+ * STANDARD LINKS
+ * ========================================================================== */
+
+.editor-preview a:not(.wikiLink):not(.standardTransclusionSourcePill) {
+  color: var(--flow-accent-primary);
+  text-decoration: none;
+  transition: color var(--flow-transition-normal);
+}
+
+.editor-preview a:not(.wikiLink):not(.standardTransclusionSourcePill):hover {
+  color: var(--flow-accent-hover);
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+ * HTML INLINE ELEMENTS
+ * ========================================================================== */
+
+/* Highlight */
+.editor-preview mark {
+  background-color: rgba(95, 179, 179, 0.25);
+  color: var(--flow-text-primary);
+  padding: 0.1em 0.2em;
+  border-radius: 2px;
+}
+
+/* Insert/Underline */
+.editor-preview ins,
+.editor-preview u {
+  text-decoration: underline;
+  text-decoration-color: var(--flow-accent-muted);
+}
+
+/* Keyboard */
+.editor-preview kbd {
+  display: inline-block;
+  padding: 0.1em 0.4em;
+  font-family: var(--flow-font-mono);
+  font-size: 0.85em;
+  line-height: 1.4;
+  color: var(--flow-text-primary);
+  background-color: var(--flow-bg-elevated);
+  border: 1px solid var(--flow-border-subtle);
+  border-radius: 3px;
+  box-shadow: inset 0 -1px 0 var(--flow-border-subtle);
+  vertical-align: middle;
+}
+
+/* Subscript & Superscript */
+.editor-preview sub {
+  vertical-align: sub;
+  font-size: 0.8em;
+}
+
+.editor-preview sup {
+  vertical-align: super;
+  font-size: 0.8em;
+}
+
+/* ==========================================================================
+ * FOCUS STATES (Accessibility)
+ * ========================================================================== */
+
+:focus-visible {
+  outline: 2px solid var(--flow-accent-primary);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+ * IMAGES
+ * ========================================================================== */
+
+.editor-preview img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 1em 0;
+  border-radius: 4px;
+}
+
+  </style>
+</head>
+<body>
+  <div class="showcase-container">
+    <!-- ================================================================== -->
+    <!-- HEADER -->
+    <!-- ================================================================== -->
+    <header class="showcase-header">
+      <h1>Flow Design Direction <span class="showcase-badge">v1.0</span></h1>
+      <p>Writing-first, minimal visual noise, left-border transclusions</p>
+    </header>
+
+    <!-- ================================================================== -->
+    <!-- NAVIGATION -->
+    <!-- ================================================================== -->
+    <nav class="showcase-nav">
+      <h2>Quick Navigation</h2>
+      <ul>
+        <li><a href="#typography">Typography</a></li>
+        <li><a href="#wiki-links">Wiki Links</a></li>
+        <li><a href="#transclusions">Transclusions</a></li>
+        <li><a href="#tables">Tables</a></li>
+        <li><a href="#blockquotes">Blockquotes</a></li>
+        <li><a href="#code">Code</a></li>
+        <li><a href="#lists">Lists</a></li>
+        <li><a href="#html-elements">HTML Elements</a></li>
+        <li><a href="#key-trio"><strong>Key Trio</strong></a></li>
+        <li><a href="#nesting-demo"><strong>3-Level Nesting</strong></a></li>
+      </ul>
+    </nav>
+
+    <!-- ================================================================== -->
+    <!-- DESIGN PHILOSOPHY -->
+    <!-- ================================================================== -->
+    <section class="showcase-section">
+      <div class="showcase-section-title">Design Philosophy</div>
+      <div class="showcase-example">
+        <p style="color: var(--flow-text-secondary); margin: 0;">
+          <strong style="color: var(--flow-text-primary);">The Quiet Page:</strong>
+          Imagine writing in a leather notebook in a quiet library. The page is calm.
+          Marginalia exists but does not demand attention. When you need to reference
+          something, it is there. When you do not, it recedes.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- MAIN EDITOR PREVIEW -->
+    <!-- ================================================================== -->
+    <main class="editor-preview">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TYPOGRAPHY -->
+      <!-- ================================================================ -->
+      <section id="typography" class="showcase-section">
+        <div class="showcase-section-title">Typography</div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Heading Scale (1.2 ratio - minor third)</div>
+          <div class="showcase-example">
+            <h1>Heading Level 1 (1.728rem)</h1>
+            <h2>Heading Level 2 (1.44rem)</h2>
+            <h3>Heading Level 3 (1.32rem)</h3>
+            <h4>Heading Level 4 (1.2rem)</h4>
+            <h5>Heading Level 5 (1.1rem)</h5>
+            <h6>Heading Level 6 (1rem)</h6>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Body Text</div>
+          <div class="showcase-example">
+            <p>Regular paragraph text with <strong>bold</strong>, <em>italic</em>, and <strong><em>bold italic</em></strong> formatting. The line height is set to 1.7 for comfortable reading during extended sessions.</p>
+            <p>Second paragraph demonstrating the vertical rhythm. Notice the clean spacing between paragraphs without excessive gaps that would break reading flow.</p>
+          </div>
+        </div>
+      </section>
+
+      <hr>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: WIKI LINKS -->
+      <!-- ================================================================ -->
+      <section id="wiki-links" class="showcase-section">
+        <div class="showcase-section-title">Wiki Links</div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">All States</div>
+          <div class="showcase-example">
+            <div class="showcase-row">
+              <div class="showcase-item">
+                <div class="showcase-item-label">Resolved (default)</div>
+                <span class="wikiLink resolved">[[welcome]]</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Loading</div>
+                <span class="wikiLink loading">[[loading-note]]</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Broken (does not exist)</div>
+                <span class="wikiLink broken">[[does-not-exist]]</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Error (resolution failed)</div>
+                <span class="wikiLink error">[[error-note]]</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">In Context</div>
+          <div class="showcase-example">
+            <p>This paragraph contains <span class="wikiLink resolved">[[wiki-links]]</span> naturally embedded in text. Notice how they feel like emphasized text rather than UI buttons. You can also have <span class="wikiLink resolved">[[multiple]]</span> <span class="wikiLink resolved">[[links]]</span> in close proximity.</p>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Multi-Note Selector</div>
+          <div class="showcase-example">
+            <div style="position: relative; display: inline-block;">
+              <span class="wikiLink resolved">[[shared-concept]]<span class="wikiLinkMultiIcon">&#9662;</span></span>
+              <div class="wikiLinkSelector" style="position: relative; margin-top: 8px;">
+                <div class="wikiLinkSelectorItem">work-vault: Shared Concept</div>
+                <div class="wikiLinkSelectorItem">personal-vault: Shared Concept</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TRANSCLUSIONS -->
+      <!-- ================================================================ -->
+      <section id="transclusions" class="showcase-section">
+        <div class="showcase-section-title">Transclusions (Embedded Notes)</div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Level 1 - Resolved</div>
+          <div class="showcase-example">
+            <div class="standardTransclusion resolved">
+              <div class="standardTransclusionHeader">
+                <a class="standardTransclusionSourcePill">tips-and-tricks</a>
+              </div>
+              <div class="standardTransclusionContent">
+                <h3>Pro Tips</h3>
+                <ul>
+                  <li>Use <code>[[note]]</code> for links</li>
+                  <li>Use <code>![[note]]</code> for embedding</li>
+                  <li><strong>Bold</strong> and <em>italic</em> work naturally</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Loading State</div>
+          <div class="showcase-example">
+            <div class="standardTransclusion loading">
+              <div class="standardTransclusionHeader">
+                <a class="standardTransclusionSourcePill">loading-note</a>
+              </div>
+              <div class="standardTransclusionContent">
+                <div class="standardTransclusionStatusMessage">Loading...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Not Found / Broken</div>
+          <div class="showcase-example">
+            <div class="standardTransclusion notFound">
+              <div class="standardTransclusionHeader">
+                <a class="standardTransclusionSourcePill">missing-note</a>
+              </div>
+              <div class="standardTransclusionContent">
+                <div class="standardTransclusionNotFound">Note not found: [[missing-note]]</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Error State</div>
+          <div class="showcase-example">
+            <div class="standardTransclusion error">
+              <div class="standardTransclusionHeader">
+                <a class="standardTransclusionSourcePill">error-note</a>
+              </div>
+              <div class="standardTransclusionContent">
+                <div class="standardTransclusionError">Failed to load content: Network error</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Loop Detected</div>
+          <div class="showcase-example">
+            <div class="standardTransclusion resolved">
+              <div class="standardTransclusionHeader">
+                <a class="standardTransclusionSourcePill">loop-test-a</a>
+              </div>
+              <div class="standardTransclusionContent">
+                <p>This note embeds another:</p>
+                <div class="standardTransclusion level-2 resolved">
+                  <div class="standardTransclusionHeader">
+                    <a class="standardTransclusionSourcePill">loop-test-b</a>
+                  </div>
+                  <div class="standardTransclusionContent">
+                    <p>This would embed loop-test-a again:</p>
+                    <div class="standardTransclusionLoopMessage">Loop detected: [[loop-test-a]] is already in the transclusion chain</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Multi-Vault Tabs</div>
+          <div class="showcase-example">
+            <div class="standardTransclusion resolved">
+              <div class="standardTransclusionHeader">
+                <a class="standardTransclusionSourcePill">shared-concept</a>
+              </div>
+              <div class="standardTransclusionTabBar">
+                <button class="standardTransclusionTab active">work-vault</button>
+                <button class="standardTransclusionTab">personal-vault</button>
+              </div>
+              <div class="standardTransclusionContent">
+                <p>Work-related perspective on this shared concept. See also: <span class="wikiLink resolved">[[related-work-note]]</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TABLES -->
+      <!-- ================================================================ -->
+      <section id="tables" class="showcase-section">
+        <div class="showcase-section-title">Tables</div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Basic Table with Wiki Links</div>
+          <div class="showcase-example">
+            <table>
+              <thead>
+                <tr>
+                  <th>Element</th>
+                  <th>Syntax</th>
+                  <th>Example</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Wiki Link</td>
+                  <td><code>[[note-name]]</code></td>
+                  <td><span class="wikiLink resolved">[[welcome]]</span></td>
+                </tr>
+                <tr>
+                  <td>Transclusion</td>
+                  <td><code>![[note-name]]</code></td>
+                  <td><em>embeds content</em></td>
+                </tr>
+                <tr>
+                  <td>Broken Link</td>
+                  <td><code>[[missing]]</code></td>
+                  <td><span class="wikiLink broken">[[missing]]</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Table Row Hover (hover over rows)</div>
+          <div class="showcase-example">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Project Alpha</td>
+                  <td>Development</td>
+                  <td>Active</td>
+                </tr>
+                <tr>
+                  <td>Project Beta</td>
+                  <td>Research</td>
+                  <td>Planning</td>
+                </tr>
+                <tr>
+                  <td>Project Gamma</td>
+                  <td>Design</td>
+                  <td>Complete</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <hr>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: BLOCKQUOTES -->
+      <!-- ================================================================ -->
+      <section id="blockquotes" class="showcase-section">
+        <div class="showcase-section-title">Blockquotes</div>
+
+        <div class="showcase-example">
+          <blockquote>
+            <p>This is a blockquote. Notice how it uses the same left-border pattern as transclusions but with a neutral color, keeping them visually distinct while maintaining design consistency.</p>
+          </blockquote>
+
+          <blockquote>
+            <p>Multi-paragraph blockquote:</p>
+            <p>Second paragraph with <code>inline code</code> and <span class="wikiLink resolved">[[wiki-links]]</span>.</p>
+          </blockquote>
+        </div>
+      </section>
+
+      <hr>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: CODE -->
+      <!-- ================================================================ -->
+      <section id="code" class="showcase-section">
+        <div class="showcase-section-title">Code</div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Inline Code</div>
+          <div class="showcase-example">
+            <p>Use <code>[[note]]</code> for wiki links and <code>![[note]]</code> for transclusions. Functions like <code>handleClick()</code> are styled in the accent color.</p>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Fenced Code Block</div>
+          <div class="showcase-example">
+            <pre><code>function greet(name: string): string {
+  return `Hello, ${name}!`;
+}
+
+const result = greet('World');
+console.log(result); // Hello, World!</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <hr>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: LISTS -->
+      <!-- ================================================================ -->
+      <section id="lists" class="showcase-section">
+        <div class="showcase-section-title">Lists</div>
+
+        <div class="showcase-row">
+          <div class="showcase-item">
+            <div class="showcase-subsection-title">Unordered List</div>
+            <ul>
+              <li>First item</li>
+              <li>Second with <span class="wikiLink resolved">[[wiki-link]]</span></li>
+              <li>Third with <code>inline code</code></li>
+              <li>Nested list:
+                <ul>
+                  <li>Nested item 1</li>
+                  <li>Nested item 2</li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+          <div class="showcase-item">
+            <div class="showcase-subsection-title">Ordered List</div>
+            <ol>
+              <li>Read <span class="wikiLink resolved">[[welcome]]</span></li>
+              <li>Check <span class="wikiLink resolved">[[features]]</span></li>
+              <li>Explore <span class="wikiLink resolved">[[tips-and-tricks]]</span></li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <hr>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: HTML ELEMENTS -->
+      <!-- ================================================================ -->
+      <section id="html-elements" class="showcase-section">
+        <div class="showcase-section-title">HTML Inline Elements</div>
+
+        <div class="showcase-example">
+          <div class="showcase-row">
+            <div class="showcase-item">
+              <div class="showcase-item-label">Highlight</div>
+              <p><mark>highlighted text</mark></p>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Underline/Insert</div>
+              <p><ins>underlined text</ins></p>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Keyboard</div>
+              <p><kbd>Ctrl</kbd>+<kbd>S</kbd></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-example">
+          <div class="showcase-row">
+            <div class="showcase-item">
+              <div class="showcase-item-label">Subscript (Chemical)</div>
+              <p>H<sub>2</sub>O, CO<sub>2</sub>, H<sub>2</sub>SO<sub>4</sub></p>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Superscript (Exponents)</div>
+              <p>E = mc<sup>2</sup>, x<sup>2</sup> + y<sup>2</sup></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: KEY TRIO -->
+      <!-- ================================================================ -->
+      <section id="key-trio" class="showcase-section">
+        <div class="showcase-section-title">Key Trio: Wiki Links + Transclusions + Tables</div>
+
+        <div class="showcase-example" style="background: var(--flow-bg-primary); border: 1px solid var(--flow-border-subtle);">
+          <h2 style="margin-top: 0;">Meeting Notes</h2>
+
+          <p>Discussion with <span class="wikiLink resolved">[[team-alpha]]</span> about the <span class="wikiLink resolved">[[q1-roadmap]]</span>. Follow up on <span class="wikiLink broken">[[action-items]]</span>.</p>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Topic</th>
+                <th>Owner</th>
+                <th>Status</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="wikiLink resolved">[[auth-system]]</span></td>
+                <td>Alice</td>
+                <td><mark>In Progress</mark></td>
+                <td>See <span class="wikiLink resolved">[[auth-spec]]</span></td>
+              </tr>
+              <tr>
+                <td><span class="wikiLink resolved">[[api-design]]</span></td>
+                <td>Bob</td>
+                <td>Complete</td>
+                <td>Reviewed in <span class="wikiLink resolved">[[design-review]]</span></td>
+              </tr>
+              <tr>
+                <td><span class="wikiLink broken">[[mobile-app]]</span></td>
+                <td>TBD</td>
+                <td style="color: var(--flow-state-error);">Blocked</td>
+                <td>Waiting on <span class="wikiLink resolved">[[budget-approval]]</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>Key Decision</h3>
+
+          <div class="standardTransclusion resolved">
+            <div class="standardTransclusionHeader">
+              <a class="standardTransclusionSourcePill">auth-spec</a>
+            </div>
+            <div class="standardTransclusionContent">
+              <h3 style="margin-top: 0;">Authentication Specification</h3>
+              <p>Use OAuth 2.0 with PKCE flow. Token refresh handled by <span class="wikiLink resolved">[[token-service]]</span>.</p>
+              <table>
+                <thead>
+                  <tr><th>Endpoint</th><th>Method</th><th>Auth</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>/login</code></td><td>POST</td><td>None</td></tr>
+                  <tr><td><code>/refresh</code></td><td>POST</td><td>Refresh Token</td></tr>
+                  <tr><td><code>/user</code></td><td>GET</td><td>Bearer</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <h3>Related Documents</h3>
+
+          <ul>
+            <li><span class="wikiLink resolved">[[team-alpha]]</span> - Team overview and contacts</li>
+            <li><span class="wikiLink resolved">[[q1-roadmap]]</span> - Quarterly planning document</li>
+            <li><span class="wikiLink resolved">[[architecture-decisions]]</span> - ADR index</li>
+          </ul>
+        </div>
+      </section>
+
+      <hr>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: 3-LEVEL NESTING DEMO -->
+      <!-- ================================================================ -->
+      <section id="nesting-demo" class="showcase-section">
+        <div class="showcase-section-title">3-Level Transclusion Nesting</div>
+
+        <div class="showcase-example" style="background: var(--flow-bg-primary); border: 1px solid var(--flow-border-subtle);">
+          <p>This demonstrates how nested transclusions appear with progressively darker accent borders.</p>
+
+          <!-- Level 1 -->
+          <div class="standardTransclusion resolved">
+            <div class="standardTransclusionHeader">
+              <a class="standardTransclusionSourcePill">level-1-note</a>
+            </div>
+            <div class="standardTransclusionContent">
+              <h3 style="margin-top: 0;">Level 1 Content</h3>
+              <p>This is the first level of nesting. The left border uses <code>--flow-accent-level1</code> (#5fb3b3, the primary warm teal).</p>
+
+              <!-- Level 2 -->
+              <div class="standardTransclusion level-2 resolved">
+                <div class="standardTransclusionHeader">
+                  <a class="standardTransclusionSourcePill">level-2-note</a>
+                </div>
+                <div class="standardTransclusionContent">
+                  <h4 style="margin-top: 0;">Level 2 Content</h4>
+                  <p>Second level uses <code>--flow-accent-level2</code> (#4a9999, slightly darker). Contains <span class="wikiLink resolved">[[wiki-links]]</span>.</p>
+
+                  <!-- Level 3 -->
+                  <div class="standardTransclusion level-3 resolved">
+                    <div class="standardTransclusionHeader">
+                      <a class="standardTransclusionSourcePill">level-3-note</a>
+                    </div>
+                    <div class="standardTransclusionContent">
+                      <h5 style="margin-top: 0;">Level 3 Content</h5>
+                      <p>Third level uses <code>--flow-accent-level3</code> (#3a8080, darkest). All deeper levels also use this value.</p>
+                      <blockquote>
+                        <p>Even blockquotes work naturally inside deep nesting.</p>
+                      </blockquote>
+                    </div>
+                  </div>
+
+                  <p>Back to level 2 content after the nested transclusion.</p>
+                </div>
+              </div>
+
+              <p>Back to level 1 content. Notice how each level maintains clear visual distinction through the graduated accent colors.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr>
+
+      <!-- ================================================================ -->
+      <!-- COLOR CONTRAST REFERENCE -->
+      <!-- ================================================================ -->
+      <section class="showcase-section">
+        <div class="showcase-section-title">Color Contrast Reference (WCAG AA)</div>
+
+        <div class="showcase-example">
+          <table>
+            <thead>
+              <tr>
+                <th>Element</th>
+                <th>Foreground</th>
+                <th>Background</th>
+                <th>Ratio</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Body text</td>
+                <td>#e4e8ef</td>
+                <td>#1e2128</td>
+                <td>12.1:1</td>
+              </tr>
+              <tr>
+                <td><span class="wikiLink resolved">Wiki-link</span></td>
+                <td>#5fb3b3</td>
+                <td>#1e2128</td>
+                <td>6.4:1</td>
+              </tr>
+              <tr>
+                <td style="color: var(--flow-text-secondary);">Muted text</td>
+                <td>#a0a8b6</td>
+                <td>#1e2128</td>
+                <td>5.5:1</td>
+              </tr>
+              <tr>
+                <td><span class="wikiLink error">Error</span></td>
+                <td>#e06c75</td>
+                <td>#1e2128</td>
+                <td>5.8:1</td>
+              </tr>
+            </tbody>
+          </table>
+          <p style="font-size: var(--flow-font-sm); color: var(--flow-text-tertiary); margin-top: 1em;">All ratios exceed WCAG AA requirement (4.5:1 for normal text).</p>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</body>
+</html>

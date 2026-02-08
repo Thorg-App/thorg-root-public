@@ -1,0 +1,334 @@
+/**
+ * Editor Content Styles
+ *
+ * Comprehensive styling for markdown content rendered inside the ProseMirror editor.
+ * All rules are scoped under .ProseMirror to override Nord theme defaults without
+ * leaking into other UI elements.
+ *
+ * Uses CSS variables from editor-variables.css for theming consistency.
+ */
+
+/* ==========================================================================
+ * Tables
+ * Based on UX-approved design (table-option-4)
+ * Features: bordered cells, header styling, row hover effect
+ *
+ * Note: Uses high specificity selectors to override Milkdown's Nord theme
+ * which sets its own table styles via .milkdown-theme-nord.prose selectors.
+ * ========================================================================== */
+
+/* Table container - override Nord theme's width: 100% */
+/* Thicker outer border + rounded corners create clear table boundaries (Bear app style) */
+/* Note: .milkdown prefix needed on .milkdown-theme-nord selectors to beat
+   Tailwind prose @media rule that sets border-radius: var(--radius-lg) */
+.ProseMirror table,
+.milkdown .milkdown-theme-nord table,
+.milkdown .milkdown-theme-nord.prose table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: auto;
+  font-size: var(--thorg-table-font-size);
+  border: var(--thorg-table-outer-border-width) solid var(--thorg-table-outer-border-color);
+  border-radius: var(--thorg-table-border-radius);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+/* Header cells - override Nord theme (including nth-child styling) */
+/* Reset border first: Milkdown Nord sets border-width:1px on all sides of th/td. */
+.ProseMirror th,
+.milkdown-theme-nord th,
+.milkdown-theme-nord.prose th,
+.milkdown-theme-nord.prose :where(th):nth-child(odd),
+.milkdown-theme-nord.prose :where(th):nth-child(even) {
+  padding: var(--thorg-table-cell-padding-vertical) var(--thorg-table-cell-padding-horizontal) !important;
+  text-align: left;
+  font-weight: var(--thorg-table-header-weight);
+  color: var(--thorg-table-header-color);
+  background: var(--thorg-table-header-bg) !important;
+  border: none;
+  border-bottom: var(--thorg-table-header-border-bottom-width) solid var(--thorg-table-header-border-bottom-color);
+}
+
+/* Header cell vertical borders (except last column) */
+.ProseMirror th:not(:last-child),
+.milkdown-theme-nord th:not(:last-child) {
+  border-right: var(--thorg-table-header-border-right-width) solid var(--thorg-table-header-border-right-color);
+}
+
+/* Corner radius for header cells - subtract border width for seamless fit */
+.ProseMirror tr:first-child th:first-child,
+.milkdown-theme-nord tr:first-child th:first-child {
+  border-top-left-radius: calc(var(--thorg-table-border-radius) - var(--thorg-table-outer-border-width));
+}
+
+.ProseMirror tr:first-child th:last-child,
+.milkdown-theme-nord tr:first-child th:last-child {
+  border-top-right-radius: calc(var(--thorg-table-border-radius) - var(--thorg-table-outer-border-width));
+}
+
+/* Body cells - override Nord theme's nth-child background colors */
+/* Reset border first: Milkdown Nord sets border-width:1px on all sides of th/td. */
+.ProseMirror td,
+.milkdown-theme-nord td,
+.milkdown-theme-nord.prose td,
+.milkdown-theme-nord.prose :where(td):nth-child(odd),
+.milkdown-theme-nord.prose :where(td):nth-child(even) {
+  padding: var(--thorg-table-cell-padding-vertical) var(--thorg-table-cell-padding-horizontal) !important;
+  text-align: left;
+  color: var(--thorg-table-cell-color);
+  background: transparent !important;
+  border: none;
+  border-bottom: var(--thorg-table-cell-border-bottom-width) solid var(--thorg-table-cell-border-bottom-color);
+  transition: background 0.1s ease;
+}
+
+/* Body cell vertical borders (except last column) */
+.ProseMirror td:not(:last-child),
+.milkdown-theme-nord td:not(:last-child) {
+  border-right: var(--thorg-table-cell-border-right-width) solid var(--thorg-table-cell-border-right-color);
+}
+
+/* Remove bottom border from last row */
+.ProseMirror tr:last-child td,
+.milkdown-theme-nord tr:last-child td {
+  border-bottom: none;
+}
+
+/* Corner radius for bottom row cells - subtract border width for seamless fit */
+.ProseMirror tr:last-child td:first-child,
+.milkdown-theme-nord tr:last-child td:first-child {
+  border-bottom-left-radius: calc(var(--thorg-table-border-radius) - var(--thorg-table-outer-border-width));
+}
+
+.ProseMirror tr:last-child td:last-child,
+.milkdown-theme-nord tr:last-child td:last-child {
+  border-bottom-right-radius: calc(var(--thorg-table-border-radius) - var(--thorg-table-outer-border-width));
+}
+
+/* Row hover effect - only affects body rows (rows with td cells), not header rows */
+/* Note: ProseMirror tables may not use tbody, so we target rows containing td */
+.ProseMirror tr:has(td):hover td,
+.milkdown-theme-nord tr:has(td):hover td {
+  background: var(--thorg-table-row-hover-bg) !important;
+}
+
+/* ==========================================================================
+ * Table Cells Containing Transclusions
+ *
+ * GOAL: Make transclusions fill the entire table cell with no visible gap.
+ *
+ * CHALLENGE: ProseMirror wraps inline nodes in a specific DOM structure:
+ *   td > p > span > div.standardTransclusion
+ *
+ * Additionally, ProseMirror adds trailing <br> and <img> elements after the
+ * span for cursor positioning purposes. These elements cause ~27px of
+ * unwanted vertical space at the bottom of the cell.
+ *
+ * SOLUTION: Use a flexbox chain through all wrapper elements so each one
+ * stretches to fill its parent. Hide the trailing BR/IMG elements.
+ *
+ * WHY CSS-ONLY (not React component detection):
+ * - Component-based detection via useEffect/useLayoutEffect failed due to
+ *   ProseMirror NodeView lifecycle timing - the DOM hierarchy isn't fully
+ *   connected when React effects run.
+ * - CSS :has() selector reliably detects the table cell context without
+ *   any timing issues.
+ *
+ * RESULT: Gap reduced from 27px to ~1px (sub-pixel rendering variance).
+ *
+ * See also: standardTransclusion.css for card-styling removal in table context.
+ * E2E tests: e2e/transclusion-table-cell.spec.ts
+ * ========================================================================== */
+
+/* Remove default cell padding when transclusion fills the cell */
+.ProseMirror td:has(.standardTransclusion),
+.milkdown-theme-nord td:has(.standardTransclusion),
+.milkdown-theme-nord.prose td:has(.standardTransclusion),
+.milkdown-theme-nord.prose :where(td):nth-child(odd):has(.standardTransclusion),
+.milkdown-theme-nord.prose :where(td):nth-child(even):has(.standardTransclusion) {
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column;
+}
+
+/* Flexbox chain: td > p (paragraph wrapper) */
+.ProseMirror td:has(.standardTransclusion) > p,
+.milkdown-theme-nord td:has(.standardTransclusion) > p {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+/* Flexbox chain: p > span (ProseMirror NodeView wrapper) */
+.ProseMirror td:has(.standardTransclusion) > p > span,
+.milkdown-theme-nord td:has(.standardTransclusion) > p > span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Flexbox chain: span > div.standardTransclusion */
+.ProseMirror td .standardTransclusion,
+.milkdown-theme-nord td .standardTransclusion {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Content area fills remaining space after header */
+.ProseMirror td .standardTransclusionContent,
+.milkdown-theme-nord td .standardTransclusionContent {
+  flex: 1;
+}
+
+/*
+ * Hide trailing BR/IMG elements that ProseMirror adds for cursor positioning.
+ * These cause ~19px (br) + ~8px (img) of unwanted vertical space.
+ */
+.ProseMirror td:has(.standardTransclusion) > p > br,
+.ProseMirror td:has(.standardTransclusion) > p > img,
+.milkdown-theme-nord td:has(.standardTransclusion) > p > br,
+.milkdown-theme-nord td:has(.standardTransclusion) > p > img {
+  display: none;
+}
+
+/* Selected cells - override Nord theme's selected cell highlight */
+.ProseMirror td.selectedCell,
+.ProseMirror th.selectedCell,
+.milkdown-theme-nord.prose.ProseMirror .selectedCell:after {
+  background: color-mix(in srgb, var(--thorg-editor-link-color) 12%, transparent);
+}
+
+/* ==========================================================================
+ * Inline Code
+ * ========================================================================== */
+
+.ProseMirror :not(pre) > code {
+  background: var(--thorg-editor-surface-dark);
+  color: var(--thorg-editor-link-color);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  font-size: 0.9em;
+  border: 1px solid var(--thorg-editor-code-border-color);
+}
+
+/* Prevent inline code styles from leaking into fenced code blocks */
+.ProseMirror pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  border-radius: 0;
+  font-size: 0.9em;
+  color: var(--thorg-editor-text-color);
+}
+
+/* ==========================================================================
+ * Headings
+ * ========================================================================== */
+
+.ProseMirror h1 {
+  font-size: 2em;
+  font-weight: 700;
+  color: var(--thorg-editor-heading-bright);
+  letter-spacing: -0.02em;
+  margin: 1.4em 0 0.6em;
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid var(--thorg-editor-surface-dark);
+}
+
+.ProseMirror h2 {
+  font-size: 1.5em;
+  font-weight: 600;
+  color: var(--thorg-editor-heading-secondary);
+  margin: 1.3em 0 0.5em;
+  padding-bottom: 0.2em;
+  border-bottom: 1px solid color-mix(in srgb, var(--thorg-editor-surface-dark) 50%, transparent);
+}
+
+.ProseMirror h3 {
+  font-size: 1.25em;
+  font-weight: 600;
+  color: var(--thorg-editor-text-color);
+  margin: 1.2em 0 0.4em;
+}
+
+.ProseMirror h4 {
+  font-size: 1.1em;
+  font-weight: 600;
+  color: var(--thorg-editor-text-color);
+  margin: 1.1em 0 0.3em;
+}
+
+.ProseMirror h5 {
+  font-size: 1em;
+  font-weight: 600;
+  color: var(--thorg-editor-text-muted);
+  margin: 1em 0 0.3em;
+}
+
+.ProseMirror h6 {
+  font-size: 0.9em;
+  font-weight: 600;
+  color: var(--thorg-editor-text-muted);
+  margin: 1em 0 0.3em;
+}
+
+/* First heading in the editor should not have top margin */
+.ProseMirror > :is(h1, h2, h3, h4, h5, h6):first-child {
+  margin-top: 0;
+}
+
+/* ==========================================================================
+ * Blockquotes
+ * ========================================================================== */
+
+.ProseMirror blockquote {
+  border-left: var(--thorg-editor-blockquote-border-width) solid var(--thorg-editor-blockquote-border-color);
+  padding-left: 1em;
+  margin-left: 0;
+  color: var(--thorg-editor-blockquote-text-color);
+}
+
+/* ==========================================================================
+ * Horizontal Rules
+ * ========================================================================== */
+
+.ProseMirror hr {
+  border: none;
+  border-top: 1px solid var(--thorg-editor-surface-dark);
+  margin: 1.5em 0;
+}
+
+/* ==========================================================================
+ * Links (standard markdown, not wiki-links)
+ * ========================================================================== */
+
+.ProseMirror a:not(.wikiLink):not(.standardTransclusionSourcePill) {
+  color: var(--thorg-editor-link-color);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--thorg-editor-link-color) 30%, transparent);
+  transition: border-color var(--thorg-editor-transition-duration);
+}
+
+.ProseMirror a:not(.wikiLink):not(.standardTransclusionSourcePill):hover {
+  border-bottom-color: var(--thorg-editor-link-color);
+}
+
+/* ==========================================================================
+ * Lists
+ * ========================================================================== */
+
+.ProseMirror ul,
+.ProseMirror ol {
+  padding-left: 1.5em;
+}
+
+.ProseMirror li {
+  margin-bottom: 0.25em;
+}
+
+.ProseMirror li > p {
+  margin: 0;
+}

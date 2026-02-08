@@ -1,0 +1,40 @@
+---
+description: Instructions for testing the uber jar after it is built.
+globs: * 
+---
+
+## Testing the Uber Jar
+
+### Uber Jar location
+After building the uber jar ([how_to_build.mdc](mdc:.cursor/rules/how_to_build.mdc)).
+
+The uberJar/fat will be located at
+
+```bash
+${THORG_KOTLIN_JVM_ROOT:?}/thorgDevCli/build/libs/thorgDevCli-1.0.0-uberJar.jar
+```
+
+### How to run
+From within the `[${THORG_KOTLIN_JVM_ROOT:?}/thorgDevCli]` directory, run the following command:
+
+```bash
+java -cp ./build/libs/thorgDevCli-1.0.0-uberJar.jar <FullyResolvedMain>
+```
+
+### Example
+
+#### Main method in file=[thorgDevCli/src/main/kotlin/com/thorg/devCli/shellWrapped/HiThorgMain.kt]
+```kt
+package com.thorg.devCli.shellWrapped
+
+fun main(args: Array<String>) {
+  println("Hi Thorg!")
+}
+```
+
+You would run it with the following command:
+
+```bash
+java -cp ./build/libs/thorgDevCli-1.0.0-uberJar.jar com.thorg.devCli.shellWrapped.HiThorgMainKt "$@"
+```
+

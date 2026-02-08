@@ -1,0 +1,1 @@
+0_0: Must be PURE bash no dependencies.

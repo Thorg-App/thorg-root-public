@@ -1,0 +1,439 @@
+---
+description: Rules for writing robust bash scripts and bash functions.
+globs: *.sh
+---
+
+## Bash Script Best Practices
+
+This document outlines key guidelines for writing robust bash scripts and functions.
+
+### Mandatory Variable Checks
+
+#### What
+
+Ensure required parameters are provided using parameter expansion with error messages.
+
+#### Example
+
+##### Input
+
+```bash
+local file_path="${1:?file name or path}"
+```
+
+##### Usage
+
+```bash
+echo "file=[${file_path:?}]"
+```
+
+#### Why
+
+Guarantees that the script stops with a clear error if a required variable is missing.
+
+---
+
+### Proper Quoting
+
+#### What
+
+Always quote variable expansions to avoid unexpected word splitting and globbing.
+
+#### Example
+
+##### Input
+
+```bash
+echo "file=[${file_path:?}]"
+```
+
+#### Why
+
+- Preserves spaces and special characters.
+- Produces predictable and reliable output.
+
+---
+
+### Local Scope for Variables
+
+#### What
+
+Within functions, use `local` to restrict variable scope and prevent leakage into the global environment.
+
+#### Example
+
+##### Input
+
+```bash
+some.function.name() {
+  local file_path="${1:?file name or path}"
+  # Process the file
+}
+```
+
+#### Why
+
+Limits side effects by keeping variables contained within the function.
+
+---
+
+### DRY Principle (Don't Repeat Yourself)
+
+#### What
+
+Encapsulate common logic into functions to avoid duplicating code.
+
+#### Example
+
+##### Input
+
+```bash
+string.prefix(){
+  local prefix="${1:?Prefix is required}"
+  
+  if [ -t 0 ]; then
+    local input_string="${2:?Input string is required when not piping}"
+    echo "${prefix}${input_string}"
+  else
+    while IFS= read -r line; do
+      echo "${prefix}${line}"
+    done
+  fi
+}
+
+```
+
+#### Why
+
+- Simplifies maintenance.
+- Reduces the risk of errors from repetitive code.
+- Makes it easier to understand and modify the script.
+
+---
+
+### Self-Documenting Code
+
+#### What
+
+Write clear, descriptive code that explains itself through naming conventions and succinct comments.
+
+#### Best Practices
+
+- Use meaningful names for variables and functions.
+- Comment on the intent and rationale behind decisions, not just the actions.
+
+---
+
+### Consistent Error Handling
+
+#### What
+
+Use a uniform error-handling mechanism: `throw` function, to manage failures consistently.
+
+Favor `throw` over `return 1`.
+
+#### `throw` is already implemented as:
+
+```bash
+throw(){
+  interrupt "${*}"
+}
+
+interrupt(){
+    echo.red "Interrupting: ${*}" 1>&2;
+    echo.yellow "FunctionChain: $(function_chain)" 1>&2;
+    echo.yellow "PWD: $PWD" 1>&2;
+    echo.yellow "PID    : $$" 1>&2;
+    echo.yellow "BASHPID: $BASHPID" 1>&2;
+    interrupt_quietly
+}
+
+interrupt_quietly(){
+    kill -INT 0;
+    kill -INT -$$;
+    echo.red "Interrupting failed. We will now 'exit 1' to make sure we aren't continuing with a failed state." 1>&2;
+    exit 1
+}
+```
+
+#### Usage example
+
+```bash
+[ ! -f "$file_path" ] && throw "File does not exist: ${file_path}"
+```
+
+#### Why
+
+Provides a predictable method for error handling, enhancing the script's robustness and readability.
+
+---
+
+### Use `eai` for functions without arguments.
+
+#### What
+
+Feed functions through `eai` to execute functions that do not require arguments.
+
+```bash
+# EAI implementation that already exists in environment
+eai(){
+   execute_announce_or_interrupt "${@:?}"
+}
+
+execute_announce_or_interrupt(){
+  execute_announce "${@:?}" || throw "Failed to execute [${*:?}]"
+}
+```
+
+#### Example
+
+```bash
+eai some_function
+```
+
+#### Why
+
+`eai` will execute the given function, will print what function is being executed. And will `throw` if the function fails.
+
+#### Why only without arguments?
+`eai` will store the function in a temporary file, and the quoting of the arguments can be lost. Hence, it's only use it for functions that don't require arguments. And use `some_function "with-args' || throw "..."` pattern otherwise. 
+
+---
+
+### Use `cdi` when changing directory to a known existing directory
+#### What
+Use `cdi` to change directories to a known existing directory. This function stands for `change directory or interrupt`. 
+
+#### How 
+```bash
+# No need to check for whether 'cdi' was successful or not, as it will throw if it fails.
+cdi "${destination_dir:?}"
+```
+
+### Bash Function Naming Convention
+
+#### What
+
+Use the following structure for naming functions in a way that conveys both hierarchy and clarity:
+
+- **Periods (`.`)** for **namespace-like** separation.
+- **Underscores (`_`)** for separating words within the same "namespace level."
+
+#### Example
+
+- `thorg_dev.server.out_file.tail.errors_and_above`
+- `thorg_dev.server.out_file.tail.jq_select.log_lines.with_metrics`
+
+#### Why
+
+- **Readability**: Periods group related segments, underscores clarify multi-word segments.
+- **Maintainability**: Easier to visually parse and logically organize.
+- **Consistency**: Establishes a predictable pattern for referencing and naming complex components.
+
+---
+
+### Logging and Function Entry Output
+
+To log general information, use `echo.log`, which prints messages clearly for standard logging purposes to STDERR. When
+entering a function, call `echo.func` **with all arguments** to document the function call and its parameters.
+
+**Example:**
+
+```bash
+files.create_soft_link(){
+  echo.func "${@}"
+
+  if [[ "$#" -ne 2 ]]; then
+    throw "Illegal number of parameters. Expected 2, but got $#. Usage: files.create_soft_link <source_file> <soft_link> "
+  fi
+
+  local source_file="${1:?source_file}"
+  local target_soft_link="${2:?target_soft_link}"
+
+  [[ ! -e "$source_file" ]] && throw "File $source_file does not exist. Not creating a soft link."
+  [[ -e "$target_soft_link" ]] && throw "File $target_soft_link already exists. Not creating a soft link."
+
+  ln -s "$source_file" "$target_soft_link" || {
+    throw "Failed to create soft link: $target_soft_link -> $source_file"
+  }
+
+  echo.log "Created soft link: $target_soft_link -> $source_file"
+}
+export -f files.create_soft_link
+```
+
+#### Bash scripts: Portable Shebang Line
+Ensure that every bash script starts with a portable shebang line using `/usr/bin/env` to locate the bash executable dynamically.
+
+```bash
+#!/usr/bin/env bash
+```
+
+
+#### Pipeable output:
+Make sure the output of functions is pipeable. When adding additional logging messages.
+
+Either use `echo.log` (already exists and prints to STDERR) or route custom echo messages to STDERR.
+
+So that only the key output of the function is returned to the STDOUT and can be piped to other functions.
+
+### Functions that exist in environment
+#### `echo.func`
+Logs the current function and arguments.
+
+#### Additional `echo` Variants
+
+The environment also includes the following echo variants for colored or styled output:
+
+```
+echo
+echo.bold
+echo.italic
+echo.cyan
+echo.green
+echo.yellow
+echo.red
+echo.purple
+echo.underline
+echo.log  # Logs to STDERR
+```
+
+Use them to highlight specific messages or emphasize important information in your script’s output.
+
+#### install_if_missing (`brew` wrapper)
+Use `install_if_missing` when we need to make sure some extra command needs to 
+be installed. Under the hood this will use an installer like `brew` to install 
+the command if the command is missing. 
+
+If the command is present this will be a no-op and be quite performant. 
+
+```bash
+# install_if_missing: Installs a package if a specific command is not found.
+#
+# Arguments:
+#   $1: package_to_install (Required) - Package name for the installer.
+#   $2: command_to_check (Optional) - Command to verify existence. Defaults to $1.
+#
+# Action:
+#   IF `command_to_check` is missing, installs `package_to_install` using
+#   `brew`, `dnf`, or `apt-get` (depending on OS and what is available).
+#   IF `command_to_check` is installed: does nothing.
+install_if_missing(){
+```
+
+Example usage:
+```bash
+install_if_missing gettext envsubst
+```
+
+------
+
+---
+
+### Exported Functions: Avoid Arrays/Maps
+
+#### What
+
+Do not use Bash arrays (`declare -a`) or associative arrays (`declare -A`) within functions exported using `export -f`.
+
+#### Why
+
+`export -f` shares the function's *source code*, but **cannot** export the runtime structure of arrays or maps. When invoked in a subshell, these variables will be missing or incorrect, causing failures.
+
+#### Example (Failure Case)
+
+```bash
+#!/usr/bin/env bash
+
+# Function using an internal map
+map_func() {
+  local -A data=( [key]="value" )
+  echo "Data: ${data[key]}"
+}
+
+export -f map_func
+
+# Subshell cannot access the map structure correctly
+bash -c "map_func" # Output: Data: (likely empty or causes error)
+```
+
+#### How to Pass Data Instead
+
+If exporting functions (`export -f`), instead of arrays/maps:
+* Pass data as separate arguments.
+* Use delimited strings (parse inside the function).
+* Pipe data via standard input.
+
+If arrays/maps are essential: 
+- Have the child process **`source`** the script file containing the function definition instead of relying on `export -f`.
+- Rely on passing data through files.
+
+
+---
+
+### Grouping Output for File Redirection
+
+#### What
+
+Use brace grouping `{ ... }` to bundle multiple commands, typically `echo` statements, when redirecting their combined standard output to a single file. This applies to both appending (`>>`) and overwriting (`>`).
+
+#### Example
+
+##### Input (Recommended)
+
+```bash
+# Append multiple lines to $FILE efficiently
+{
+  echo "Line 1: Some configuration"
+  echo "Line 2: Another setting"
+  echo "Line 3: Final parameter"
+} >> "${FILE:?}"
+```
+
+---
+
+### Use GNU known wrappers
+
+#### What
+Utilize environment provided `gnu_` prefixed wrapper functions:
+- `date` -> `gnu_date`
+- `awk` -> `gnu_awk`
+- `sed` -> `gnu_sed`,
+- `find` -> `gnu_find`
+- `patch` -> `gnu_patch`
+
+#### How
+These wrappers automatically detect the OS and use the appropriate GNU version (e.g., `gdate` on macOS, `date` elsewhere), installing them via `install_if_missing` if needed.
+
+#### Example
+```bash
+# Instead of 'sed', use 'gnu_sed' for cross-platform compatibility
+gnu_sed 's/old_text/new_text/' input_file.txt
+```
+
+#### Why
+Ensures scripts relying on specific features or behaviors of GNU utilities run predictably everywhere, avoiding issues caused by differences (e.g., between BSD `sed` on macOS and GNU `sed`).
+
+---
+
+### !Write cross-platform BASH!
+<div class="important">
+<div class="central-tech-thought-centered">
+
+**Write cross-platform BASH code. So that it works on both macOS and Linux.**
+</div>
+</div>
+
+### Value formatting
+#### What
+Format values within `echo.log`,`throw` messages etc.  with `[]`.
+
+#### Example
+```bash
+echo.log "optional file=[${file:?}] was not found."
+throw "required file=[${file:?}] was not found."
+```
+---
+
+### Use Full Command Line Arguments
+**Always** use full command line arguments (long options) like `--user` instead of short options like `-u` when invoking commands.

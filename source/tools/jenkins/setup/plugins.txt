@@ -1,0 +1,17 @@
+git:5.7.0
+workflow-aggregator:600.vb_57cdd26fdd7
+pipeline-stage-view:2.37
+blueocean:1.27.17
+docker-workflow:611.v16e84da_6d3ff
+job-dsl:1.91
+credentials:1408.va_622a_b_f5b_1b_1
+ssh-credentials:355.v9b_e5b_cde5003
+git-client:6.1.2
+gradle:2.14.1
+timestamper:1.28
+ansicolor:1.0.6
+ws-cleanup:0.48
+pipeline-utility-steps:2.19.0
+pipeline-github:2.8-159.09e4403bc62f
+gitlab-plugin:1.9.7
+ssh-agent:384.ve275343791a_6

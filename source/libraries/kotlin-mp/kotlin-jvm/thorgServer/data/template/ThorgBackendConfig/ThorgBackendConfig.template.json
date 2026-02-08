@@ -1,0 +1,11 @@
+{
+  "startup": {
+    "workspacePath": "${THORG_ROOT}/dendron_notes",
+    "thorgUsername": "${USER}",
+    "machineName": "${HOSTNAME}"
+  },
+  "visit": {
+    "minVisitationTimeMillis": 3000,
+    "autoUnfocusTtlMillis": 180000
+  }
+}

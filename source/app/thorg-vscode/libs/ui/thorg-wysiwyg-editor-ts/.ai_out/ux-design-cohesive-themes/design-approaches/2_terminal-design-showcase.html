@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thorg WYSIWYG - Terminal Design Direction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+/* ==========================================================================
+ * TERMINAL DESIGN SYSTEM
+ * Philosophy: Developer-First, Code/Prose Coexistence, IDE-Inspired
+ * Inspired by: VSCode, GitHub Dark, Terminal Editors
+ * ========================================================================== */
+
+/* ==========================================================================
+ * CSS CUSTOM PROPERTIES (Design Tokens)
+ * ========================================================================== */
+
+:root {
+  /* Base Colors - GitHub Dark Inspired */
+  --term-bg-editor: #0d1117;
+  --term-bg-gutter: #0a0c10;
+  --term-bg-surface: #161b22;
+  --term-bg-selection: #1f3a5f;
+  --term-bg-highlight: #1c2128;
+
+  --term-text-primary: #e6edf3;
+  --term-text-secondary: #8b949e;
+  --term-text-tertiary: #484f58;
+  --term-text-link: #58a6ff;
+
+  --term-border-default: #30363d;
+  --term-border-muted: #21262d;
+  --term-border-emphasis: #3d444d;
+
+  /* Syntax-Inspired Accent Colors */
+  --term-accent-string: #a5d6ff;      /* Wiki-links (like strings) */
+  --term-accent-keyword: #ff7b72;     /* Errors, important */
+  --term-accent-function: #d2a8ff;    /* Transclusions (like functions) */
+  --term-accent-comment: #8b949e;     /* Metadata */
+  --term-accent-variable: #79c0ff;    /* Interactive elements */
+  --term-accent-number: #ffa657;      /* Warnings, counts */
+  --term-accent-class: #7ee787;       /* Success states, tables */
+
+  /* State Colors */
+  --term-state-error: #f85149;
+  --term-state-error-bg: #301c1c;
+  --term-state-warning: #d29922;
+  --term-state-warning-bg: #2a2315;
+  --term-state-success: #3fb950;
+  --term-state-info: #58a6ff;
+  --term-state-loading: #6e7681;
+
+  /* Status Badge Colors */
+  --term-badge-neutral: #30363d;
+  --term-badge-neutral-text: #8b949e;
+  --term-badge-blue: #1f4068;
+  --term-badge-blue-text: #58a6ff;
+  --term-badge-purple: #2e1f4a;
+  --term-badge-purple-text: #d2a8ff;
+  --term-badge-red: #3d1c1c;
+  --term-badge-red-text: #f85149;
+  --term-badge-orange: #3d2a1c;
+  --term-badge-orange-text: #d29922;
+
+  /* Typography Scale - Tighter for Density */
+  --term-font-base: 0.875rem;         /* 14px - body text */
+  --term-font-sm: 0.8125rem;          /* 13px - secondary */
+  --term-font-xs: 0.75rem;            /* 12px - badges, line numbers */
+  --term-font-xxs: 0.6875rem;         /* 11px - micro labels */
+
+  /* Headings: Modest scale (1.2) */
+  --term-font-h6: 0.875rem;           /* 14px */
+  --term-font-h5: 0.9375rem;          /* 15px */
+  --term-font-h4: 1rem;               /* 16px */
+  --term-font-h3: 1.125rem;           /* 18px */
+  --term-font-h2: 1.25rem;            /* 20px */
+  --term-font-h1: 1.5rem;             /* 24px */
+
+  /* Line Heights - Tighter for Density */
+  --term-leading-tight: 1.25;
+  --term-leading-normal: 1.5;
+  --term-leading-code: 1.45;
+
+  /* Font Stacks */
+  --term-font-mono: "JetBrains Mono", "Fira Code", "SF Mono", "Cascadia Code", "Consolas", ui-monospace, monospace;
+  --term-font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+
+  /* Animation */
+  --term-transition-fast: 100ms ease;
+  --term-transition-normal: 150ms ease;
+}
+
+/* ==========================================================================
+ * RESET & BASE
+ * ========================================================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--term-font-mono);
+  font-size: var(--term-font-base);
+  line-height: var(--term-leading-normal);
+  background-color: var(--term-bg-editor);
+  color: var(--term-text-primary);
+}
+
+/* ==========================================================================
+ * SHOWCASE CONTAINER (Page Layout)
+ * ========================================================================== */
+
+.showcase-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.showcase-header {
+  text-align: center;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--term-border-default);
+}
+
+.showcase-header h1 {
+  font-family: var(--term-font-mono);
+  font-size: 1.75rem;
+  color: var(--term-text-primary);
+  margin: 0 0 0.5rem 0;
+  font-weight: 600;
+}
+
+.showcase-header .subtitle {
+  color: var(--term-text-secondary);
+  margin: 0;
+  font-size: var(--term-font-base);
+}
+
+.showcase-header .subtitle::before {
+  content: "// ";
+  color: var(--term-accent-comment);
+}
+
+.showcase-header .design-philosophy {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: var(--term-bg-surface);
+  border-radius: 6px;
+  border-left: 3px solid var(--term-accent-function);
+  text-align: left;
+  font-size: var(--term-font-sm);
+  color: var(--term-text-secondary);
+}
+
+.showcase-header .design-philosophy::before {
+  content: "/* ";
+  color: var(--term-accent-comment);
+}
+
+.showcase-header .design-philosophy::after {
+  content: " */";
+  color: var(--term-accent-comment);
+}
+
+/* Navigation */
+.showcase-nav {
+  background: var(--term-bg-gutter);
+  border: 1px solid var(--term-border-default);
+  border-radius: 6px;
+  padding: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.showcase-nav h2 {
+  font-size: var(--term-font-xs);
+  color: var(--term-accent-comment);
+  margin: 0 0 0.75rem 0;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 400;
+}
+
+.showcase-nav h2::before {
+  content: "# ";
+  color: var(--term-text-tertiary);
+}
+
+.showcase-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.showcase-nav a {
+  color: var(--term-accent-string);
+  text-decoration: none;
+  font-size: var(--term-font-sm);
+  padding: 2px 4px;
+  border-radius: 3px;
+  transition: background-color var(--term-transition-fast), color var(--term-transition-fast);
+}
+
+.showcase-nav a::before {
+  content: "./";
+  color: var(--term-text-tertiary);
+}
+
+.showcase-nav a:hover {
+  background: var(--term-bg-highlight);
+  color: #c4e3ff;
+}
+
+/* Sections */
+.showcase-section {
+  margin-bottom: 3rem;
+}
+
+.showcase-section-title {
+  font-family: var(--term-font-mono);
+  font-size: var(--term-font-h2);
+  color: var(--term-text-primary);
+  margin: 0 0 1rem 0;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--term-border-default);
+  font-weight: 600;
+}
+
+.showcase-section-title::before {
+  content: "## ";
+  color: var(--term-accent-comment);
+}
+
+.showcase-subsection {
+  margin-bottom: 2rem;
+}
+
+.showcase-subsection-title {
+  font-family: var(--term-font-mono);
+  font-size: var(--term-font-h4);
+  color: var(--term-text-secondary);
+  margin: 0 0 1rem 0;
+  font-weight: 600;
+}
+
+.showcase-subsection-title::before {
+  content: "### ";
+  color: var(--term-text-tertiary);
+}
+
+.showcase-example {
+  background: var(--term-bg-surface);
+  border: 1px solid var(--term-border-default);
+  border-radius: 6px;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.showcase-example-label {
+  font-size: var(--term-font-xxs);
+  color: var(--term-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.75rem;
+}
+
+.showcase-example-label::before {
+  content: "// ";
+}
+
+.showcase-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.showcase-item {
+  flex: 1;
+  min-width: 180px;
+}
+
+.showcase-item-label {
+  font-size: var(--term-font-xs);
+  color: var(--term-text-tertiary);
+  margin-bottom: 0.5rem;
+}
+
+/* ==========================================================================
+ * EDITOR PREVIEW CONTAINER
+ * ========================================================================== */
+
+.editor-preview {
+  background: var(--term-bg-surface);
+  padding: 1.5rem;
+  border-radius: 6px;
+  color: var(--term-text-primary);
+  font-family: var(--term-font-mono);
+}
+
+/* ==========================================================================
+ * TYPOGRAPHY - All Monospace
+ * ========================================================================== */
+
+.editor-preview h1 {
+  font-family: var(--term-font-mono);
+  font-size: var(--term-font-h1);
+  font-weight: 600;
+  color: var(--term-text-primary);
+  margin: 2em 0 0.5em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--term-border-default);
+  line-height: var(--term-leading-tight);
+}
+
+.editor-preview h2 {
+  font-family: var(--term-font-mono);
+  font-size: var(--term-font-h2);
+  font-weight: 600;
+  color: var(--term-text-primary);
+  margin: 1.5em 0 0.5em;
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid var(--term-border-muted);
+  line-height: var(--term-leading-tight);
+}
+
+.editor-preview h3 {
+  font-family: var(--term-font-mono);
+  font-size: var(--term-font-h3);
+  font-weight: 600;
+  color: var(--term-text-primary);
+  margin: 1.25em 0 0.4em;
+  line-height: var(--term-leading-tight);
+}
+
+.editor-preview h4 {
+  font-family: var(--term-font-mono);
+  font-size: var(--term-font-h4);
+  font-weight: 600;
+  color: var(--term-text-primary);
+  margin: 1em 0 0.4em;
+  line-height: var(--term-leading-tight);
+}
+
+.editor-preview h5 {
+  font-family: var(--term-font-mono);
+  font-size: var(--term-font-h5);
+  font-weight: 600;
+  color: var(--term-text-secondary);
+  margin: 1em 0 0.4em;
+  line-height: var(--term-leading-tight);
+}
+
+.editor-preview h6 {
+  font-family: var(--term-font-mono);
+  font-size: var(--term-font-h6);
+  font-weight: 600;
+  color: var(--term-text-secondary);
+  margin: 1em 0 0.4em;
+  line-height: var(--term-leading-tight);
+}
+
+.editor-preview > :is(h1, h2, h3, h4, h5, h6):first-child {
+  margin-top: 0;
+}
+
+.editor-preview p {
+  font-family: var(--term-font-mono);
+  font-size: var(--term-font-base);
+  line-height: var(--term-leading-normal);
+  color: var(--term-text-primary);
+  margin: 0 0 1em;
+}
+
+.editor-preview strong {
+  font-weight: 600;
+  color: var(--term-text-primary);
+}
+
+.editor-preview em {
+  font-style: italic;
+  color: var(--term-accent-comment);
+}
+
+/* ==========================================================================
+ * WIKI LINKS - Bracket Syntax Visible, String-Colored
+ * Color Meaning: Cyan/String color = Links (like strings in code)
+ * ========================================================================== */
+
+.wikiLink {
+  font-family: var(--term-font-mono);
+  font-size: inherit;
+  color: var(--term-accent-string);
+  background: transparent;
+  padding: 0;
+  border-radius: 3px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color var(--term-transition-fast), color var(--term-transition-fast);
+}
+
+/* Show brackets as part of the link */
+.wikiLink::before {
+  content: "[[";
+  color: var(--term-text-tertiary);
+}
+
+.wikiLink::after {
+  content: "]]";
+  color: var(--term-text-tertiary);
+}
+
+.wikiLink:hover {
+  background: var(--term-bg-highlight);
+  color: #c4e3ff;
+}
+
+.wikiLink:hover::before,
+.wikiLink:hover::after {
+  color: var(--term-text-secondary);
+}
+
+/* Loading state */
+.wikiLink.loading {
+  color: var(--term-state-loading);
+}
+
+.wikiLink.loading::before {
+  content: "[[";
+}
+
+.wikiLink.loading::after {
+  content: "...]]";
+  animation: term-blink 1s step-start infinite;
+}
+
+@keyframes term-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* Resolved state (default) */
+.wikiLink.resolved {
+  /* Base styles apply */
+}
+
+/* Broken state - note does not exist */
+.wikiLink.broken {
+  color: var(--term-state-error);
+  text-decoration: line-through;
+}
+
+.wikiLink.broken::after {
+  content: "]] !";
+  text-decoration: none;
+}
+
+/* Error state - resolution failed */
+.wikiLink.error {
+  color: var(--term-badge-red-text);
+  background: var(--term-badge-red);
+  padding: 1px 4px;
+}
+
+/* Multi-note indicator */
+.wikiLinkMultiIcon {
+  margin-left: 2px;
+  vertical-align: middle;
+  color: var(--term-text-tertiary);
+  font-size: 0.7em;
+}
+
+/* Multi-note dropdown selector */
+.wikiLinkSelector {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 250px;
+  background: var(--term-bg-surface);
+  border: 1px solid var(--term-border-default);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  margin-top: 4px;
+  overflow: hidden;
+  font-family: var(--term-font-mono);
+}
+
+.wikiLinkSelectorItem {
+  padding: 8px 12px;
+  cursor: pointer;
+  color: var(--term-text-secondary);
+  font-size: var(--term-font-sm);
+  transition: background-color var(--term-transition-fast), color var(--term-transition-fast);
+}
+
+.wikiLinkSelectorItem::before {
+  content: "> ";
+  color: var(--term-text-tertiary);
+}
+
+.wikiLinkSelectorItem:hover {
+  background-color: var(--term-bg-highlight);
+  color: var(--term-accent-string);
+}
+
+.wikiLinkSelectorItem:hover::before {
+  color: var(--term-accent-class);
+}
+
+/* ==========================================================================
+ * TRANSCLUSIONS - Container with Gutter Depth Indicators
+ * Color Meaning: Purple/Function color = Embedded Content (like function calls)
+ * ========================================================================== */
+
+.standardTransclusion {
+  --gutter-width: 24px;
+  --depth-color: var(--term-accent-function);
+
+  display: block;
+  position: relative;
+  background: var(--term-bg-surface);
+  border: 1px solid var(--term-border-default);
+  border-radius: 6px;
+  margin: 1em 0;
+  overflow: hidden;
+}
+
+.standardTransclusion.level-2 {
+  --depth-color: #b48eda;
+  margin-left: 8px;
+}
+
+.standardTransclusion.level-3 {
+  --depth-color: #9674c2;
+  margin-left: 8px;
+}
+
+/* Header bar - file path style */
+.standardTransclusionHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--term-bg-gutter);
+  border-bottom: 1px solid var(--term-border-muted);
+  font-family: var(--term-font-mono);
+  font-size: var(--term-font-sm);
+}
+
+/* Embed indicator */
+.standardTransclusionHeader::before {
+  content: "embed:";
+  color: var(--term-accent-comment);
+}
+
+/* Source name - looks like file path */
+.standardTransclusionSourcePill {
+  color: var(--depth-color);
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: var(--term-font-mono);
+  font-size: var(--term-font-sm);
+  cursor: pointer;
+  transition: color var(--term-transition-fast);
+}
+
+.standardTransclusionSourcePill:hover {
+  color: #e0c4ff;
+  text-decoration: underline;
+}
+
+/* File extension */
+.standardTransclusionSourcePill::after {
+  content: ".md";
+  color: var(--term-text-tertiary);
+}
+
+/* Header filler line */
+.standardTransclusionHeaderLine {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--term-border-muted), transparent);
+}
+
+/* Status badge in header */
+.standardTransclusionStatusBadge {
+  font-size: var(--term-font-xxs);
+  padding: 2px 6px;
+  border-radius: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-left: auto;
+}
+
+.standardTransclusionStatusBadge.loading {
+  background: var(--term-badge-neutral);
+  color: var(--term-badge-neutral-text);
+}
+
+.standardTransclusionStatusBadge.error {
+  background: var(--term-badge-red);
+  color: var(--term-badge-red-text);
+}
+
+.standardTransclusionStatusBadge.loop {
+  background: var(--term-badge-orange);
+  color: var(--term-badge-orange-text);
+}
+
+/* Content area with gutter */
+.standardTransclusionContentWrapper {
+  display: flex;
+}
+
+/* Gutter (left side) */
+.standardTransclusionGutter {
+  width: var(--gutter-width);
+  min-width: var(--gutter-width);
+  background: var(--term-bg-gutter);
+  border-right: 1px solid var(--term-border-muted);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12px;
+  color: var(--depth-color);
+  font-family: var(--term-font-mono);
+  font-size: var(--term-font-xs);
+}
+
+.standardTransclusion.level-1 .standardTransclusionGutter::before {
+  content: "-";
+}
+
+.standardTransclusion.level-2 .standardTransclusionGutter::before {
+  content: "--";
+}
+
+.standardTransclusion.level-3 .standardTransclusionGutter::before {
+  content: "---";
+}
+
+/* Content body */
+.standardTransclusionContent {
+  flex: 1;
+  padding: 12px 16px;
+  font-family: var(--term-font-mono);
+  font-size: var(--term-font-base);
+  line-height: var(--term-leading-normal);
+  color: var(--term-text-primary);
+}
+
+/* Nested transclusions */
+.standardTransclusionContent .standardTransclusion {
+  margin: 0.75em 0;
+}
+
+/* Tab bar (multi-note) */
+.standardTransclusionTabBar {
+  display: flex;
+  gap: 2px;
+  padding: 0 12px;
+  background: var(--term-bg-gutter);
+  border-bottom: 1px solid var(--term-border-muted);
+  font-family: var(--term-font-mono);
+}
+
+.standardTransclusionTab {
+  padding: 6px 12px;
+  font-size: var(--term-font-xs);
+  color: var(--term-text-secondary);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  font-family: var(--term-font-mono);
+  transition: color var(--term-transition-fast), border-color var(--term-transition-fast);
+}
+
+.standardTransclusionTab:hover {
+  color: var(--term-text-primary);
+}
+
+.standardTransclusionTab.active {
+  color: var(--depth-color);
+  border-bottom-color: var(--depth-color);
+}
+
+.standardTransclusionTab.loopDetected {
+  color: var(--term-text-tertiary);
+  font-style: italic;
+}
+
+.standardTransclusionTab.loopDetected.active {
+  color: var(--term-state-warning);
+  border-bottom-color: var(--term-state-warning);
+}
+
+/* Loading state */
+.standardTransclusion.loading {
+  border-style: dashed;
+}
+
+.standardTransclusionContent.loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--term-state-loading);
+  min-height: 48px;
+}
+
+.standardTransclusionContent.loading::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--term-border-default);
+  border-top-color: var(--term-accent-function);
+  border-radius: 50%;
+  animation: term-spin 0.6s linear infinite;
+}
+
+@keyframes term-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Error/Not Found states */
+.standardTransclusion.error,
+.standardTransclusion.notFound {
+  border-color: var(--term-state-error);
+}
+
+.standardTransclusion.error .standardTransclusionHeader,
+.standardTransclusion.notFound .standardTransclusionHeader {
+  background: var(--term-state-error-bg);
+}
+
+.standardTransclusionNotFound,
+.standardTransclusionError {
+  color: var(--term-state-error);
+  font-family: var(--term-font-mono);
+  padding: 12px;
+}
+
+.standardTransclusionNotFound::before {
+  content: "error: ";
+  color: var(--term-state-error);
+  font-weight: 600;
+}
+
+.standardTransclusionError::before {
+  content: "error: ";
+  color: var(--term-state-error);
+  font-weight: 600;
+}
+
+/* Loop detected */
+.standardTransclusionLoopMessage {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--term-state-warning);
+  background: var(--term-state-warning-bg);
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-family: var(--term-font-mono);
+  font-size: var(--term-font-sm);
+}
+
+.standardTransclusionLoopMessage::before {
+  content: "warn:";
+  font-weight: 600;
+}
+
+/* ==========================================================================
+ * TABLES - CLI Output Style, Grid Display
+ * Color Meaning: Green = Structured Data (success/data color)
+ * ========================================================================== */
+
+.editor-preview table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.5em 0;
+  font-family: var(--term-font-mono);
+  font-size: var(--term-font-sm);
+  border: 1px solid var(--term-border-default);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.editor-preview thead {
+  background: var(--term-bg-gutter);
+}
+
+.editor-preview th {
+  font-weight: 600;
+  color: var(--term-text-primary);
+  text-align: left;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--term-border-emphasis);
+}
+
+.editor-preview td {
+  color: var(--term-text-secondary);
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--term-border-muted);
+  vertical-align: top;
+}
+
+.editor-preview tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Row hover */
+.editor-preview tbody tr:hover td {
+  background: var(--term-bg-highlight);
+}
+
+/* Wiki-links in tables */
+.editor-preview td .wikiLink {
+  font-size: inherit;
+}
+
+/* CLI-Output Style Variant */
+table.cli-output {
+  font-variant-numeric: tabular-nums;
+}
+
+table.cli-output th {
+  text-transform: uppercase;
+  font-size: var(--term-font-xs);
+  letter-spacing: 0.05em;
+  color: var(--term-accent-comment);
+}
+
+/* ==========================================================================
+ * BLOCKQUOTES - Comment Style
+ * ========================================================================== */
+
+.editor-preview blockquote {
+  font-family: var(--term-font-mono);
+  font-size: var(--term-font-base);
+  line-height: var(--term-leading-normal);
+  color: var(--term-accent-comment);
+  margin: 1em 0;
+  padding: 0.75em 1em;
+  background: var(--term-bg-surface);
+  border-left: 3px solid var(--term-border-emphasis);
+  border-radius: 0 4px 4px 0;
+}
+
+/* Add # prefix to each line */
+.editor-preview blockquote p::before {
+  content: "# ";
+  color: var(--term-text-tertiary);
+}
+
+.editor-preview blockquote p:first-child {
+  margin-top: 0;
+}
+
+.editor-preview blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* ==========================================================================
+ * CODE BLOCKS
+ * ========================================================================== */
+
+/* Inline code */
+.editor-preview code:not(pre code) {
+  font-family: var(--term-font-mono);
+  font-size: 0.95em;
+  background: var(--term-bg-surface);
+  padding: 2px 6px;
+  border-radius: 3px;
+  color: var(--term-accent-string);
+  border: 1px solid var(--term-border-muted);
+}
+
+/* Fenced code blocks */
+.editor-preview pre {
+  position: relative;
+  font-family: var(--term-font-mono);
+  font-size: var(--term-font-sm);
+  line-height: var(--term-leading-code);
+  background: var(--term-bg-surface);
+  border: 1px solid var(--term-border-default);
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 1.5em 0;
+}
+
+/* Language badge */
+.editor-preview pre[data-language]::before {
+  content: attr(data-language);
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 4px 12px;
+  font-size: var(--term-font-xxs);
+  color: var(--term-text-tertiary);
+  background: var(--term-bg-gutter);
+  border-bottom-left-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Line numbers container */
+.editor-preview pre .line-numbers {
+  display: flex;
+}
+
+.editor-preview pre .line-numbers-gutter {
+  width: 48px;
+  text-align: right;
+  padding: 16px 12px 16px 0;
+  color: var(--term-text-tertiary);
+  background: var(--term-bg-gutter);
+  border-right: 1px solid var(--term-border-muted);
+  user-select: none;
+}
+
+.editor-preview pre .line-numbers-content {
+  flex: 1;
+  padding: 16px;
+}
+
+.editor-preview pre code {
+  background: none;
+  border: none;
+  padding: 16px;
+  display: block;
+  color: var(--term-text-primary);
+}
+
+/* ==========================================================================
+ * LISTS - Dash Bullets
+ * ========================================================================== */
+
+.editor-preview ul,
+.editor-preview ol {
+  font-family: var(--term-font-mono);
+  font-size: var(--term-font-base);
+  line-height: var(--term-leading-normal);
+  padding-left: 2em;
+  margin: 1em 0;
+}
+
+.editor-preview li {
+  margin: 0.25em 0;
+  color: var(--term-text-primary);
+}
+
+/* Dash bullets for unordered */
+.editor-preview ul {
+  list-style-type: none;
+}
+
+.editor-preview ul > li {
+  position: relative;
+}
+
+.editor-preview ul > li::before {
+  content: "-";
+  color: var(--term-text-tertiary);
+  position: absolute;
+  left: -1.5em;
+}
+
+/* Numeric for ordered */
+.editor-preview ol li::marker {
+  color: var(--term-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Task list items */
+.editor-preview li.task-item {
+  list-style: none;
+}
+
+.editor-preview li.task-item::before {
+  content: "[ ] ";
+  color: var(--term-text-tertiary);
+  position: static;
+}
+
+.editor-preview li.task-item.checked::before {
+  content: "[x] ";
+  color: var(--term-accent-class);
+}
+
+/* ==========================================================================
+ * LINKS (Standard Markdown)
+ * ========================================================================== */
+
+.editor-preview a:not(.wikiLink):not(.standardTransclusionSourcePill) {
+  color: var(--term-text-link);
+  text-decoration: none;
+  transition: color var(--term-transition-fast);
+}
+
+.editor-preview a:not(.wikiLink):not(.standardTransclusionSourcePill):hover {
+  color: #79b8ff;
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+ * HORIZONTAL RULES
+ * ========================================================================== */
+
+.editor-preview hr {
+  border: none;
+  border-top: 1px solid var(--term-border-default);
+  margin: 2em 0;
+}
+
+/* ==========================================================================
+ * FOCUS STATES (Accessibility) - Terminal Cursor Style
+ * ========================================================================== */
+
+:focus-visible {
+  outline: 2px solid var(--term-accent-variable);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* ==========================================================================
+ * KEYBOARD SHORTCUTS
+ * ========================================================================== */
+
+kbd {
+  font-family: var(--term-font-mono);
+  font-size: var(--term-font-xs);
+  background: var(--term-bg-gutter);
+  border: 1px solid var(--term-border-default);
+  border-radius: 3px;
+  padding: 2px 6px;
+  color: var(--term-text-secondary);
+  box-shadow: inset 0 -1px 0 var(--term-border-emphasis);
+}
+
+/* ==========================================================================
+ * HTML INLINE ELEMENTS
+ * ========================================================================== */
+
+/* Highlight */
+.editor-preview mark {
+  background-color: rgba(255, 166, 87, 0.3);
+  color: var(--term-text-primary);
+  padding: 0.1em 0.3em;
+  border-radius: 2px;
+}
+
+/* Insert/Underline */
+.editor-preview ins,
+.editor-preview u {
+  text-decoration: underline;
+  text-decoration-color: var(--term-accent-class);
+}
+
+/* Subscript/Superscript */
+.editor-preview sub {
+  vertical-align: sub;
+  font-size: 0.8em;
+}
+
+.editor-preview sup {
+  vertical-align: super;
+  font-size: 0.8em;
+}
+
+/* ==========================================================================
+ * COLOR LEGEND (Showcase Only) - Syntax Theme Style
+ * ========================================================================== */
+
+.color-legend {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  padding: 1rem;
+  background: var(--term-bg-gutter);
+  border: 1px solid var(--term-border-default);
+  border-radius: 6px;
+  margin-bottom: 2rem;
+  font-family: var(--term-font-mono);
+}
+
+.color-legend-title {
+  width: 100%;
+  font-size: var(--term-font-xs);
+  color: var(--term-accent-comment);
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.color-legend-title::before {
+  content: "// ";
+  color: var(--term-text-tertiary);
+}
+
+.color-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--term-font-sm);
+  color: var(--term-text-secondary);
+}
+
+.color-legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.color-legend-swatch.string { background: var(--term-accent-string); }
+.color-legend-swatch.function { background: var(--term-accent-function); }
+.color-legend-swatch.class { background: var(--term-accent-class); }
+.color-legend-swatch.keyword { background: var(--term-accent-keyword); }
+.color-legend-swatch.number { background: var(--term-accent-number); }
+
+  </style>
+</head>
+<body>
+  <div class="showcase-container">
+    <!-- ================================================================== -->
+    <!-- HEADER -->
+    <!-- ================================================================== -->
+    <header class="showcase-header">
+      <h1>Terminal Design Direction</h1>
+      <p class="subtitle">Developer-First Design for Thorg WYSIWYG Editor</p>
+      <div class="design-philosophy">
+        <strong>Design Philosophy:</strong> The editor is a developer's workspace. Code and prose coexist. Monospace typography unifies all content. Visual patterns borrow from terminals, IDEs, and GitHub. The boundary between documentation and code dissolves. Inspired by VSCode, GitHub's markdown rendering, and terminal-based editors: efficiency and information density for technical users.
+      </div>
+    </header>
+
+    <!-- ================================================================== -->
+    <!-- COLOR SEMANTICS LEGEND -->
+    <!-- ================================================================== -->
+    <div class="color-legend">
+      <div class="color-legend-title">Syntax-Inspired Color Semantics</div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch string"></div>
+        <span><strong>String/Cyan</strong> = Wiki-links (navigable references)</span>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch function"></div>
+        <span><strong>Function/Purple</strong> = Transclusions (embedded content)</span>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch class"></div>
+        <span><strong>Class/Green</strong> = Tables, Success states</span>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch keyword"></div>
+        <span><strong>Keyword/Red</strong> = Errors, Broken links</span>
+      </div>
+      <div class="color-legend-item">
+        <div class="color-legend-swatch number"></div>
+        <span><strong>Number/Orange</strong> = Warnings, Loop detection</span>
+      </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- NAVIGATION -->
+    <!-- ================================================================== -->
+    <nav class="showcase-nav">
+      <h2>Quick Navigation</h2>
+      <ul>
+        <li><a href="#typography">typography</a></li>
+        <li><a href="#wiki-links">wiki-links</a></li>
+        <li><a href="#transclusions">transclusions</a></li>
+        <li><a href="#tables">tables</a></li>
+        <li><a href="#blockquotes">blockquotes</a></li>
+        <li><a href="#code">code</a></li>
+        <li><a href="#lists">lists</a></li>
+        <li><a href="#key-trio"><strong>key-trio</strong></a></li>
+        <li><a href="#nesting-demo"><strong>3-level-nesting</strong></a></li>
+      </ul>
+    </nav>
+
+    <!-- ================================================================== -->
+    <!-- MAIN CONTENT -->
+    <!-- ================================================================== -->
+    <main>
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TYPOGRAPHY -->
+      <!-- ================================================================ -->
+      <section id="typography" class="showcase-section">
+        <div class="showcase-section-title">Typography</div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Heading Hierarchy (1.2 Modest Scale)</div>
+          <div class="showcase-example">
+            <div class="showcase-example-label">All monospace, tighter scale for density</div>
+            <div class="editor-preview">
+              <h1>Heading Level 1 (24px)</h1>
+              <h2>Heading Level 2 (20px)</h2>
+              <h3>Heading Level 3 (18px)</h3>
+              <h4>Heading Level 4 (16px)</h4>
+              <h5>Heading Level 5 (15px)</h5>
+              <h6>Heading Level 6 (14px)</h6>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Body Text and Formatting</div>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <p>Regular paragraph text at 14px with 1.5 line height. Monospace throughout creates a uniform visual grid for information-dense layouts.</p>
+              <p>Text with <strong>bold emphasis</strong>, <em>italic emphasis (comment-colored)</em>, and <strong><em>bold italic</em></strong> formatting. Weight creates hierarchy in a monospace world.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--term-border-default); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: WIKI LINKS -->
+      <!-- ================================================================ -->
+      <section id="wiki-links" class="showcase-section">
+        <div class="showcase-section-title">Wiki Links</div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">All States (Bracket Syntax Visible)</div>
+          <div class="showcase-example">
+            <div class="showcase-example-label">String-colored links with visible [[brackets]]</div>
+            <div class="showcase-row">
+              <div class="showcase-item">
+                <div class="showcase-item-label">Resolved (default)</div>
+                <span class="wikiLink resolved">welcome</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Hover (try it)</div>
+                <span class="wikiLink resolved">hover-me</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Loading</div>
+                <span class="wikiLink loading">loading-note</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Broken (does not exist)</div>
+                <span class="wikiLink broken">does-not-exist</span>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Error (resolution failed)</div>
+                <span class="wikiLink error">error-note</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">In Context</div>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <p>Check out <span class="wikiLink resolved">getting-started</span> for setup instructions. If you need help, see <span class="wikiLink resolved">troubleshooting</span> or create <span class="wikiLink broken">new-topic</span>.</p>
+              <p>Multiple links work naturally: <span class="wikiLink resolved">auth</span>, <span class="wikiLink resolved">api</span>, and <span class="wikiLink resolved">database</span> are all documented.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Multi-Note Selector</div>
+          <div class="showcase-example">
+            <div class="showcase-example-label">When a link resolves to multiple vaults</div>
+            <div style="position: relative; display: inline-block;">
+              <span class="wikiLink resolved">shared-concept</span>
+              <span class="wikiLinkMultiIcon" title="Multiple notes found">&#9660;</span>
+              <!-- Dropdown selector example -->
+              <div class="wikiLinkSelector" style="position: relative; margin-top: 8px;">
+                <div class="wikiLinkSelectorItem">work-vault/shared-concept.md</div>
+                <div class="wikiLinkSelectorItem">personal-vault/shared-concept.md</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--term-border-default); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TRANSCLUSIONS -->
+      <!-- ================================================================ -->
+      <section id="transclusions" class="showcase-section">
+        <div class="showcase-section-title">Transclusions</div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Level 1 - Standard (with Gutter Indicator)</div>
+          <div class="showcase-example">
+            <div class="showcase-example-label">File-path header with depth indicator in gutter</div>
+            <div class="editor-preview">
+              <div class="standardTransclusion resolved level-1">
+                <div class="standardTransclusionHeader">
+                  <span class="standardTransclusionSourcePill">tips-and-tricks</span>
+                  <div class="standardTransclusionHeaderLine"></div>
+                </div>
+                <div class="standardTransclusionContentWrapper">
+                  <div class="standardTransclusionGutter"></div>
+                  <div class="standardTransclusionContent">
+                    <h3>Pro Tips</h3>
+                    <ul>
+                      <li>Use <code>[[note]]</code> for links</li>
+                      <li>Use <code>![[note]]</code> for embedding</li>
+                      <li>Link to related: <span class="wikiLink resolved">shortcuts</span></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">All Transclusion States</div>
+          <div class="showcase-example">
+            <div class="showcase-row" style="align-items: stretch;">
+              <div class="showcase-item" style="min-width: 280px;">
+                <div class="showcase-item-label">Loading</div>
+                <div class="standardTransclusion loading level-1">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">loading-note</span>
+                    <div class="standardTransclusionHeaderLine"></div>
+                    <span class="standardTransclusionStatusBadge loading">loading</span>
+                  </div>
+                  <div class="standardTransclusionContentWrapper">
+                    <div class="standardTransclusionGutter"></div>
+                    <div class="standardTransclusionContent loading">
+                      <span>Fetching content...</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="showcase-item" style="min-width: 280px;">
+                <div class="showcase-item-label">Not Found</div>
+                <div class="standardTransclusion notFound level-1">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">missing-note</span>
+                    <div class="standardTransclusionHeaderLine"></div>
+                    <span class="standardTransclusionStatusBadge error">404</span>
+                  </div>
+                  <div class="standardTransclusionContentWrapper">
+                    <div class="standardTransclusionGutter"></div>
+                    <div class="standardTransclusionContent">
+                      <div class="standardTransclusionNotFound">File not found: [[missing-note]]</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="showcase-item" style="min-width: 280px;">
+                <div class="showcase-item-label">Error</div>
+                <div class="standardTransclusion error level-1">
+                  <div class="standardTransclusionHeader">
+                    <span class="standardTransclusionSourcePill">error-note</span>
+                    <div class="standardTransclusionHeaderLine"></div>
+                    <span class="standardTransclusionStatusBadge error">err</span>
+                  </div>
+                  <div class="standardTransclusionContentWrapper">
+                    <div class="standardTransclusionGutter"></div>
+                    <div class="standardTransclusionContent">
+                      <div class="standardTransclusionError">Failed to read file</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Loop Detected Warning</div>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <div class="standardTransclusion resolved level-1">
+                <div class="standardTransclusionHeader">
+                  <span class="standardTransclusionSourcePill">loop-test-a</span>
+                  <div class="standardTransclusionHeaderLine"></div>
+                  <span class="standardTransclusionStatusBadge loop">loop</span>
+                </div>
+                <div class="standardTransclusionContentWrapper">
+                  <div class="standardTransclusionGutter"></div>
+                  <div class="standardTransclusionContent">
+                    <p>This note embeds another that creates a loop:</p>
+                    <div class="standardTransclusionLoopMessage">
+                      Circular reference detected: [[loop-test-a]] already in transclusion chain
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Multi-Vault Tabs</div>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <div class="standardTransclusion resolved level-1">
+                <div class="standardTransclusionHeader">
+                  <span class="standardTransclusionSourcePill">shared-concept</span>
+                  <div class="standardTransclusionHeaderLine"></div>
+                </div>
+                <div class="standardTransclusionTabBar">
+                  <button class="standardTransclusionTab active">work-vault</button>
+                  <button class="standardTransclusionTab">personal-vault</button>
+                  <button class="standardTransclusionTab loopDetected">archive (loop)</button>
+                </div>
+                <div class="standardTransclusionContentWrapper">
+                  <div class="standardTransclusionGutter"></div>
+                  <div class="standardTransclusionContent">
+                    <h3>Work Context</h3>
+                    <p>This is the work-vault version of the shared concept.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--term-border-default); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: TABLES -->
+      <!-- ================================================================ -->
+      <section id="tables" class="showcase-section">
+        <div class="showcase-section-title">Tables</div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Basic Table with Wiki Links</div>
+          <div class="showcase-example">
+            <div class="showcase-example-label">CLI-output style grid, hover rows for highlight</div>
+            <div class="editor-preview">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Topic</th>
+                    <th>Owner</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="wikiLink resolved">auth-system</span></td>
+                    <td>alice</td>
+                    <td>in_progress</td>
+                    <td>See <span class="wikiLink resolved">auth-spec</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="wikiLink resolved">api-design</span></td>
+                    <td>bob</td>
+                    <td>complete</td>
+                    <td>Reviewed by team</td>
+                  </tr>
+                  <tr>
+                    <td><span class="wikiLink broken">mobile-app</span></td>
+                    <td>TBD</td>
+                    <td>blocked</td>
+                    <td>Waiting on <span class="wikiLink resolved">budget</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Reference Table (CLI-Output Style)</div>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <table class="cli-output">
+                <thead>
+                  <tr>
+                    <th>Syntax</th>
+                    <th>Description</th>
+                    <th>Example</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>[[note]]</code></td>
+                    <td>Wiki link to another note</td>
+                    <td><span class="wikiLink resolved">welcome</span></td>
+                  </tr>
+                  <tr>
+                    <td><code>![[note]]</code></td>
+                    <td>Embed note content inline</td>
+                    <td><em>transcluded content</em></td>
+                  </tr>
+                  <tr>
+                    <td><code>[[note|alias]]</code></td>
+                    <td>Link with custom display text</td>
+                    <td><span class="wikiLink resolved">custom text</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--term-border-default); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: BLOCKQUOTES -->
+      <!-- ================================================================ -->
+      <section id="blockquotes" class="showcase-section">
+        <div class="showcase-section-title">Blockquotes</div>
+
+        <div class="showcase-example">
+          <div class="showcase-example-label">Comment-style with # prefix</div>
+          <div class="editor-preview">
+            <blockquote>
+              <p>This is a blockquote styled like commented-out code. It can contain <strong>bold</strong>, <em>italic</em>, and <span class="wikiLink resolved">wiki-links</span>.</p>
+            </blockquote>
+
+            <blockquote>
+              <p><strong>Note:</strong> Important information is highlighted here.</p>
+              <p>Second paragraph with <code>inline code</code> and more details.</p>
+            </blockquote>
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--term-border-default); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: CODE -->
+      <!-- ================================================================ -->
+      <section id="code" class="showcase-section">
+        <div class="showcase-section-title">Code Blocks</div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Inline Code</div>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <p>Use <code>[[note]]</code> for wiki links and <code>![[note]]</code> for transclusions.</p>
+              <p>Variables like <code>isProgrammaticUpdate</code> and functions like <code>handleClick()</code>.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Fenced Code Block</div>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <pre data-language="typescript"><code>function initialize(config: Config): ThorgInstance {
+  const settings = parseConfig(config);
+  return new ThorgInstance(settings);
+}
+
+const instance = initialize({ theme: 'dark' });</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Code Block with Line Numbers</div>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Optional line numbers for extended code</div>
+            <div class="editor-preview">
+              <pre data-language="bash"><div class="line-numbers"><div class="line-numbers-gutter">1
+2
+3
+4</div><div class="line-numbers-content">#!/bin/bash
+cd ~/thorg
+npm install
+npm run dev</div></div></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--term-border-default); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: LISTS -->
+      <!-- ================================================================ -->
+      <section id="lists" class="showcase-section">
+        <div class="showcase-section-title">Lists</div>
+
+        <div class="showcase-example">
+          <div class="showcase-row">
+            <div class="showcase-item">
+              <div class="showcase-item-label">Unordered (Dash Bullets)</div>
+              <div class="editor-preview">
+                <ul>
+                  <li>First item</li>
+                  <li>Second with <span class="wikiLink resolved">link</span></li>
+                  <li>Third with <code>code</code></li>
+                  <li>Nested:
+                    <ul>
+                      <li>Sub-item one</li>
+                      <li>Sub-item two</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Ordered (Numeric)</div>
+              <div class="editor-preview">
+                <ol>
+                  <li>Read <span class="wikiLink resolved">docs</span></li>
+                  <li>Configure settings</li>
+                  <li>Test with <span class="wikiLink resolved">examples</span></li>
+                </ol>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Task List</div>
+              <div class="editor-preview">
+                <ul>
+                  <li class="task-item">Pending task</li>
+                  <li class="task-item checked">Completed task</li>
+                  <li class="task-item">Another pending</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--term-border-default); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: KEY TRIO -->
+      <!-- ================================================================ -->
+      <section id="key-trio" class="showcase-section">
+        <div class="showcase-section-title">Key Trio: Wiki Links + Transclusions + Tables</div>
+
+        <div class="showcase-example">
+          <div class="showcase-example-label">All three core PKM elements working together</div>
+          <div class="editor-preview" style="background: var(--term-bg-surface); border: 1px solid var(--term-border-default); border-radius: 6px; padding: 1.5rem;">
+
+            <h2 style="margin-top: 0;">Sprint Planning Notes</h2>
+
+            <p>Team sync with <span class="wikiLink resolved">team-alpha</span> about <span class="wikiLink resolved">q1-roadmap</span>. Action items tracked in <span class="wikiLink broken">action-log</span>.</p>
+
+            <table>
+              <thead>
+                <tr>
+                  <th>Feature</th>
+                  <th>Owner</th>
+                  <th>Status</th>
+                  <th>Spec</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="wikiLink resolved">auth-system</span></td>
+                  <td>alice</td>
+                  <td><mark>in_progress</mark></td>
+                  <td><span class="wikiLink resolved">auth-spec</span></td>
+                </tr>
+                <tr>
+                  <td><span class="wikiLink resolved">api-design</span></td>
+                  <td>bob</td>
+                  <td>complete</td>
+                  <td><span class="wikiLink resolved">api-spec</span></td>
+                </tr>
+                <tr>
+                  <td><span class="wikiLink broken">mobile-app</span></td>
+                  <td>TBD</td>
+                  <td style="color: var(--term-state-error);">blocked</td>
+                  <td>pending</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h3>Key Decision</h3>
+
+            <div class="standardTransclusion resolved level-1">
+              <div class="standardTransclusionHeader">
+                <span class="standardTransclusionSourcePill">auth-spec</span>
+                <div class="standardTransclusionHeaderLine"></div>
+              </div>
+              <div class="standardTransclusionContentWrapper">
+                <div class="standardTransclusionGutter"></div>
+                <div class="standardTransclusionContent">
+                  <h3 style="margin-top: 0;">Authentication Specification</h3>
+                  <p>Use OAuth 2.0 with PKCE flow. Token refresh via <span class="wikiLink resolved">token-service</span>.</p>
+                  <table>
+                    <thead>
+                      <tr><th>Endpoint</th><th>Method</th><th>Auth</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td><code>/login</code></td><td>POST</td><td>None</td></tr>
+                      <tr><td><code>/refresh</code></td><td>POST</td><td>Refresh Token</td></tr>
+                      <tr><td><code>/user</code></td><td>GET</td><td>Bearer</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <h3>Related Documents</h3>
+            <ul>
+              <li><span class="wikiLink resolved">team-alpha</span> - Team contacts</li>
+              <li><span class="wikiLink resolved">q1-roadmap</span> - Quarterly plan</li>
+              <li><span class="wikiLink resolved">architecture-decisions</span> - ADR index</li>
+            </ul>
+
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--term-border-default); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: 3-LEVEL NESTING DEMO -->
+      <!-- ================================================================ -->
+      <section id="nesting-demo" class="showcase-section">
+        <div class="showcase-section-title">3-Level Nesting Demo</div>
+
+        <div class="showcase-example">
+          <div class="showcase-example-label">Gutter depth indicators: -, --, ---</div>
+          <div class="editor-preview">
+
+            <div class="standardTransclusion resolved level-1">
+              <div class="standardTransclusionHeader">
+                <span class="standardTransclusionSourcePill">project-overview</span>
+                <div class="standardTransclusionHeaderLine"></div>
+              </div>
+              <div class="standardTransclusionContentWrapper">
+                <div class="standardTransclusionGutter"></div>
+                <div class="standardTransclusionContent">
+                  <h2 style="margin-top: 0;">Project Overview (Level 1)</h2>
+                  <p>This is the top-level embedded content. Gutter shows single dash (-).</p>
+
+                  <div class="standardTransclusion level-2 resolved">
+                    <div class="standardTransclusionHeader">
+                      <span class="standardTransclusionSourcePill">architecture</span>
+                      <div class="standardTransclusionHeaderLine"></div>
+                    </div>
+                    <div class="standardTransclusionContentWrapper">
+                      <div class="standardTransclusionGutter"></div>
+                      <div class="standardTransclusionContent">
+                        <h3 style="margin-top: 0;">Architecture (Level 2)</h3>
+                        <p>Gutter shows double dash (--). Color darkens slightly.</p>
+                        <p>References: <span class="wikiLink resolved">components</span>, <span class="wikiLink resolved">data-flow</span></p>
+
+                        <div class="standardTransclusion level-3 resolved">
+                          <div class="standardTransclusionHeader">
+                            <span class="standardTransclusionSourcePill">data-flow</span>
+                            <div class="standardTransclusionHeaderLine"></div>
+                          </div>
+                          <div class="standardTransclusionContentWrapper">
+                            <div class="standardTransclusionGutter"></div>
+                            <div class="standardTransclusionContent">
+                              <h4 style="margin-top: 0;">Data Flow (Level 3)</h4>
+                              <p>Gutter shows triple dash (---). Maximum recommended depth.</p>
+                              <p>At this level, users can still clearly identify:</p>
+                              <ul>
+                                <li>This is embedded content</li>
+                                <li>It comes from <span class="wikiLink resolved">data-flow</span></li>
+                                <li>It's 3 levels deep in the document</li>
+                              </ul>
+                            </div>
+                          </div>
+                        </div>
+
+                      </div>
+                    </div>
+                  </div>
+
+                  <p>Back to level 1 content. The gutter indicators make depth obvious.</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Gutter Depth Indicators</div>
+          <div class="showcase-example">
+            <div class="showcase-row">
+              <div class="showcase-item">
+                <div class="showcase-item-label">Level 1: Single Dash</div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <div style="width: 24px; height: 30px; background: var(--term-bg-gutter); border: 1px solid var(--term-border-muted); border-radius: 3px; display: flex; align-items: center; justify-content: center; color: var(--term-accent-function); font-family: var(--term-font-mono); font-size: var(--term-font-xs);">-</div>
+                  <span style="color: var(--term-accent-function); font-family: var(--term-font-mono); font-size: var(--term-font-xs);">#d2a8ff</span>
+                </div>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Level 2: Double Dash</div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <div style="width: 24px; height: 30px; background: var(--term-bg-gutter); border: 1px solid var(--term-border-muted); border-radius: 3px; display: flex; align-items: center; justify-content: center; color: #b48eda; font-family: var(--term-font-mono); font-size: var(--term-font-xs);">--</div>
+                  <span style="color: #b48eda; font-family: var(--term-font-mono); font-size: var(--term-font-xs);">#b48eda</span>
+                </div>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Level 3+: Triple Dash</div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <div style="width: 24px; height: 30px; background: var(--term-bg-gutter); border: 1px solid var(--term-border-muted); border-radius: 3px; display: flex; align-items: center; justify-content: center; color: #9674c2; font-family: var(--term-font-mono); font-size: var(--term-font-xs);">---</div>
+                  <span style="color: #9674c2; font-family: var(--term-font-mono); font-size: var(--term-font-xs);">#9674c2</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--term-border-default); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: HTML INLINE ELEMENTS -->
+      <!-- ================================================================ -->
+      <section id="html-elements" class="showcase-section">
+        <div class="showcase-section-title">HTML Inline Elements</div>
+
+        <div class="showcase-example">
+          <div class="showcase-row">
+            <div class="showcase-item">
+              <div class="showcase-item-label">Keyboard</div>
+              <div class="editor-preview">
+                <p>Press <kbd>Ctrl</kbd>+<kbd>S</kbd> to save</p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Highlight</div>
+              <div class="editor-preview">
+                <p>This is <mark>highlighted text</mark></p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Underline</div>
+              <div class="editor-preview">
+                <p>This is <ins>underlined text</ins></p>
+              </div>
+            </div>
+          </div>
+          <div class="showcase-row" style="margin-top: 1rem;">
+            <div class="showcase-item">
+              <div class="showcase-item-label">Subscript</div>
+              <div class="editor-preview">
+                <p>H<sub>2</sub>O, CO<sub>2</sub></p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Superscript</div>
+              <div class="editor-preview">
+                <p>E = mc<sup>2</sup>, x<sup>2</sup></p>
+              </div>
+            </div>
+            <div class="showcase-item">
+              <div class="showcase-item-label">Combined</div>
+              <div class="editor-preview">
+                <p><sup>14</sup>C, A<sub>i</sub><sup>2</sup></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr style="border-color: var(--term-border-default); margin: 2rem 0;">
+
+      <!-- ================================================================ -->
+      <!-- SECTION: ACCESSIBILITY -->
+      <!-- ================================================================ -->
+      <section id="accessibility" class="showcase-section">
+        <div class="showcase-section-title">Accessibility</div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Focus States</div>
+          <div class="showcase-example">
+            <div class="showcase-example-label">Terminal-style visible focus ring</div>
+            <div class="showcase-row">
+              <div class="showcase-item">
+                <div class="showcase-item-label">Try Tab to focus</div>
+                <button style="background: var(--term-bg-gutter); border: 1px solid var(--term-border-default); color: var(--term-text-primary); padding: 8px 16px; border-radius: 4px; font-family: var(--term-font-mono); cursor: pointer;">Focusable Button</button>
+              </div>
+              <div class="showcase-item">
+                <div class="showcase-item-label">Link focus</div>
+                <a href="#" style="color: var(--term-accent-string);">Focusable Link</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-subsection">
+          <div class="showcase-subsection-title">Color Contrast Ratios</div>
+          <div class="showcase-example">
+            <div class="editor-preview">
+              <table class="cli-output">
+                <thead>
+                  <tr>
+                    <th>Element</th>
+                    <th>Foreground</th>
+                    <th>Background</th>
+                    <th>Ratio</th>
+                    <th>WCAG AA</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Body text</td>
+                    <td><code>#e6edf3</code></td>
+                    <td><code>#0d1117</code></td>
+                    <td>13.8:1</td>
+                    <td style="color: var(--term-accent-class);">PASS</td>
+                  </tr>
+                  <tr>
+                    <td>Wiki-link</td>
+                    <td><code>#a5d6ff</code></td>
+                    <td><code>#0d1117</code></td>
+                    <td>9.8:1</td>
+                    <td style="color: var(--term-accent-class);">PASS</td>
+                  </tr>
+                  <tr>
+                    <td>Secondary text</td>
+                    <td><code>#8b949e</code></td>
+                    <td><code>#0d1117</code></td>
+                    <td>5.6:1</td>
+                    <td style="color: var(--term-accent-class);">PASS</td>
+                  </tr>
+                  <tr>
+                    <td>Error text</td>
+                    <td><code>#f85149</code></td>
+                    <td><code>#0d1117</code></td>
+                    <td>5.4:1</td>
+                    <td style="color: var(--term-accent-class);">PASS</td>
+                  </tr>
+                  <tr>
+                    <td>Function/embed</td>
+                    <td><code>#d2a8ff</code></td>
+                    <td><code>#0d1117</code></td>
+                    <td>8.2:1</td>
+                    <td style="color: var(--term-accent-class);">PASS</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ================================================================== -->
+    <!-- FOOTER -->
+    <!-- ================================================================== -->
+    <footer style="margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--term-border-default); text-align: center; color: var(--term-text-tertiary); font-size: var(--term-font-sm); font-family: var(--term-font-mono);">
+      <p>// Terminal Design Direction - Thorg WYSIWYG Editor</p>
+      <p>// Developer-First Design System</p>
+    </footer>
+
+  </div>
+</body>
+</html>

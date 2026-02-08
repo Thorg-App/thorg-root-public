@@ -1,0 +1,1 @@
+While $THORG_ROOT/shell/env is meant to keep shell functions that are sourced into bash environment, this directory ($THORG_ROOT/shell/scripts) is meant to keep scripts that are meant to run as file scripts.

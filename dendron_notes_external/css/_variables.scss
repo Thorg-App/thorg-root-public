@@ -1,0 +1,34 @@
+// Variables
+$my-margin-top: 5px;
+$my-margin-bottom: 5px;
+$my-margin-bottom-tight: 3px;
+$my-margin-top-tight: 3px;
+$my-central-thought-font-size: 1.5em;
+$my-border: 2px solid gray;
+$my-color-caution: #e67e22;
+$my-color-bad: red;
+$my-color-good-example: green;
+$my-border-caution: 2px solid $my-color-caution;
+$my-border-bad: 2px solid $my-color-bad;
+$my-border-good-example: 2px solid $my-color-good-example;
+$my-border-command-definition: 2px solid gray;
+$my-color-preferred: green;
+$my-border-preferred: 2px solid $my-color-preferred;
+$my-h1-border: 5px solid gray;
+$my-h2-border: 4px solid gray;
+$my-h3-border: 3px solid gray;
+$my-h4-border: 2px solid gray;
+$my-h5-border: 1px solid gray;
+$my-border-radius: 5px;
+$my-padding-heading: 5px;
+$my-padding: 5px 10px;
+$my-padding-tight: 5px;
+
+// Portal/embedded notes color (matches Dendron's default)
+$my-portal-border-color: rgb(194, 223, 227);
+
+// Code blocks styling
+$my-code-background: #f5f5f5;
+$my-code-border: 1px solid #d0d0d0;
+$my-code-border-radius: 5px;
+$my-code-padding: 2px 4px;
