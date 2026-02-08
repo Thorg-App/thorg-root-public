@@ -1,15 +1,13 @@
 ---
 spec: "com.asgard.core.AddTestRanMarker"
 status: PASSED
-total: 3
-passed: 3
+total: 2
+passed: 2
 failed: 0
 skipped: 0
 ---
 
 - AddTestRanMarker-integ-marker
   - [PASS] integ-marker
-- AddTestRanMarker-load-marker
-  - [PASS] load-marker
 - AddTestRanMarker-unit-test-marker
   - [PASS] unit-test-marker

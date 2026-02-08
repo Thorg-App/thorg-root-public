@@ -47,7 +47,7 @@ Refer to [Thorg Documentation](https://notes.thorg.app) for complete documentati
 ## Community & Support
 
 - **Discord**: [Join the Thorg community](https://discord.gg/qHv4MsB6wg)
-- **Issues**: [Report bugs or request features](https://github.com/Thorg-App/issues-thorg-vscode/issues/new/choose)
+- **Issues**: [Report bugs or request features](https://github.com/Thorg-App/thorg-root-public/issues/new/choose)
 
 ## Pricing
 

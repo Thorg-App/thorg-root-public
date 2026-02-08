@@ -1,11 +1,10 @@
 ---
 spec: "com.asgard.core.file.FilePathLoadTest"
 status: PASSED
-total: 1
-passed: 1
+total: 0
+passed: 0
 failed: 0
 skipped: 0
 ---
 
-- FilePathLoadTest
-  - [PASS] absoluteNormalizedPathStr
+*No tests were run*

@@ -19,6 +19,15 @@ _get_version(){
   cat "$THORG_VSCODE_ROOT"/package.json | jq .version -r
   verify_pipe_status
 }
+
+push_to_public() {
+  local version="$1"
+  cd "${PUBLIC_REPO_DIR}"
+  echo "Pushing snapshot [${version}] to public repository..."
+  git push origin main
+  git push origin "${version}"
+}
+
 main() {
   local version="$(ei2 _get_version)"
 
@@ -29,17 +38,16 @@ main() {
   extract_archive_into_public_repo
   commit_and_tag "${version}"
 
+  push_to_public "${version}"
   echo ""
-  echo "Snapshot [${version}] ready in [${PUBLIC_REPO_DIR}]."
-  echo "Review the commit, then push with:"
-  echo "  cd ${PUBLIC_REPO_DIR} && git push origin main && git push origin ${version}"
+  echo "Snapshot [${version}] pushed to public repository."
 }
 
 verify_preconditions() {
   local branch
   branch="$(git rev-parse --abbrev-ref HEAD)"
-  if [[ "${branch}" != "master" ]]; then
-    echo "ERROR: Must be on 'master' branch. Current branch: [${branch}]" >&2
+  if [[ "${branch}" != "master" && "${branch}" != release_* ]]; then
+    echo "ERROR: Must be on 'master' or a 'release_*' branch. Current branch: [${branch}]" >&2
     exit 1
   fi
 

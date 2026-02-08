@@ -62,6 +62,10 @@ main_impl(){
   # VS CODE MARKETPLACE PUBLISH
   eai2 "${THORG_VSCODE_ROOT:?}/publish_externally_to_vsc_marketplace.sh" "${vsix_file:?}"
 
+  # --------------------------------------------------------------------------------
+  # SNAPSHOT SOURCE TO PUBLIC REPOSITORY
+  eai2 ./snapshot_source_to_public.sh
+
   eai2 notes_thorg_app.full_publish_of_external_hierarchy
 
   echo.green "Released to VS Code Marketplace: version=[${version}], url=[https://marketplace.visualstudio.com/items?itemName=thorgapp.thorg-vscode]"

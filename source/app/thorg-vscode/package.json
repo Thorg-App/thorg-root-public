@@ -3,12 +3,12 @@
   "displayName": "Thorg",
   "icon": "images/logo.png",
   "description": "Personal Knowledge Management using Thorg Server.",
-  "version": "0.8.14",
+  "version": "0.9.2",
   "publisher": "thorgapp",
   "license": "SEE LICENSE IN LICENSE.md",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Thorg-App/issues-thorg-vscode"
+    "url": "https://github.com/Thorg-App/thorg-root-public"
   },
   "engines": {
     "vscode": "^1.92.0"
