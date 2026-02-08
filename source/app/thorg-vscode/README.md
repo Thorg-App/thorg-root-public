@@ -33,16 +33,21 @@ Works with existing [Dendron](https://www.dendron.so/) notes and workspaces.
 
 ## Highlighted Commands
 
-| Command | Description |
-|---------|-------------|
-| `thorg.search.quick.all` | Search across all notes |
-| `thorg.search.quick.visited-since.*` | Search notes visited within a time range |
-| `thorg.search.quick.updated-since.*` | Search notes updated within a time range |
-| `thorg.search.quick.in-subtree.*` | Search within the current note's subtree |
+| Command                                         | Description                                                                                                                  |
+|-------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------|
+| `thorg.search.quick.all`                        | [Quick Search across all notes including their content](https://notes.thorg.app/notes/kotw7xkxu8lvessrz35p1pk)               |
+| `thorg.search.quick.visited-since.*`            | **[Quick Search, filtered to notes that have been recently visited](https://notes.thorg.app/notes/bgw0e6g9z3v6nwqh1cikzhe)** |
+| `thorg.search.quick.updated-since.*`            | [Quick Search, filtered to notes that have been recently updated](https://notes.thorg.app/notes/k2uxn31cnqkwf0jhfwydcyy)     |
+| `thorg.search.quick.in-subtree.*`               | [Quick Search In Subtree of current note](https://notes.thorg.app/notes/204kbxavabzre3vkydtnapi)                             |
+| `thorg.search.quick.in-subtree.visited-since.*` | [Quick Search, In Subtree, Visited Since](https://notes.thorg.app/notes/933leay521j520e24wvpxjd)                             |
+| `thorg.search.quick.in-subtree.updated-since.*` | [Quick Search, In Subtree, Updated Since](https://notes.thorg.app/notes/bovvij01mya4nxbu3bmf5cl)                             |
 
 ## Documentation
 
 Refer to [Thorg Documentation](https://notes.thorg.app) for complete documentation.
+
+## Source Available
+- [thorg-root (monorepo)](https://github.com/Thorg-App/thorg-root-public)
 
 ## Community & Support
 

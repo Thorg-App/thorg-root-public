@@ -3,7 +3,7 @@
   "displayName": "Thorg",
   "icon": "images/logo.png",
   "description": "Personal Knowledge Management using Thorg Server.",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "publisher": "thorgapp",
   "license": "SEE LICENSE IN LICENSE.md",
   "repository": {
